@@ -3,8 +3,8 @@
     "name": "جرايد مينا",
     "tagline": "كل أعدادك اليومية في مكان واحد"
   },
-  "updated": "2026-12-10T11:48:41",
-  "updatedLabel": "١٠ ديسمبر ٢٠٢٦ · ١١:٤٨ ص",
+  "updated": "2026-12-10T11:52:18",
+  "updatedLabel": "١٠ ديسمبر ٢٠٢٦ · ١١:٥٢ ص",
   "sections": [
     {
       "id": "daily",
@@ -30,7 +30,7 @@
     },
     {
       "id": "science",
-      "name": "نشرة العلوم والتكنولوجيا",
+      "name": "نشرة مينا العلمية",
       "short": "العلوم",
       "color": "#8C9A7B",
       "colors": {
@@ -38,6 +38,17 @@
         "accent": "#5F6B52"
       },
       "logo": "logo-science.png"
+    },
+    {
+      "id": "tech",
+      "name": "أخبار العلوم والتكنولوجيا",
+      "short": "تكنولوجيا",
+      "color": "#8E3B3B",
+      "colors": {
+        "primary": "#8E3B3B",
+        "accent": "#5E2222"
+      },
+      "logo": "logo-tech.png"
     },
     {
       "id": "economy",
@@ -134,6 +145,26 @@
       "pdf": "economy-2026-12-10.pdf",
       "audio": "economy-2026-12-10.mp3",
       "pages": 5
+    },
+    {
+      "id": "science-2026-12-10",
+      "section": "science",
+      "date": "2026-12-10",
+      "label": "الخميس ١٠ ديسمبر ٢٠٢٦",
+      "title": "العدد الثالث",
+      "pdf": "science-2026-12-10.pdf",
+      "audio": "science-2026-12-10.mp3",
+      "pages": 12
+    },
+    {
+      "id": "tech-2026-12-10",
+      "section": "tech",
+      "date": "2026-12-10",
+      "label": "الخميس ١٠ ديسمبر ٢٠٢٦",
+      "title": "العدد الثالث",
+      "pdf": "tech-2026-12-10.pdf",
+      "audio": "tech-2026-12-10.mp3",
+      "pages": 7
     }
   ]
 }
