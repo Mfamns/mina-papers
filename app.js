@@ -14,15 +14,23 @@
 
   var DATA = { sections: [], issues: [] };
   var filter = 'all';
-  var pdfDoc = null, pageNum = 1, currentIssue = null, loadingIssue = null;
+  var pdfDoc = null, pageNum = 1, currentIssue = null, loadingIssue = null, playingId = null;
+  var audio = $('#audio');
 
   function sec(id) {
     for (var i = 0; i < DATA.sections.length; i++) if (DATA.sections[i].id === id) return DATA.sections[i];
-    return { id: id, short: id, name: id, color: '#D8B26A' };
+    return { id: id, short: id, name: id, color: '#D8B26A', colors: { primary: '#D8B26A', accent: '#8A6A33' }, logo: '' };
+  }
+  function col(s) { return (s.colors && s.colors.primary) || s.color || '#D8B26A'; }
+  function col2(s) { return (s.colors && s.colors.accent) || s.color || '#8A6A33'; }
+  function issueLabel(issue) {
+    var s = sec(issue.section);
+    return s.name + (issue.title ? ' — ' + issue.title : '');
   }
 
+  /* ---------- data ---------- */
   function loadData() {
-    return fetch('data.json?t=' + Date.now(), { cache: 'no-store' })
+    return fetch('data.json?v=' + Date.now(), { cache: 'no-store' })
       .then(function (r) { return r.json(); })
       .then(function (d) {
         DATA = d || { sections: [], issues: [] };
@@ -32,32 +40,39 @@
         });
         render();
         var deep = decodeURIComponent((location.hash || '').replace(/^#\/?/, ''));
-        if (deep) {
-          var it = findIssue(deep);
-          if (it) setTimeout(function () { openIssue(it, false); }, 60);
-        }
+        if (deep) { var it = findIssue(deep); if (it) setTimeout(function () { openIssue(it, false); }, 60); }
       })
       .catch(function () {
         $('#cards').innerHTML = '<p class="empty">مقدرتش أجيب الأعداد دلوقتي. اتأكد من النت وجرّب تاني.</p>';
       });
   }
 
+  function findIssue(id) {
+    for (var i = 0; i < DATA.issues.length; i++) if (DATA.issues[i].id === id) return DATA.issues[i];
+    return null;
+  }
+
+  /* ---------- render ---------- */
   function card(issue) {
     var s = sec(issue.section);
-    return '<article class="card" style="--c:' + esc(s.color) + '">' +
-      '<div class="card-top"><span class="tag">' + esc(s.short) + '</span>' +
-      (issue.pages ? '<span class="pages">' + ar(issue.pages) + ' صفحة</span>' : '') + '</div>' +
+    var playing = playingId === issue.id && !audio.paused;
+    return '<article class="card" style="--c:' + esc(col(s)) + ';--c2:' + esc(col2(s)) + '">' +
+      '<div class="card-top">' +
+      (s.logo ? '<img class="logo" src="' + esc(s.logo) + '" alt="">' : '') +
+      '<span class="tag">' + esc(s.short) + '</span>' +
+      (issue.pages ? '<span class="pages">' + ar(issue.pages) + ' صفحة</span>' : '') +
+      '</div>' +
       '<h3>' + esc(s.name) + '</h3>' +
       '<p class="meta">' + esc(issue.label || issue.date) + (issue.title ? '، ' + esc(issue.title) : '') + '</p>' +
       '<div class="actions">' +
       '<button class="btn primary" data-open="' + esc(issue.id) + '">اقرأ</button>' +
-      (issue.audio ? '<button class="btn" data-listen="' + esc(issue.id) + '">اسمع</button>' : '') +
+      (issue.audio ? '<button class="btn" data-listen="' + esc(issue.id) + '">' + (playing ? 'إيقاف' : 'اسمع') + '</button>' : '') +
       '</div></article>';
   }
 
   function row(issue) {
     var s = sec(issue.section);
-    return '<button class="row" style="--c:' + esc(s.color) + '" data-open="' + esc(issue.id) + '">' +
+    return '<button class="row" style="--c:' + esc(col(s)) + '" data-open="' + esc(issue.id) + '">' +
       '<span class="dot"></span>' +
       '<span class="row-main"><span class="row-title">' + esc(s.name) + (issue.title ? ' — ' + esc(issue.title) : '') + '</span>' +
       '<span class="row-sub">' + esc(s.short) + (issue.pages ? '، ' + ar(issue.pages) + ' صفحة' : '') + (issue.audio ? '، 🎧' : '') + '</span></span>' +
@@ -71,7 +86,7 @@
     var chips = ['<button class="chip' + (filter === 'all' ? ' on' : '') + '" data-f="all">الكل <b>' + ar(DATA.issues.length) + '</b></button>'];
     DATA.sections.forEach(function (s) {
       if (!counts[s.id]) return;
-      chips.push('<button class="chip' + (filter === s.id ? ' on' : '') + '" data-f="' + esc(s.id) + '" style="--c:' + esc(s.color) + '">' +
+      chips.push('<button class="chip' + (filter === s.id ? ' on' : '') + '" data-f="' + esc(s.id) + '" style="--c:' + esc(col(s)) + '">' +
         esc(s.short) + ' <b>' + ar(counts[s.id]) + '</b></button>');
     });
     $('#filters').innerHTML = chips.join('');
@@ -94,35 +109,86 @@
     $('#updated').textContent = DATA.updatedLabel ? 'آخر تحديث: ' + DATA.updatedLabel : '';
   }
 
-  /* ---------- viewer ---------- */
-  function findIssue(id) {
-    for (var i = 0; i < DATA.issues.length; i++) if (DATA.issues[i].id === id) return DATA.issues[i];
-    return null;
+  /* ---------- audio player ---------- */
+  function fmt(t) {
+    if (!isFinite(t) || t < 0) t = 0;
+    var m = Math.floor(t / 60), s = Math.floor(t % 60);
+    return ar(m) + ':' + (s < 10 ? '٠' + ar(s) : ar(s));
   }
 
-  function openIssue(issue, play) {
+  function paintPlayer() {
+    var dur = audio.duration || 0, cur = audio.currentTime || 0;
+    $('#pFill').style.width = dur ? (cur / dur * 100) + '%' : '0%';
+    $('#pTime').textContent = fmt(cur);
+    $('#pToggle').textContent = audio.paused ? '▶' : '❚❚';
+  }
+
+  function setSession(issue) {
+    if (!('mediaSession' in navigator)) return;
+    var s = sec(issue.section);
+    try {
+      navigator.mediaSession.metadata = new MediaMetadata({
+        title: issue.title ? s.name + ' — ' + issue.title : s.name,
+        artist: 'جرايد مينا',
+        album: issue.label || issue.date || ''
+      });
+      navigator.mediaSession.setActionHandler('play', function () { audio.play(); });
+      navigator.mediaSession.setActionHandler('pause', function () { audio.pause(); });
+      navigator.mediaSession.setActionHandler('seekbackward', function () { audio.currentTime = Math.max(0, audio.currentTime - 15); });
+      navigator.mediaSession.setActionHandler('seekforward', function () { audio.currentTime = Math.min(audio.duration || 0, audio.currentTime + 15); });
+    } catch (e) {}
+  }
+
+  function playIssue(issue) {
+    if (!issue || !issue.audio) return;
+    if (playingId === issue.id && !audio.paused) { audio.pause(); return; }
+    playingId = issue.id;
+    var s = sec(issue.section);
+    $('#pTitle').textContent = s.name;
+    $('#pSub').textContent = (issue.title ? issue.title + ' · ' : '') + (issue.label || issue.date || '');
+    $('#player').hidden = false;
+    document.body.classList.add('has-audio');
+    if (audio.getAttribute('src') !== issue.audio) audio.src = issue.audio;
+    setSession(issue);
+    audio.play().catch(function () {});
+    render();
+  }
+
+  audio.addEventListener('timeupdate', paintPlayer);
+  audio.addEventListener('loadedmetadata', paintPlayer);
+  audio.addEventListener('play', function () { paintPlayer(); render(); if ('mediaSession' in navigator) navigator.mediaSession.playbackState = 'playing'; });
+  audio.addEventListener('pause', function () { paintPlayer(); render(); if ('mediaSession' in navigator) navigator.mediaSession.playbackState = 'paused'; });
+  audio.addEventListener('ended', function () { paintPlayer(); render(); });
+
+  $('#pToggle').addEventListener('click', function () {
+    if (audio.paused) audio.play().catch(function () {}); else audio.pause();
+  });
+  $('#pProg').addEventListener('click', function (e) {
+    var r = this.getBoundingClientRect();
+    var p = (r.right - e.clientX) / r.width;
+    if (audio.duration) audio.currentTime = Math.min(audio.duration, Math.max(0, p * audio.duration));
+  });
+  $('#pClose').addEventListener('click', function () {
+    audio.pause(); audio.removeAttribute('src'); audio.load();
+    playingId = null;
+    $('#player').hidden = true;
+    document.body.classList.remove('has-audio');
+    render();
+  });
+
+  /* ---------- viewer ---------- */
+  function openIssue(issue) {
     if (!issue) return;
     currentIssue = issue; pageNum = 1;
     $('#viewer').hidden = false;
     document.body.classList.add('locked');
     $('#vSection').textContent = sec(issue.section).short;
-    $('#vTitle').textContent = sec(issue.section).name + (issue.title ? ' — ' + issue.title : '');
+    $('#vTitle').textContent = issueLabel(issue);
     $('#vMeta').textContent = (issue.label || issue.date) + (issue.pages ? '، ' + ar(issue.pages) + ' صفحة' : '');
-    var audio = $('#audio');
-    if (issue.audio) {
-      $('#audioBar').hidden = false;
-      if (audio.getAttribute('src') !== issue.audio) audio.src = issue.audio;
-      if (play) audio.play().catch(function () {});
-    } else {
-      $('#audioBar').hidden = true;
-      audio.pause(); audio.removeAttribute('src'); audio.load();
-    }
     var dl = $('#vDownload');
     dl.href = issue.pdf;
     dl.setAttribute('download', issue.pdf.split('/').pop());
-
     try { history.pushState({ viewer: 1 }, ''); } catch (e) {}
-
     $('#stageMsg').hidden = true;
     $('#canvas').style.display = 'block';
     if (pdfDoc) { try { pdfDoc.destroy(); } catch (e) {} pdfDoc = null; }
@@ -170,8 +236,6 @@
     if ($('#viewer').hidden) return;
     $('#viewer').hidden = true;
     document.body.classList.remove('locked');
-    var audio = $('#audio');
-    audio.pause();
     if (pdfDoc) { try { pdfDoc.destroy(); } catch (e) {} pdfDoc = null; }
     loadingIssue = null;
     if (!fromPop) { try { history.back(); } catch (e) {} }
@@ -182,8 +246,8 @@
     var t = e.target.closest('[data-open],[data-listen],[data-f]');
     if (!t) return;
     if (t.hasAttribute('data-f')) { filter = t.getAttribute('data-f'); render(); window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
-    if (t.hasAttribute('data-listen')) { openIssue(findIssue(t.getAttribute('data-listen')), true); return; }
-    openIssue(findIssue(t.getAttribute('data-open')), false);
+    if (t.hasAttribute('data-listen')) { playIssue(findIssue(t.getAttribute('data-listen'))); return; }
+    openIssue(findIssue(t.getAttribute('data-open')));
   });
 
   $('#vClose').addEventListener('click', function () { closeViewer(false); });
@@ -217,8 +281,7 @@
   /* ---------- pwa / net ---------- */
   var deferredPrompt = null;
   window.addEventListener('beforeinstallprompt', function (e) {
-    e.preventDefault(); deferredPrompt = e;
-    $('#installBtn').hidden = false;
+    e.preventDefault(); deferredPrompt = e; $('#installBtn').hidden = false;
   });
   $('#installBtn').addEventListener('click', function () {
     if (!deferredPrompt) return;

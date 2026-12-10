@@ -70,15 +70,22 @@
     <canvas id="canvas"></canvas>
     <p class="err" id="stageMsg" hidden></p>
   </div>
-  <div class="audio-bar" id="audioBar" hidden>
-    <audio id="audio" controls preload="metadata"></audio>
-  </div>
   <div class="vfoot">
     <button id="vPrev" class="vbtn" aria-label="السابق">‹</button>
     <span id="vPage" class="vpage">١ / ١</span>
     <input id="vRange" class="vrange" type="range" min="1" max="1" value="1" aria-label="الصفحة">
     <button id="vNext" class="vbtn" aria-label="التالي">›</button>
   </div>
+</div>
+
+<audio id="audio" preload="metadata"></audio>
+
+<div class="player" id="player" hidden>
+  <button class="pbtn" id="pToggle" aria-label="تشغيل">▶</button>
+  <div class="pinfo"><span id="pTitle">—</span><span id="pSub"></span></div>
+  <div class="pprog" id="pProg"><div class="pfill" id="pFill"></div></div>
+  <span class="ptime" id="pTime">٠:٠٠</span>
+  <button class="pbtn ghost" id="pClose" aria-label="إغلاق">✕</button>
 </div>
 
 <script src="pdf.min.js"></script>

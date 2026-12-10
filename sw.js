@@ -1,7 +1,8 @@
-const CACHE = 'mina-papers-v1';
+const CACHE = 'mina-papers-v2';
 const SHELL = ['./', './index.html', './styles.css', './app.js', './manifest.webmanifest',
   './pdf.min.js', './pdf.worker.min.js',
-  './icon-192.png', './icon-512.png', './favicon.svg', './apple-touch-icon.png'];
+  './icon-192.png', './icon-512.png', './favicon.svg', './apple-touch-icon.png',
+  './logo-daily.svg', './logo-church.svg', './logo-science.svg', './logo-economy.svg', './logo-spiritual.svg', './logo-hymn.svg'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));

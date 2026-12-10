@@ -10,37 +10,67 @@
       "id": "daily",
       "name": "أخبار مينا اليومية",
       "short": "اليومية",
-      "color": "#D8B26A"
+      "color": "#D8B26A",
+      "colors": {
+        "primary": "#D8B26A",
+        "accent": "#8A6A33"
+      },
+      "logo": "logo-daily.svg"
     },
     {
       "id": "church",
       "name": "أخبار الكنيسة اليومية",
       "short": "الكنيسة",
-      "color": "#B0675A"
+      "color": "#B0675A",
+      "colors": {
+        "primary": "#B0675A",
+        "accent": "#7A3F35"
+      },
+      "logo": "logo-church.svg"
     },
     {
       "id": "science",
       "name": "نشرة العلوم والتكنولوجيا",
       "short": "العلوم",
-      "color": "#8C9A7B"
+      "color": "#8C9A7B",
+      "colors": {
+        "primary": "#8C9A7B",
+        "accent": "#5F6B52"
+      },
+      "logo": "logo-science.svg"
     },
     {
       "id": "economy",
       "name": "ملخص الاقتصاد",
       "short": "الاقتصاد",
-      "color": "#B98A5C"
+      "color": "#B98A5C",
+      "colors": {
+        "primary": "#B98A5C",
+        "accent": "#7E5A34"
+      },
+      "logo": "logo-economy.svg"
     },
     {
       "id": "spiritual",
       "name": "النشرة الروحية من القراءات",
       "short": "الروحية",
-      "color": "#C9B79A"
+      "color": "#C9B79A",
+      "colors": {
+        "primary": "#C9B79A",
+        "accent": "#8E7A5C"
+      },
+      "logo": "logo-spiritual.svg"
     },
     {
       "id": "hymn",
       "name": "نشرة لحن اليوم",
       "short": "اللحن",
-      "color": "#7E9A96"
+      "color": "#7E9A96",
+      "colors": {
+        "primary": "#7E9A96",
+        "accent": "#4F6B68"
+      },
+      "logo": "logo-hymn.svg"
     }
   ],
   "issues": [
