@@ -100,9 +100,30 @@
     "accent": "#42566F"
    },
    "alwaysShow": true
+  },
+  {
+   "id": "jobs",
+   "name": "أخبار وظائف مينا اليومية",
+   "short": "الوظائف",
+   "color": "#6E8B9B",
+   "colors": {
+    "primary": "#6E8B9B",
+    "accent": "#43596A"
+   },
+   "logo": "logo-daily.png"
   }
  ],
  "issues": [
+  {
+   "id": "jobs-2026-12-10",
+   "section": "jobs",
+   "date": "2026-12-10",
+   "label": "الخميس ١٠ ديسمبر ٢٠٢٦",
+   "title": "العدد ٣",
+   "pdf": "jobs-2026-12-10.pdf",
+   "audio": "",
+   "pages": 2
+  },
   {
    "id": "hymn-2026-12-13",
    "section": "hymn",
