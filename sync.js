@@ -219,16 +219,30 @@
   function swipeInit(el) {
     if (!el || el.__swInit) return;
     el.__swInit = 1;
-    var x0 = 0, y0 = 0, t0 = 0, ok = false;
+    var x0 = 0, y0 = 0, t0 = 0, ok = false, hadSel = false, horiz = false;
     el.addEventListener('touchstart', function (e) {
       ok = e.touches.length === 1 && !(window.visualViewport && window.visualViewport.scale > 1.05);
-      if (ok) { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; t0 = Date.now(); }
+      if (ok) {
+        x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; t0 = Date.now();
+        horiz = false;
+        var s0 = window.getSelection && window.getSelection();
+        hadSel = !!(s0 && !s0.isCollapsed);
+      }
     }, { passive: true });
+    /* سحب أفقي واضح: نمنع المتصفح إنه يسكرول بيه بدل ما يقلب الصفحة */
+    el.addEventListener('touchmove', function (e) {
+      if (!ok || e.touches.length !== 1) return;
+      var t = e.touches[0], dx = Math.abs(t.clientX - x0), dy = Math.abs(t.clientY - y0);
+      if (dx > 12 && dx > dy * 1.4) {
+        horiz = true;
+        if (e.cancelable) e.preventDefault();
+      }
+    }, { passive: false });
     el.addEventListener('touchend', function (e) {
       if (!ok) return; ok = false;
       var t = e.changedTouches[0], dx = t.clientX - x0, dy = t.clientY - y0;
       var sel = window.getSelection && window.getSelection();
-      if (sel && !sel.isCollapsed) return;
+      if (hadSel || (sel && !sel.isCollapsed && !horiz)) return;
       if (Math.abs(dx) < 50 || Math.abs(dx) < Math.abs(dy) * 1.6 || Date.now() - t0 > 900) return;
       turn(dx < 0 ? 1 : -1);
     }, { passive: true });
@@ -913,7 +927,7 @@
     if (!opt.sync) { openPdfOnly(opt, startAt); return; }
     secsEl.hidden = false;
     if (modeBtn) modeBtn.hidden = false;
-    fetch('sync/' + opt.sync + '.json?v=63')
+    fetch('sync/' + opt.sync + '.json?v=64')
       .then(function (r) { if (!r.ok) throw new Error('no sync'); return r.json(); })
       .then(function (d) {
         d.pdf = opt.pdf || '';

@@ -543,3 +543,6 @@ html.ui-sys body,html.ui-sys button,html.ui-sys input,html.ui-sys select{font-fa
 .rmodepick span{flex:1}
 .rmodepick button{background:#17120d;color:#DCD4C4;border:1px solid rgba(201,151,74,.4);border-radius:99px;padding:6px 16px;font:inherit;font-size:13px}
 .rmodepick button.on{background:linear-gradient(180deg,#E9C27A,#C8974A);color:#1a1409;border-color:#E9C27A;font-weight:600}
+/* v64: منع السكرول الأفقي بدل تقليب الصفحة على الموبايل */
+.rbody{overflow-x:hidden;touch-action:pan-y;overscroll-behavior-x:none}
+.rpage,.rpdf,#rCanvas{touch-action:pan-y}
