@@ -518,3 +518,14 @@ html.ui-sys body,html.ui-sys button,html.ui-sys input,html.ui-sys select{font-fa
 .ddi .ddlast{flex-basis:100%;order:9;font-size:11px;color:#8d8677;padding-inline-start:2px;margin-top:-2px}
 .smore.wa{display:block;text-align:center;text-decoration:none;background:rgba(37,211,102,.16);border-color:rgba(37,211,102,.5);color:#7ff0b0;margin-top:6px}
 .sitem.ptfb .st small{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+/* v57b: صفحة المضاف */
+.ddadd{width:100%;margin-top:4px;padding:11px;background:rgba(201,151,74,.12);color:#E9C27A;border:1px solid rgba(201,151,74,.45);border-radius:12px;font:inherit;font-size:13px}
+.asrow.sr{gap:8px}
+.asrow .srn{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.asrow .srn b{font-weight:600;font-size:14px}
+.asrow .srn small{font-size:11px;color:#9b9384;line-height:1.5}
+.asrow .srn .pb{font-style:normal;font-size:10px;color:#c9bfa8;align-self:flex-start}
+.asrow .srn .pb.pfb{color:#7fa6ff}.asrow .srn .pb.ptg{color:#6cc3ff}.asrow .srn .pb.ptk{color:#ff7ba8}.asrow .srn .pb.pyt{color:#ff6b6b}
+.srdel{background:rgba(220,80,80,.14);color:#ff9d9d;border:1px solid rgba(220,80,80,.45);border-radius:10px;padding:6px 10px;font:inherit;font-size:12px}
+.asrow .srt{display:flex;align-items:center;gap:6px}
+.asrow .srt .pb{align-self:center}

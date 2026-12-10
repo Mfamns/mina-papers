@@ -10,7 +10,7 @@
     });
   };
 
-  if (window.pdfjsLib) { pdfjsLib.GlobalWorkerOptions.workerSrc = 'pdf.worker.min.js?v=57'; }
+  if (window.pdfjsLib) { pdfjsLib.GlobalWorkerOptions.workerSrc = 'pdf.worker.min.js?v=58'; }
 
   var DATA = { sections: [], issues: [] };
   var filter = 'all';
@@ -549,6 +549,79 @@
     var cur = uiGet()[key] || opts[0][0];
     return '<div class="asseg">' + opts.map(function (o) { return '<button type="button" class="' + (cur === o[0] ? 'on' : '') + '" data-ui="' + key + '" data-v="' + o[0] + '">' + o[1] + '</button>'; }).join('') + '</div>';
   }
+  /* ---------- المضاف: إدارة المصادر ---------- */
+  function openSrcSheet() {
+    var box = $('#srcBox'), sheet = $('#srcSheet');
+    if (!FEED) {
+      fetch('feed.json?v=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (d) {
+        d.channels = d.channels || []; d.posts = d.posts || []; FEED = d; openSrcSheet();
+      }).catch(function () {});
+      return;
+    }
+    var offs = offSet(), fh = FEED.channels.map(function (c) { return fbHandle(c.handle); });
+    var cust = custList();
+    function row(c, isCust) {
+      var off = offs.indexOf(c.id) >= 0;
+      var n = FEED.posts.filter(function (p) { return p.channel === c.id; }).length;
+      var last = chLastAt(c.id), q = linkQFor(c);
+      var sub = last ? ar(n) + ' بوست · آخر تحديث ' + tlWhen(last)
+        : (q ? (q.state === 'sent' ? 'اتبعتت ✓ — في انتظار الجمع' : 'في انتظار الجمع') : (c.soon ? 'لسه بيتجمّع' : 'مفيش بوستات'));
+      var h = ageH(last);
+      var stale = h >= 24 ? ' <b class="staletag">' + (h >= 72 ? 'بايت من ' + ar(Math.floor(h / 24)) + ' يوم' : 'بايت') + '</b>' : '';
+      return '<div class="asrow sr"><span class="srn"><span class="srt"><b>' + esc(c.name) + '</b>' +
+        (plat2(c) ? '<i class="pb ' + PLATS[plat2(c)][2] + '">' + PLATS[plat2(c)][1] + '</i>' : '') +
+        '</span><small>' + esc(sub) + stale + '</small></span>' +
+        '<button class="astog' + (off ? '' : ' on') + '" data-sron="' + esc(c.id) + '" type="button">' + (off ? 'مخفي' : 'مفتوح') + '</button>' +
+        (isCust ? '<button class="srdel" data-srdel="' + esc(c.id) + '" type="button">✕</button>' : '') + '</div>';
+    }
+    function plat2(c) {
+      if (c.kind) return c.kind;
+      var p = FEED.posts.filter(function (x) { return x.channel === c.id && x.url; })[0], u = p ? p.url : '';
+      return /tiktok/.test(u) ? 'tiktok' : /t\.me/.test(u) ? 'telegram' : /facebook|fb\.watch/.test(u) ? 'facebook' : /youtu/.test(u) ? 'youtube' : '';
+    }
+    var qs = linkQ();
+    var html = '<div class="dlhead"><b>المضاف</b><button id="srClose" type="button">✕</button></div>' +
+      '<p class="ashint">كل المصادر اللي عندك: اللي ضفتها بنفسك واللي بتتجمّع. تقدر تخفي أي مصدر من التايم لاين، وتحذف اللي ضفته.</p>';
+    if (cust.length) html += '<h4 class="ash">ضفتها بنفسك</h4>' + cust.map(function (c) { return row(c, true); }).join('');
+    html += '<h4 class="ash">مصادر متجمّعة</h4>' + FEED.channels.map(function (c) { return row(c, false); }).join('');
+    if (qs.length) {
+      html += '<h4 class="ash">في انتظار الجمع</h4>' + qs.map(function (q) {
+        return '<div class="asrow sr"><span class="srn"><b>' + esc(q.name || q.handle) + '</b><small>' +
+          (q.state === 'sent' ? 'اتبعتت ✓' : q.state === 'failed' ? 'مبعتتش — ابعت واتساب' : 'في الطريق') +
+          ' · ' + esc(String(q.url).slice(0, 42)) + '</small></span>' +
+          '<a class="tlcp wa" href="' + esc(waLink(q.url)) + '" target="_blank" rel="noopener">واتساب</a>' +
+          '<button class="tlcp" type="button" data-cpl="' + esc(q.url) + '">انسخ</button></div>';
+      }).join('');
+    }
+    html += '<button class="smore" id="srAdd" type="button">+ أضف صفحة أو قناة بلينك</button>';
+    box.innerHTML = html;
+    box.hidden = false; sheet.hidden = false;
+    function repaint() { openSrcSheet(); if (FEED) tlPaint(); }
+    $('#srClose').addEventListener('click', function () { sheet.hidden = true; });
+    $('#srAdd').addEventListener('click', function () { sheet.hidden = true; var i = $('#sIn'); if (i) { i.focus(); i.scrollIntoView({ block: 'center' }); } });
+    box.querySelectorAll('[data-sron]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var id = b.getAttribute('data-sron'), l = offSet();
+        l = l.indexOf(id) >= 0 ? l.filter(function (x) { return x !== id; }) : l.concat([id]);
+        offSave(l); if (tlFilter === id && l.indexOf(id) >= 0) tlFilter = 'all';
+        repaint();
+      });
+    });
+    box.querySelectorAll('[data-srdel]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var id = b.getAttribute('data-srdel');
+        var c = custList().filter(function (x) { return x.id === id; })[0] || {};
+        custSave(custList().filter(function (x) { return x.id !== id; }));
+        tgSave(tgPosts().filter(function (p) { return p.channel !== id; }));
+        if (c.handle) linkQSave(linkQ().filter(function (q) { return fbHandle(q.handle) !== fbHandle(c.handle); }));
+        if (FEED) FEED.posts = FEED.posts.filter(function (p) { return p.channel !== id; });
+        if (tlFilter === id) tlFilter = 'all';
+        toastApp('اتشال: ' + (c.name || ''));
+        repaint();
+      });
+    });
+  }
+
   function openAppSettings() {
     var box = $('#appSheetBox'), sheet = $('#appSheet');
     if (!FEED) {
@@ -775,7 +848,8 @@
         '<span class="ddlast">' + esc(sub) + '</span></div>';
     }).join('');
     $('#tlChips').innerHTML = '<button type="button" class="ddbtn" data-ddt="1"><span>المصدر: <b>' + esc(cur.name) + '</b></span>' + bd(plat(cur)) + '<em>&#9662;</em></button>' +
-      '<div class="ddpanel"' + (DDOPEN ? '' : ' hidden') + '>' + items + '</div>';
+      '<div class="ddpanel"' + (DDOPEN ? '' : ' hidden') + '>' + items +
+        '<button class="ddadd" type="button" data-src="1">+ المضاف — إدارة المصادر</button></div>';
     var su = $('#tlSrcUpd');
     if (su) { su.innerHTML = srcUpdLine(tlFilter); su.hidden = !su.innerHTML; }
     var now = new Date(), cutoff = now.getTime() - 30 * 864e5, buckets = { 0: [], 1: [], 2: [], 3: [] };
@@ -1048,6 +1122,7 @@
       if (tlFilter === id) tlFilter = 'all';
       tlPaint(); return;
     }
+    if (e.target.closest('[data-src]')) { DDOPEN = false; tlPaint(); openSrcSheet(); return; }
     var b = e.target.closest('[data-ch]'); if (!b) return;
     tlFilter = b.getAttribute('data-ch'); DDOPEN = false; tlPaint();
   });
@@ -1453,7 +1528,7 @@
       location.reload();
     });
     window.addEventListener('load', function () {
-      navigator.serviceWorker.register('sw.js?v=57').then(function (reg) {
+      navigator.serviceWorker.register('sw.js?v=58').then(function (reg) {
         swReg = reg;
         if (reg.waiting && navigator.serviceWorker.controller) { $('#updateBar').hidden = false; }
         reg.addEventListener('updatefound', function () {
@@ -1470,7 +1545,7 @@
 
 
   /* ---------- كشف النسخة الجديدة بدون ما يقفل ويفتح ---------- */
-  var APP_CACHE = 'mina-papers-v57', UPD_BUSY = false, UPD_SEEN = '';
+  var APP_CACHE = 'mina-papers-v58', UPD_BUSY = false, UPD_SEEN = '';
   function readerOpen() { var r = document.getElementById('reader'); return !!(r && !r.hidden); }
   function idleNow() { return !readerOpen() && audio.paused && !document.querySelector('.dlprog:not([hidden])'); }
   function pollVersion(fromForeground) {
