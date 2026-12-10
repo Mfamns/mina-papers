@@ -10,7 +10,7 @@
     });
   };
 
-  if (window.pdfjsLib) { pdfjsLib.GlobalWorkerOptions.workerSrc = 'pdf.worker.min.js?v=73'; }
+  if (window.pdfjsLib) { pdfjsLib.GlobalWorkerOptions.workerSrc = 'pdf.worker.min.js?v=74'; }
 
   var DATA = { sections: [], issues: [] };
   var HOURLY_INDEX = 'docs/hourly/index.json';
@@ -1742,11 +1742,14 @@
 })();
 
   /* ---------- تحديث النسخة ---------- */
+  /* الكاشات اللي فيها حاجة بتاعة مينا — ممنوع تتمسح مع أي تحديث */
+  var KEEP_CACHES = ['mina-pdfs', 'mina-audio', 'mina-feed-v1', 'mina-issues'];
   function clearAndReload() {
     var jobs = [];
     if ('caches' in window) {
       jobs.push(caches.keys().then(function (keys) {
-        return Promise.all(keys.map(function (k) { return caches.delete(k); }));
+        return Promise.all(keys.filter(function (k) { return KEEP_CACHES.indexOf(k) < 0; })
+          .map(function (k) { return caches.delete(k); }));
       }));
     }
     if ('serviceWorker' in navigator) {
@@ -1776,7 +1779,7 @@
       location.reload();
     });
     window.addEventListener('load', function () {
-      navigator.serviceWorker.register('sw.js?v=73').then(function (reg) {
+      navigator.serviceWorker.register('sw.js?v=74').then(function (reg) {
         swReg = reg;
         if (reg.waiting && navigator.serviceWorker.controller) { $('#updateBar').hidden = false; }
         reg.addEventListener('updatefound', function () {
@@ -1793,7 +1796,7 @@
 
 
   /* ---------- كشف النسخة الجديدة بدون ما يقفل ويفتح ---------- */
-  var APP_CACHE = 'mina-papers-v73', UPD_BUSY = false, UPD_SEEN = '';
+  var APP_CACHE = 'mina-papers-v74', UPD_BUSY = false, UPD_SEEN = '';
   function readerOpen() { var r = document.getElementById('reader'); return !!(r && !r.hidden); }
   function idleNow() { return !readerOpen() && audio.paused && !document.querySelector('.dlprog:not([hidden])'); }
   function pollVersion(fromForeground) {
