@@ -33,8 +33,8 @@ def parse_script(text):
         line = raw.strip()
         if not line:
             continue
-        if line.startswith('==='):
-            t = line.strip('= ').strip()
+        if line.startswith('===') or (line.startswith('---') and line.endswith('---')):
+            t = line.strip('=- ').strip()
             if t:
                 blocks.append({'type': 'h2', 'text': t})
             continue

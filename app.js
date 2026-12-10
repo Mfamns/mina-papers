@@ -10,7 +10,7 @@
     });
   };
 
-  if (window.pdfjsLib) { pdfjsLib.GlobalWorkerOptions.workerSrc = 'pdf.worker.min.js?v=11'; }
+  if (window.pdfjsLib) { pdfjsLib.GlobalWorkerOptions.workerSrc = 'pdf.worker.min.js?v=12'; }
 
   var DATA = { sections: [], issues: [] };
   var filter = 'all';
@@ -41,8 +41,14 @@
         render();
         var deep = decodeURIComponent((location.hash || '').replace(/^#\/?/, ''));
         if (deep.indexOf('listen/') === 0) {
-          var li = findIssue(deep.slice(7));
-          if (li) setTimeout(function () { openSync(li); }, 60);
+          var rest = deep.slice(7).split('?');
+          var qp = {};
+          (rest[1] || '').split('&').forEach(function (kv) {
+            var p = kv.split('=');
+            if (p[0]) qp[p[0]] = p[1];
+          });
+          var li = findIssue(rest[0]);
+          if (li) setTimeout(function () { openSync(li, { t: +(qp.t || 0), page: +(qp.p || 0) }); }, 80);
         } else if (deep) {
           var it = findIssue(deep);
           if (it) setTimeout(function () { openIssue(it, false); }, 60);
@@ -58,14 +64,15 @@
     return null;
   }
 
-  function openSync(issue) {
+  function openSync(issue, opts) {
     if (!issue) return;
     if (audio && !audio.paused) audio.pause();
     var s = sec(issue.section);
     if (window.MinaSync) window.MinaSync.open({
       id: issue.id, sync: issue.sync, audio: issue.audio || '', pdf: issue.pdf || '',
       title: (issue.title ? s.short + ' — ' + issue.title : s.short),
-      sectionName: s.name, label: issue.label || issue.date
+      sectionName: s.name, label: issue.label || issue.date,
+      t: (opts && opts.t) || 0, page: (opts && opts.page) || 0
     });
   }
 
@@ -408,7 +415,7 @@
       location.reload();
     });
     window.addEventListener('load', function () {
-      navigator.serviceWorker.register('sw.js?v=11').then(function (reg) {
+      navigator.serviceWorker.register('sw.js?v=12').then(function (reg) {
         swReg = reg;
         if (reg.waiting && navigator.serviceWorker.controller) { $('#updateBar').hidden = false; }
         reg.addEventListener('updatefound', function () {
