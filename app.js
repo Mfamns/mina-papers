@@ -10,7 +10,7 @@
     });
   };
 
-  if (window.pdfjsLib) { pdfjsLib.GlobalWorkerOptions.workerSrc = 'pdf.worker.min.js?v=39'; }
+  if (window.pdfjsLib) { pdfjsLib.GlobalWorkerOptions.workerSrc = 'pdf.worker.min.js?v=40'; }
 
   var DATA = { sections: [], issues: [] };
   var filter = 'all';
@@ -627,8 +627,11 @@
       tlPaint();
     }).catch(function () { $('#tlList').innerHTML = '<p class="empty">مفيش فيد لسه</p>'; });
   }
+  var CURPOST = null;
+  var WA = 'https://wa.me/201066166112?text=';
   function tlPost(id) {
     var p = FEED.posts.filter(function (x) { return x.id === id; })[0]; if (!p) return;
+    CURPOST = p;
     var ch = FEED.channels.filter(function (c) { return c.id === p.channel; })[0] || {};
     tlMark(id);
     $('#tpCh').textContent = ch.name || '';
@@ -645,6 +648,7 @@
       if (p.image) { img.src = p.image; img.hidden = false; } else { img.hidden = true; img.removeAttribute('src'); }
     }
     $('#tpLink').href = p.url || '#';
+    $('#tpMp3').hidden = !(vidKind(p) && /youtube|youtu\.be|tiktok|facebook|fb\.watch/.test(p.url || ''));
     $('#tlPost').hidden = false;
     tlPaint();
   }
@@ -741,6 +745,18 @@
   $('#tlBtn').addEventListener('click', tlOpen);
   $('#tlClose').addEventListener('click', function () { $('#tlView').hidden = true; });
   $('#tpBack').addEventListener('click', function () { $('#tlPost').hidden = true; });
+  $('#tpShare').addEventListener('click', function () {
+    if (!CURPOST) return;
+    var url = CURPOST.url || location.href;
+    var txt = (CURPOST.text || '').slice(0, 120);
+    if (navigator.share) { navigator.share({ title: 'جرايد مينا', text: txt, url: url }).catch(function () {}); return; }
+    try { navigator.clipboard.writeText(url); toastApp('اتنسخ اللينك'); } catch (e) { window.open(url, '_blank', 'noopener'); }
+  });
+  $('#tpMp3').addEventListener('click', function () {
+    if (!CURPOST) return;
+    var msg = 'MP3: ' + (CURPOST.url || '');
+    window.open(WA + encodeURIComponent(msg), '_blank', 'noopener');
+  });
   $('#tlPost').addEventListener('click', function (e) {
     var vid = e.target.closest('[data-vid]');
     if (vid) { e.preventDefault(); playVid(vid); }
@@ -911,7 +927,7 @@
       location.reload();
     });
     window.addEventListener('load', function () {
-      navigator.serviceWorker.register('sw.js?v=39').then(function (reg) {
+      navigator.serviceWorker.register('sw.js?v=40').then(function (reg) {
         swReg = reg;
         if (reg.waiting && navigator.serviceWorker.controller) { $('#updateBar').hidden = false; }
         reg.addEventListener('updatefound', function () {

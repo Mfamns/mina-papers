@@ -1,7 +1,7 @@
-const CACHE = 'mina-papers-v39';
+const CACHE = 'mina-papers-v40';
 const FEED_CACHE = 'mina-feed-v1';
-const SHELL = ['./', './index.html', './styles.css?v=39', './app.js?v=39', './sync.js?v=39', './manifest.webmanifest?v=39',
-  './pdf.min.js?v=39', './pdf.worker.min.js?v=39',
+const SHELL = ['./', './index.html', './styles.css?v=40', './app.js?v=40', './sync.js?v=40', './manifest.webmanifest?v=40',
+  './pdf.min.js?v=40', './pdf.worker.min.js?v=40',
   './icon-192.png', './icon-512.png', './favicon.svg', './apple-touch-icon.png',
   './logo-daily.png', './logo-church.png', './logo-science.png', './logo-economy.png', './logo-spiritual.png', './logo-hymn.png'];
 
@@ -21,10 +21,26 @@ self.addEventListener('message', (e) => {
   if (e.data && e.data.type === 'SKIP_WAITING') self.skipWaiting();
 });
 
+/* حماية من الإعلانات والتتبع: أي دومين إعلانات/تتبع مش بيتحمّل أصلاً */
+const BLOCK = ['doubleclick.net','googlesyndication.com','googleadservices.com','google-analytics.com',
+  'googletagmanager.com','googletagservices.com','adservice.google.com','amazon-adsystem.com',
+  'facebook.net','connect.facebook.net','adsrvr.org','criteo.com','taboola.com','outbrain.com',
+  'scorecardresearch.com','quantserve.com','hotjar.com','mixpanel.com','segment.io','sentry.io',
+  'adnxs.com','pubmatic.com','rubiconproject.com','openx.net','adform.net','smartadserver.com',
+  'yandex.ru/ads','mc.yandex.ru','tiktok.com/api/','analytics.tiktok.com','business-api.tiktok.com'];
+function isBlocked(host, path) {
+  const h = (host || '').toLowerCase();
+  return BLOCK.some((b) => (b.indexOf('/') >= 0 ? (h + path).indexOf(b) >= 0 : h === b || h.endsWith('.' + b)));
+}
+
 self.addEventListener('fetch', (e) => {
   const req = e.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
+  if (isBlocked(url.hostname, url.pathname)) {
+    e.respondWith(new Response('', { status: 204, statusText: 'blocked' }));
+    return;
+  }
   if (url.origin !== self.location.origin) return;
 
   if (url.pathname.endsWith('/feed.json') || url.pathname.includes('/docs/feed/img/')) {
