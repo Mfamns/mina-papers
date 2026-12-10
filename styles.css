@@ -529,3 +529,6 @@ html.ui-sys body,html.ui-sys button,html.ui-sys input,html.ui-sys select{font-fa
 .srdel{background:rgba(220,80,80,.14);color:#ff9d9d;border:1px solid rgba(220,80,80,.45);border-radius:10px;padding:6px 10px;font:inherit;font-size:12px}
 .asrow .srt{display:flex;align-items:center;gap:6px}
 .asrow .srt .pb{align-self:center}
+/* v60: مجموعات */
+.gin{width:100%;box-sizing:border-box;background:#17120d;color:#EDE6D6;border:1px solid rgba(201,151,74,.45);border-radius:12px;padding:11px 13px;font:inherit;font-size:14px;margin:4px 0 8px}
+.tlcard .pbadge{font-size:10px;padding:0 6px 0 2px;margin-inline-end:6px}

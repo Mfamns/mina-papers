@@ -10,7 +10,7 @@
     });
   };
 
-  if (window.pdfjsLib) { pdfjsLib.GlobalWorkerOptions.workerSrc = 'pdf.worker.min.js?v=59'; }
+  if (window.pdfjsLib) { pdfjsLib.GlobalWorkerOptions.workerSrc = 'pdf.worker.min.js?v=60'; }
 
   var DATA = { sections: [], issues: [] };
   var filter = 'all';
@@ -584,6 +584,15 @@
       '<p class="ashint">كل المصادر اللي عندك: اللي ضفتها بنفسك واللي بتتجمّع. تقدر تخفي أي مصدر من التايم لاين، وتحذف اللي ضفته.</p>';
     if (cust.length) html += '<h4 class="ash">ضفتها بنفسك</h4>' + cust.map(function (c) { return row(c, true); }).join('');
     html += '<h4 class="ash">مصادر متجمّعة</h4>' + FEED.channels.map(function (c) { return row(c, false); }).join('');
+    var gl = grpList();
+    html += '<h4 class="ash">مجموعاتي</h4>' + (gl.length ? gl.map(function (g) {
+      var gg = grpLast(g);
+      return '<div class="asrow sr"><span class="srn"><b>' + esc(g.name) + '</b><small>' + ar(g.chans.length) + ' مصدر' +
+        (gg ? ' · آخر تحديث ' + tlWhen(gg) : '') + '</small></span>' +
+        '<button class="tlcp" type="button" data-gedit="' + esc(g.id) + '">تعديل</button>' +
+        '<button class="srdel" type="button" data-gdel="' + esc(g.id) + '">✕</button></div>';
+    }).join('') : '<p class="ashint">مفيش مجموعات لسه. المجموعة بتخليك تعمل تايم لاين واحد من مصادر مختلفة.</p>') +
+      '<button class="smore" id="gNew" type="button">+ مجموعة جديدة</button>';
     if (qs.length) {
       html += '<h4 class="ash">في انتظار الجمع</h4>' + qs.map(function (q) {
         return '<div class="asrow sr"><span class="srn"><b>' + esc(q.name || q.handle) + '</b><small>' +
@@ -607,6 +616,20 @@
         repaint();
       });
     });
+    box.querySelectorAll('[data-gedit]').forEach(function (b) {
+      b.addEventListener('click', function () { openGroupSheet(b.getAttribute('data-gedit')); });
+    });
+    box.querySelectorAll('[data-gdel]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var id = b.getAttribute('data-gdel'), g = grpOf(id) || {};
+        grpSave(grpList().filter(function (x) { return x.id !== id; }));
+        if (tlFilter === 'g:' + id) tlFilter = 'all';
+        toastApp('اتشالت المجموعة: ' + (g.name || ''));
+        repaint();
+      });
+    });
+    var gn = $('#gNew');
+    if (gn) gn.addEventListener('click', function () { openGroupSheet(''); });
     box.querySelectorAll('[data-srdel]').forEach(function (b) {
       b.addEventListener('click', function () {
         var id = b.getAttribute('data-srdel');
@@ -619,6 +642,58 @@
         toastApp('اتشال: ' + (c.name || ''));
         repaint();
       });
+    });
+  }
+
+  function openGroupSheet(gid) {
+    var box = $('#srcBox'), sheet = $('#srcSheet');
+    if (!FEED) { openSrcSheet(); return; }
+    var g = gid ? grpOf(gid) : null;
+    var items = FEED.channels.map(function (c) {
+      var p = FEED.posts.filter(function (x) { return x.channel === c.id; })[0];
+      return { id: c.id, name: c.name, kind: c.kind || postPlat(p || {}) };
+    }).concat(custList().map(function (c) { return { id: c.id, name: c.name, kind: c.kind || 'facebook' }; }));
+    var pick = g ? g.chans.slice() : [];
+    box.innerHTML = '<div class="dlhead"><b>' + (g ? 'تعديل مجموعة' : 'مجموعة جديدة') + '</b><button id="gBack" type="button">→</button></div>' +
+      '<input id="gName" class="gin" type="text" placeholder="اسم المجموعة (مثال: أخبار)" value="' + esc(g ? g.name : '') + '">' +
+      '<p class="ashint">اختار المصادر اللي تظهر في تايم لاين المجموعة، بأي منصة.</p>' +
+      items.map(function (c) {
+        var on = pick.indexOf(c.id) >= 0;
+        return '<div class="asrow sr"><span class="srn"><span class="srt"><b>' + esc(c.name) + '</b>' +
+          (c.kind && PLATS[c.kind] ? '<i class="pb ' + PLATS[c.kind][2] + '">' + PLATS[c.kind][1] + '</i>' : '') +
+          '</span></span><button class="astog' + (on ? ' on' : '') + '" data-gch="' + esc(c.id) + '" type="button">' + (on ? 'مختار' : 'ضيف') + '</button></div>';
+      }).join('') +
+      '<button class="smore" id="gSave" type="button">حفظ المجموعة</button>' +
+      (g ? '<button class="smore srdel" id="gDel" type="button" style="width:100%;margin-top:6px">حذف المجموعة</button>' : '');
+    sheet.hidden = false; box.hidden = false;
+    box.querySelectorAll('[data-gch]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var id = b.getAttribute('data-gch');
+        pick = pick.indexOf(id) >= 0 ? pick.filter(function (x) { return x !== id; }) : pick.concat([id]);
+        b.classList.toggle('on', pick.indexOf(id) >= 0);
+        b.textContent = pick.indexOf(id) >= 0 ? 'مختار' : 'ضيف';
+      });
+    });
+    $('#gBack').addEventListener('click', function () { openSrcSheet(); });
+    $('#gSave').addEventListener('click', function () {
+      var nm = ($('#gName').value || '').trim();
+      if (!nm) { toastApp('اكتب اسم المجموعة'); return; }
+      if (!pick.length) { toastApp('اختار مصدر واحد على الأقل'); return; }
+      var l = grpList(), nid = g ? g.id : ('gr' + Date.now());
+      if (g) l = l.map(function (x) { return x.id === g.id ? { id: g.id, name: nm, chans: pick } : x; });
+      else l.push({ id: nid, name: nm, chans: pick });
+      grpSave(l);
+      tlFilter = 'g:' + nid; DDOPEN = false;
+      sheet.hidden = true;
+      toastApp('اتحفظت المجموعة: ' + nm);
+      if (FEED) tlPaint();
+    });
+    var gd = $('#gDel');
+    if (gd) gd.addEventListener('click', function () {
+      grpSave(grpList().filter(function (x) { return x.id !== g.id; }));
+      if (tlFilter === 'g:' + g.id) tlFilter = 'all';
+      sheet.hidden = true; toastApp('اتشالت المجموعة');
+      if (FEED) tlPaint();
     });
   }
 
@@ -709,6 +784,22 @@
   }
   function tlSeen() { try { return JSON.parse(localStorage.getItem(TLSEEN) || '[]'); } catch (e) { return []; } }
   function tlMark(id) { var s = tlSeen(); if (s.indexOf(id) < 0) { s.push(id); localStorage.setItem(TLSEEN, JSON.stringify(s)); } }
+  var GRP = 'mina-tl-groups';
+  function grpList() { try { return JSON.parse(localStorage.getItem(GRP) || '[]'); } catch (e) { return []; } }
+  function grpSave(l) { try { localStorage.setItem(GRP, JSON.stringify(l)); } catch (e) {} }
+  function grpOf(id) { return grpList().filter(function (g) { return g.id === id; })[0] || null; }
+  function grpLast(g) {
+    var ts = ((FEED && FEED.posts) || []).filter(function (p) { return g && g.chans.indexOf(p.channel) >= 0; }).map(function (p) { return p.at; }).sort();
+    return ts.length ? ts[ts.length - 1] : '';
+  }
+  function postPlat(p) {
+    var u = (p && p.url) || '';
+    if (/tiktok/.test(u)) return 'tiktok';
+    if (/t\.me/.test(u)) return 'telegram';
+    if (/facebook|fb\.watch/.test(u)) return 'facebook';
+    if (/youtu/.test(u)) return 'youtube';
+    return '';
+  }
   function fbHandle(h) { return String(h || '').toLowerCase().replace(/^https?:\/\/(www\.)?(facebook|fb)\.com\//, '').replace(/\/$/, ''); }
   function syncPending() {
     var cl = custList(), keep = [], changed = false, live = {};
@@ -744,6 +835,11 @@
   function waLink(url) { return WA + encodeURIComponent('صفحة جديدة للجمع: ' + url); }
   function srcUpdLine(id) {
     if (!id || id === 'all') return '';
+    if (id.indexOf('g:') === 0) {
+      var gg = grpOf(id.slice(2)); if (!gg) return '';
+      var gl2 = grpLast(gg);
+      return '<span class="tlsu">مجموعة «' + esc(gg.name) + '» · ' + ar(gg.chans.length) + ' مصدر' + (gl2 ? ' · آخر تحديث ' + tlWhen(gl2) : '') + '</span>';
+    }
     var ch = chOf(id), last = chLastAt(id), q = linkQFor(ch);
     if (!last) {
       if (q || ch.pending) return '<span class="tlsu pend">' + (q && q.state === 'sent' ? 'اتبعتت ✓ — في انتظار الجمع' : q && q.state === 'failed' ? 'مبعتتش — جرّب زرار واتساب' : 'في انتظار الجمع') + '</span>' +
@@ -758,6 +854,7 @@
     return '<span class="tlsu">آخر تحديث للمصدر: ' + tlWhen(last) + (h >= 24 ? ' · ' + hhmm(new Date(last)) : '') + '</span>' + tag;
   }
   function tlEmptyMsg(id) {
+    if (id.indexOf('g:') === 0) return 'مفيش بوستات من مصادر المجموعة دي في آخر ٣٠ يوم.';
     var ch = chOf(id), q = linkQFor(ch);
     if (q && q.state === 'sent') return 'اللينك اتبعتت ✓ — أول ما البوستات توصل هتظهر هنا أوتوماتيك.';
     if (ch.soon) return 'المصدر ده متجهّز في التطبيق، وبوستاته لسه بتتجمّع. أول بوست هيظهر هنا أوتوماتيك.';
@@ -821,7 +918,8 @@
     var offs = offSet();
     var withPosts = FEED.channels.filter(function (c) { return offs.indexOf(c.id) < 0 && (c.soon || FEED.posts.some(function (p) { return p.channel === c.id; })); });
     var fh = FEED.channels.map(function (c) { return fbHandle(c.handle); }).filter(Boolean);
-    var chips = [{ id: 'all', name: 'الكل' }].concat(withPosts).concat(custList().filter(function (c) {
+    var groups = grpList().map(function (g) { return { id: 'g:' + g.id, gid: g.id, name: g.name, group: true }; });
+    var chips = [{ id: 'all', name: 'الكل' }].concat(groups).concat(withPosts).concat(custList().filter(function (c) {
       return fh.indexOf(fbHandle(c.handle)) < 0;
     }));
     var seen = tlSeen();
@@ -832,13 +930,18 @@
     }
     var cur = chips.filter(function (c) { return c.id === tlFilter; })[0] || chips[0];
     function bd(k) { return k && PLATS[k] ? '<span class="pbadge ' + PLATS[k][2] + '"><i>' + PLATS[k][1] + '</i>' + PLATS[k][0] + '</span>' : ''; }
+    function inSel(p, c) {
+      if (c.id === 'all') return true;
+      if (c.group) { var g0 = grpOf(c.gid); return !!g0 && g0.chans.indexOf(p.channel) >= 0; }
+      return p.channel === c.id;
+    }
     var items = chips.map(function (c) {
-      var n = c.id === 'all' ? FEED.posts.length : FEED.posts.filter(function (p) { return p.channel === c.id; }).length;
-      var un = c.id === 'all' ? FEED.posts.filter(function (p) { return seen.indexOf(p.id) < 0; }).length
-        : FEED.posts.filter(function (p) { return p.channel === c.id && seen.indexOf(p.id) < 0; }).length;
-      var last = c.id === 'all' ? '' : chLastAt(c.id);
-      var qq = c.id === 'all' ? null : linkQFor(c);
+      var n = FEED.posts.filter(function (p) { return inSel(p, c); }).length;
+      var un = FEED.posts.filter(function (p) { return inSel(p, c) && seen.indexOf(p.id) < 0; }).length;
+      var qq = (c.id === 'all' || c.group) ? null : linkQFor(c);
+      var last = c.id === 'all' ? '' : (c.group ? grpLast(grpOf(c.gid) || { chans: [] }) : chLastAt(c.id));
       var sub = c.id === 'all' ? 'كل المصادر'
+        : c.group ? 'مجموعة · ' + ar((grpOf(c.gid) || { chans: [] }).chans.length) + ' مصدر' + (last ? ' · آخر تحديث ' + tlWhen(last) : '')
         : last ? 'آخر تحديث ' + tlWhen(last)
         : (qq ? (qq.state === 'sent' ? 'اتبعتت ✓ — في انتظار الجمع' : qq.state === 'failed' ? 'مبعتتش — ابعت واتساب' : 'بيتبعت…')
           : (c.soon ? 'لسه بيتجمّع' : 'في انتظار الجمع'));
@@ -853,8 +956,10 @@
     var su = $('#tlSrcUpd');
     if (su) { su.innerHTML = srcUpdLine(tlFilter); su.hidden = !su.innerHTML; }
     var now = new Date(), cutoff = now.getTime() - 30 * 864e5, buckets = { 0: [], 1: [], 2: [], 3: [] };
+    var gsel = tlFilter.indexOf('g:') === 0 ? grpOf(tlFilter.slice(2)) : null;
     var posts = FEED.posts.filter(function (p) {
-      if (tlFilter !== 'all' && p.channel !== tlFilter) return false;
+      if (gsel) { if (gsel.chans.indexOf(p.channel) < 0) return false; }
+      else if (tlFilter !== 'all' && p.channel !== tlFilter) return false;
       var d = new Date(p.at);
       if (d.getTime() < cutoff) return false;
       if (tlDate && String(p.at).slice(0, 10) !== tlDate) return false;
@@ -878,7 +983,7 @@
               ? '<img class="tlprev" loading="lazy" src="' + esc(p.thumb || p.image) + '" data-thumb="' + esc(p.thumb || p.image) + '" data-full="' + esc(p.image) + '" data-shown="0" alt="">'
               : '<img loading="lazy" src="' + esc(p.image) + '" alt="">')
             : '<div class="tlph" aria-hidden="true"></div>')) +
-          '<div class="tlmeta"><span class="tlch">' + esc(ch.name) + '</span><span class="tlat">' + tlWhen(p.at) + '</span>' +
+          '<div class="tlmeta">' + bd(postPlat(p)) + '<span class="tlch">' + esc(ch.name) + '</span><span class="tlat">' + tlWhen(p.at) + '</span>' +
           (tlSeen().indexOf(p.id) < 0 ? '<span class="newbadge">جديد</span>' : '') + '</div>' +
           '<p>' + esc(p.text.slice(0, 160)) + '</p></article>';
       }).join('');
@@ -1528,7 +1633,7 @@
       location.reload();
     });
     window.addEventListener('load', function () {
-      navigator.serviceWorker.register('sw.js?v=59').then(function (reg) {
+      navigator.serviceWorker.register('sw.js?v=60').then(function (reg) {
         swReg = reg;
         if (reg.waiting && navigator.serviceWorker.controller) { $('#updateBar').hidden = false; }
         reg.addEventListener('updatefound', function () {
@@ -1545,7 +1650,7 @@
 
 
   /* ---------- كشف النسخة الجديدة بدون ما يقفل ويفتح ---------- */
-  var APP_CACHE = 'mina-papers-v59', UPD_BUSY = false, UPD_SEEN = '';
+  var APP_CACHE = 'mina-papers-v60', UPD_BUSY = false, UPD_SEEN = '';
   function readerOpen() { var r = document.getElementById('reader'); return !!(r && !r.hidden); }
   function idleNow() { return !readerOpen() && audio.paused && !document.querySelector('.dlprog:not([hidden])'); }
   function pollVersion(fromForeground) {
