@@ -656,7 +656,11 @@
     var pf = pdir ? flipBegin(pdir) : null;
     pdfPage = n;
     pdfMsgEl.textContent = 'بيحضّر الصفحة…';
-    var w = bodyEl.clientWidth || 360;
+    /* العرض المتاح جوه #rPdf نفسه (من غير البادينج) — عشان الصفحة تتعرض كاملة في نص الشاشة */
+    var pbox = pdfEl || bodyEl;
+    var pcs = window.getComputedStyle(pbox);
+    var avail = (pbox.clientWidth || 360) - (parseFloat(pcs.paddingLeft) || 0) - (parseFloat(pcs.paddingRight) || 0) - 4;
+    var w = Math.max(240, Math.floor(avail));
     pdfDoc.getPage(n).then(function (pg) {
       var base = pg.getViewport({ scale: 1 });
       var dpr = Math.min(window.devicePixelRatio || 1, 2.5);
@@ -1356,7 +1360,7 @@
   }
   function applySyncSecs(opt) {
     var id = opt.id;
-    fetch('sync/' + opt.sync + '.json?v=105')
+    fetch('sync/' + opt.sync + '.json?v=106')
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (sd) {
         if (!sd || !sd.sections || !sd.sections.length) return;
@@ -1616,7 +1620,7 @@
     var secsEl = box.querySelector('#rSecs');
     secsEl.hidden = false;
     if (modeBtn) modeBtn.hidden = false;
-    fetch('sync/' + opt.sync + '.json?v=105')
+    fetch('sync/' + opt.sync + '.json?v=106')
       .then(function (r) { if (!r.ok) throw new Error('no sync'); return r.json(); })
       .then(function (d) {
         d.pdf = opt.pdf || '';

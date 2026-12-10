@@ -328,9 +328,9 @@ body.theme-light .wmkbg span{color:#8A6A33;opacity:.22;text-shadow:none}
 /* ---------- وضع الـPDF ---------- */
 .vbtn.rmode{font-size:11px;letter-spacing:.5px;font-family:Cairo,sans-serif}
 .vbtn.rmode.on{background:var(--gold);color:#14110D;border-color:var(--gold)}
-.rpdf{position:relative;padding:2px 4px 40px}
+.rpdf{position:relative;padding:2px 4px 40px;display:flex;flex-direction:column;align-items:center;overflow-x:hidden;direction:ltr}
 .rpdf[hidden]{display:none}
-.rpdf canvas{display:block;margin:0 auto;border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.45);background:#fff}
+.rpdf canvas{display:block;margin:0 auto;max-width:100%;height:auto;border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.45);background:#fff}
 .rpdf .rpdl{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--muted,#9b9384);font-size:13px;pointer-events:none}
 .rnav{position:absolute;top:54px;bottom:46px;width:16%;border:0;background:transparent;padding:0}
 .rnav.prev{left:0}
