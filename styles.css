@@ -297,11 +297,25 @@ header.top,nav.filters,main,footer.foot{position:relative;z-index:1}
 .rpage.haslogo::after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:16px;
   background:linear-gradient(180deg,rgba(16,14,11,.62) 0%,rgba(16,14,11,.90) 22%,var(--paper,#100E0B) 40%)}
 .rpage>*{position:relative;z-index:1}
-/* لوجو البرنامج كعلامة مائية ورا النص */
-.rpage::before{content:"";position:fixed;left:50%;top:50%;width:min(72vw,340px);height:min(72vw,340px);
-  transform:translate(-50%,-50%);background:url("icon-512.png") center center/contain no-repeat;
-  opacity:.075;pointer-events:none;z-index:0}
-.reader.theme-day .rpage::before,.reader.theme-sepia .rpage::before{opacity:.11}
+/* العلامة المائية الكبيرة: اللوجو وتحته «مينا فرج» — باينة على الأسود ورا النص */
+.rpage::before{content:"";position:fixed;left:50%;top:50%;width:min(70vw,300px);height:min(70vw,300px);
+  transform:translate(-50%,-58%);background:url("icon-512.png") center center/contain no-repeat;
+  opacity:.24;pointer-events:none;z-index:0;mix-blend-mode:screen;
+  filter:blur(1.4px) saturate(1.15) brightness(1.25)}
+.rpage .wmkname{position:fixed;left:0;right:0;top:calc(50% + 124px);text-align:center;
+  font-family:"Cairo",system-ui,sans-serif;font-size:33px;font-weight:700;letter-spacing:8px;
+  color:#F7E3B4;opacity:.72;pointer-events:none;z-index:0;text-shadow:0 0 24px rgba(247,227,180,.30)}
+.reader.theme-day .rpage::before,.reader.theme-sepia .rpage::before{opacity:.11;mix-blend-mode:multiply;filter:none}
+.reader.theme-day .rpage .wmkname,.reader.theme-sepia .rpage .wmkname{color:#8A6A33;opacity:.34;text-shadow:none}
+
+/* علامة الخلفية الكبيرة على الصفحة الرئيسية */
+.wmkbg{position:fixed;inset:0;z-index:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:16px;padding-bottom:150px;pointer-events:none;user-select:none;overflow:hidden}
+.wmkbg img{width:min(52vw,210px);height:auto;opacity:.30;mix-blend-mode:screen;filter:saturate(1.1) brightness(1.2)}
+.wmkbg span{font-family:"Cairo",system-ui,sans-serif;font-size:min(9vw,34px);font-weight:700;letter-spacing:6px;
+  color:#F0D9A8;opacity:.40;text-shadow:0 0 20px rgba(240,217,168,.16)}
+body.theme-light .wmkbg img{opacity:.12;mix-blend-mode:multiply;filter:none}
+body.theme-light .wmkbg span{color:#8A6A33;opacity:.22;text-shadow:none}
 .reader.theme-sepia{--paper:#FFFBF2}
 .reader.theme-night{--paper:#0E1A27}
 .reader.theme-day{--paper:#FFFFFF}
@@ -595,7 +609,7 @@ html.ui-sys body,html.ui-sys button,html.ui-sys input,html.ui-sys select{font-fa
 .rpage figcaption{font-size:.85em;color:var(--muted);margin-top:6px}
 .rpage.rframepage{padding:0;overflow:hidden}
 .rpage.rframepage iframe{background:#fff}
-.rpage .tk{color:#B0675A;font-style:normal;font-weight:inherit}
+.rpage .tk{color:#4EA8FF;font-style:normal;font-weight:inherit}
 
 /* لون التشكيل (١١:٢٥ م): التشكيل أزرق والحروف زي ما هي.
    كروم بيلوّن علامات الحرف بلون الحرف نفسه، فبنلوّن الشريط العلوي من الكلمة بالأزرق

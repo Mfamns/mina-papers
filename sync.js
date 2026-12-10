@@ -36,6 +36,7 @@
   var box, bodyEl, pageEl, titleEl, subEl, btn, progFill, timeEl, pageEl2, speedBtn, sheetEl, selBar;
   var modeBtn, pdfEl, canvasEl, pdfMsgEl, mode = 'text', pdfDoc = null, pdfLoading = null, pdfPage = 0;
   var raf = null, opened = false, sel = null, pendingStart = null;
+  var freeBrowse = false;   /* المستخدم بيتصفح بنفسه والصوت شغال — نسيب الصوت والصفحة في حالهم */
   var sections = [];            // أقسام العدد للتنقل
   var timed = false;            // النص ده متزامن مع الصوت كلمة بكلمة؟
   /* وضع «صوت لكل عنوان»: كل قسم له ملفه وتوقيتاته الخاصة */
@@ -268,10 +269,12 @@
     var n = curPage + dir;
     if (n < 1 || n > pageCount()) return;
     var t = pageStartTime(n);
-    if (audio && t != null) audio.currentTime = t + 0.05;
+    if (audio && !audio.paused) freeBrowse = true;
+    else if (audio && t != null) audio.currentTime = t + 0.05;
     renderPage(n);
   }
 
+  var WMK = '<div class="wmkname" aria-hidden="true">مينا فرج</div>';
   function renderPage(n) {
     if (!doc) return;
     if (doc.frame) {
@@ -306,7 +309,7 @@
       if (isRef) span = '<span class="ref">' + span + '</span>';
       return span;
     }
-    pageEl.innerHTML = page.blocks.map(function (b) {
+    pageEl.innerHTML = WMK + page.blocks.map(function (b) {
       var parts = [], i = 0, ws = b.words;
       while (i < ws.length) {
         var w = ws[i], lat = /^[A-Za-z]/.test(w.w) && LATW.test(w.w);
@@ -665,7 +668,9 @@
   }
   function pdfStep(dir) {
     var n = Math.min(Math.max((pdfPage || 1) + dir, 1), (pdfDoc && pdfDoc.numPages) || 1);
-    if (audio) { audio.currentTime = pdfTimeForPage(n) + 0.05; }
+    /* الصوت شغال؟ نقلب الصفحة بس — الصوت يكمّل من مكانه. واقف؟ نوديه لبداية الصفحة */
+    if (audio && !audio.paused) freeBrowse = true;
+    else if (audio) { audio.currentTime = pdfTimeForPage(n) + 0.05; }
     showPdfPage(n);
   }
   function setMode(m) {
@@ -708,7 +713,7 @@
       if (audio) {
         var tp = Math.max(audio.currentTime - (prefs().offset || 0), 0);
         if (audio.duration) { progFill.style.width = (tp / audio.duration * 100) + '%'; timeEl.textContent = fmt(tp); }
-        if (pdfDoc && !audio.paused && pdfTimes()) {
+        if (pdfDoc && !audio.paused && !freeBrowse && pdfTimes()) {
           var want = pdfPageForTime(tp);
           if (want !== pdfPage) showPdfPage(want);
         }
@@ -737,7 +742,7 @@
         }
       }
       var t = audio.currentTime - (prefs().offset || 0), i = (timed && !secMode) ? findIdx(t) : -1;
-      if (timed && !secMode && i !== curIdx) {
+      if (timed && !secMode && !freeBrowse && i !== curIdx) {
         var prev = words[curIdx] && pageEl.querySelector('[data-i="' + curIdx + '"]');
         if (prev) prev.classList.remove('cur');
         var w = words[i];
@@ -776,6 +781,7 @@
 
   function play() {
     if (!audio) return;
+    freeBrowse = false;
     if (secMode && curSec < 0) { secForPage(); return; }
     /* التشغيل من أول القسم اللي في أول الصفحة اللي واقف عليها */
     if (timed && doc && doc.pages && doc.pages.length) {
@@ -832,6 +838,7 @@
     audio.addEventListener('pause', once); audio.addEventListener('ended', once);
   }
   function seekTo(want, thenPlay, pageNo) {
+    freeBrowse = false;
     if (!audio) { if (pageNo) renderPage(pageNo); return; }
     if (pageNo) renderPage(pageNo);        /* الصفحة تتنقل على طول — الصوت بيلحق */
     var tries = 0;
@@ -1345,7 +1352,7 @@
   }
   function applySyncSecs(opt) {
     var id = opt.id;
-    fetch('sync/' + opt.sync + '.json?v=101')
+    fetch('sync/' + opt.sync + '.json?v=102')
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (sd) {
         if (!sd || !sd.sections || !sd.sections.length) return;
@@ -1431,6 +1438,7 @@
   }
   function playSection(i) {
     if (!secMan || !secMan.sections[i]) return;
+    freeBrowse = false;
     var s2 = secMan.sections[i];
     curSec = i;
     if (sections[i] && sections[i].page && sections[i].page !== curPage) renderPage(sections[i].page);
@@ -1605,7 +1613,7 @@
     var secsEl = box.querySelector('#rSecs');
     secsEl.hidden = false;
     if (modeBtn) modeBtn.hidden = false;
-    fetch('sync/' + opt.sync + '.json?v=101')
+    fetch('sync/' + opt.sync + '.json?v=102')
       .then(function (r) { if (!r.ok) throw new Error('no sync'); return r.json(); })
       .then(function (d) {
         d.pdf = opt.pdf || '';
