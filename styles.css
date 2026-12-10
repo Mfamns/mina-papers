@@ -830,3 +830,10 @@ button.ttrow{width:100%;font:inherit;color:inherit;text-align:start;background:n
 .markwrap::after{inset:0!important}
 /* زرار الصوت فوق البلاير وثابت في الشاشة — ميتغطاش ولا يحتاج تمرير */
 .tksound{position:sticky;top:0;z-index:3;width:100%;max-width:420px;align-self:center}
+
+/* سطر الصوت تحت البلاير (بدون وعد) + قالب الفيديو المباشر المقفول */
+.tksnd{margin:0;font-size:12px;color:var(--muted);text-align:center}
+.tkdirect{position:relative;width:100%;max-width:420px}
+.tkdirect video{width:100%;border-radius:14px;background:#000}
+.tknote{display:block;font-size:11px;color:#F0D9A8;background:rgba(216,178,106,.12);
+  border:1px solid rgba(216,178,106,.35);border-radius:10px;padding:5px 8px;margin-bottom:6px;text-align:center}
