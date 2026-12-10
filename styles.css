@@ -546,3 +546,19 @@ html.ui-sys body,html.ui-sys button,html.ui-sys input,html.ui-sys select{font-fa
 /* v64: منع السكرول الأفقي بدل تقليب الصفحة على الموبايل */
 .rbody{overflow-x:hidden;touch-action:pan-y;overscroll-behavior-x:none}
 .rpage,.rpdf,#rCanvas{touch-action:pan-y}
+
+/* صفحة العدد لما تكون من HTML/نص جاهز (مش من الـPDF) */
+.rpage h1,.rpage h2,.rpage h3,.rpage h4{font-family:Amiri,serif;color:var(--gold);margin:0 0 10px;line-height:1.65;font-weight:700}
+.rpage h1{font-size:1.34em}
+.rpage h2{font-size:1.2em}
+.rpage h3{font-size:1.08em}
+.rpage h4{font-size:1em}
+.rpage p{margin:0 0 10px;line-height:1.95;font-size:1.02em}
+.rpage ul,.rpage ol{margin:0 0 10px;padding-inline-start:22px}
+.rpage li{margin:0 0 6px;line-height:1.9}
+.rpage img{max-width:100%;height:auto;border-radius:10px;display:block;margin:8px auto}
+.rpage table{width:100%;border-collapse:collapse;margin:0 0 12px;font-size:.95em}
+.rpage th,.rpage td{border:1px solid var(--line);padding:6px 8px;text-align:right}
+.rpage blockquote{margin:0 0 10px;padding-inline-start:12px;border-inline-start:2px solid var(--line-2)}
+.rpage a{color:var(--gold-2);text-decoration:none}
+.rpage hr{border:0;border-top:1px solid var(--line);margin:12px 0}
