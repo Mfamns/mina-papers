@@ -1,0 +1,18 @@
+{
+  "generatedAt": "2026-12-11T01:00:00+02:00",
+  "page": {
+    "id": "mina-sa3a",
+    "name": "مينا ساعة",
+    "handle": "https://www.facebook.com/minasa3a"
+  },
+  "posts": [
+    {
+      "id": "122394666602242289",
+      "at": "2026-12-11T00:05:00+02:00",
+      "text": "نص البوست كامل زي ما هو",
+      "url": "https://www.facebook.com/photo/?fbid=122394666602242289",
+      "image": "https://scontent.xx.fbcdn.net/...jpg",
+      "type": "image"
+    }
+  ]
+}

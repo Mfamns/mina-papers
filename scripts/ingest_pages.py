@@ -102,11 +102,16 @@ def download(url, post_id):
 
 
 def page_of(obj):
-    """يقبل صفحة واحدة أو ملف فيه pages."""
+    """يقبل صفحة واحدة، أو {"page": {...}, "posts": [...]}، أو {"pages": [...]}."""
     if isinstance(obj, list):
         return obj
-    if isinstance(obj, dict) and isinstance(obj.get('pages'), list):
-        return obj['pages']
+    if isinstance(obj, dict):
+        if isinstance(obj.get('pages'), list):
+            return obj['pages']
+        if isinstance(obj.get('page'), dict):
+            pg = dict(obj['page'])
+            pg.setdefault('posts', obj.get('posts') or obj.get('items') or [])
+            return [pg]
     return [obj]
 
 
