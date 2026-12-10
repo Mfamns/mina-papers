@@ -140,7 +140,9 @@ def norm_post(p):
 
 def main():
     dry = '--dry' in sys.argv
+    # index.json فهرس بيقراه التطبيق، وأي ملف بيبدأ بـ_ مش دفعة
     files = sorted(f for f in os.listdir(INBOX)) if os.path.isdir(INBOX) else []
+    files = [f for f in files if f.endswith('.json') and f != 'index.json' and not f.startswith('_')]
     files = [f for f in files if f.lower().endswith('.json')]
     if not files:
         print('مفيش ملفات في docs/feed/inbox — مفيش حاجة تتحدث (لازم متابع الصفحات يكتب ملفاته هنا)')

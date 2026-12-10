@@ -1625,8 +1625,13 @@
 
   /* ---------- دفعات الأخبار من الريبو مباشرة (من غير انتظار الـworkflow) ---------- */
   var BATCH_IX = 'docs/feed/inbox/index.json';
+  try {
+    var _ix = new URLSearchParams(location.search).get('ix');
+    if (_ix && /^docs\/feed\/[\w\-\/]+\.json$/.test(_ix)) BATCH_IX = _ix;
+  } catch (e) {}
   function batchFetch(name) {
-    var tries = ['docs/feed/inbox/' + name, 'docs/feed/inbox/_processed/' + name], i = 0;
+    var dir = BATCH_IX.replace(/\/[^\/]+$/, '/');
+    var tries = [dir + name, dir + '_processed/' + name], i = 0;
     var step = function () {
       if (i >= tries.length) return Promise.resolve(null);
       var u = tries[i++] + '?v=' + Date.now();
