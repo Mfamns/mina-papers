@@ -10,7 +10,7 @@
     });
   };
 
-  if (window.pdfjsLib) { pdfjsLib.GlobalWorkerOptions.workerSrc = 'pdf.worker.min.js?v=135'; }
+  if (window.pdfjsLib) { pdfjsLib.GlobalWorkerOptions.workerSrc = 'pdf.worker.min.js?v=136'; }
 
   var DATA = { sections: [], issues: [] };
   var HOURLY_INDEX = 'docs/hourly/index.json';
@@ -1120,8 +1120,7 @@
     var old = document.getElementById('tkPage'); if (old) old.remove();
     var d = document.createElement('div'); d.id = 'tkPage'; d.className = 'tkpage';
     d.innerHTML = '<div class="tlbar"><button class="vbtn" type="button" id="tkBack" aria-label="رجوع">→</button><b>تيك توك</b><span>' + esc(date || '') + '</span></div>' +
-      '<div class="tkbody"><div class="ttemb"><iframe src="' + tkPlayer(id) + '" allow="accelerometer;autoplay;clipboard-write;encrypted-media;fullscreen;gyroscope;picture-in-picture;web-share" allowfullscreen playsinline title="فيديو تيك توك"></iframe></div>' +
-      '<button class="tksound" type="button" id="tkSound">دوس للصوت 🔊</button>' +
+      '<div class="tkbody">' + (id ? '<button class="tksound" type="button" id="tkSound">دوس للصوت 🔊</button>' : '') + '<div class="ttemb"><iframe src="' + tkPlayer(id) + '" allow="accelerometer;autoplay;clipboard-write;encrypted-media;fullscreen;gyroscope;picture-in-picture;web-share" allowfullscreen playsinline title="فيديو تيك توك"></iframe></div>' +
       (cap ? '<div class="tkcap">' + esc(cap) + '</div>' : '') +
       (url ? '<a class="tpopen" href="' + esc(url) + '" target="_blank" rel="noopener">افتح في تيك توك</a>' : '') +
       '</div>';
@@ -2053,7 +2052,7 @@
       location.reload();
     });
     window.addEventListener('load', function () {
-      navigator.serviceWorker.register('sw.js?v=135').then(function (reg) {
+      navigator.serviceWorker.register('sw.js?v=136').then(function (reg) {
         swReg = reg;
         if (reg.waiting && navigator.serviceWorker.controller) { $('#updateBar').hidden = false; }
         reg.addEventListener('updatefound', function () {
@@ -2073,7 +2072,7 @@
 
 
   /* ---------- كشف النسخة الجديدة بدون ما يقفل ويفتح ---------- */
-  var APP_CACHE = 'mina-papers-v135', UPD_BUSY = false, UPD_SEEN = '';
+  var APP_CACHE = 'mina-papers-v136', UPD_BUSY = false, UPD_SEEN = '';
   function readerOpen() { var r = document.getElementById('reader'); return !!(r && !r.hidden); }
   function idleNow() { return !readerOpen() && audio.paused && !document.querySelector('.dlprog:not([hidden])'); }
   function pollVersion(fromForeground) {

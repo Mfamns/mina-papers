@@ -825,3 +825,8 @@ button.ttrow{width:100%;font:inherit;color:inherit;text-align:start;background:n
 .aibox{margin-top:8px}
 /* زر نصّي لازم width:auto (الـ.vbtn ٣٨×٣٨ بتحشر النص) */
 .aibtn{width:auto!important;height:auto!important;display:inline-block!important;padding:7px 12px!important;font-size:12px!important}
+
+/* اللوجو يملأ المربع اللي وراه بالظبط (الهالة على حدود الأيقونة نفسها) */
+.markwrap::after{inset:0!important}
+/* زرار الصوت فوق البلاير وثابت في الشاشة — ميتغطاش ولا يحتاج تمرير */
+.tksound{position:sticky;top:0;z-index:3;width:100%;max-width:420px;align-self:center}
