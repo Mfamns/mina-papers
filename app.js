@@ -10,7 +10,7 @@
     });
   };
 
-  if (window.pdfjsLib) { pdfjsLib.GlobalWorkerOptions.workerSrc = 'pdf.worker.min.js?v=41'; }
+  if (window.pdfjsLib) { pdfjsLib.GlobalWorkerOptions.workerSrc = 'pdf.worker.min.js?v=42'; }
 
   var DATA = { sections: [], issues: [] };
   var filter = 'all';
@@ -703,7 +703,9 @@
     }
     $('#tpLink').href = p.url || '#';
     $('#tpMp3').hidden = !(vidKind(p) && /youtube|youtu\.be|tiktok|facebook|fb\.watch/.test(p.url || ''));
-    $('#tpDl').hidden = !(/tiktok\.com/.test(p.url || ''));
+    var canDl = /tiktok\.com/.test(p.url || '');
+    $('#tpDl').hidden = !canDl;
+    if (canDl) $('#tpMp3').hidden = true;
     $('#tpShareFile').hidden = true;
     $('#dlProg').hidden = true;
     LASTFILE = null;
@@ -998,7 +1000,7 @@
       location.reload();
     });
     window.addEventListener('load', function () {
-      navigator.serviceWorker.register('sw.js?v=41').then(function (reg) {
+      navigator.serviceWorker.register('sw.js?v=42').then(function (reg) {
         swReg = reg;
         if (reg.waiting && navigator.serviceWorker.controller) { $('#updateBar').hidden = false; }
         reg.addEventListener('updatefound', function () {
