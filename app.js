@@ -10,7 +10,7 @@
     });
   };
 
-  if (window.pdfjsLib) { pdfjsLib.GlobalWorkerOptions.workerSrc = 'pdf.worker.min.js?v=55'; }
+  if (window.pdfjsLib) { pdfjsLib.GlobalWorkerOptions.workerSrc = 'pdf.worker.min.js?v=56'; }
 
   var DATA = { sections: [], issues: [] };
   var filter = 'all';
@@ -1311,7 +1311,7 @@
       location.reload();
     });
     window.addEventListener('load', function () {
-      navigator.serviceWorker.register('sw.js?v=55').then(function (reg) {
+      navigator.serviceWorker.register('sw.js?v=56').then(function (reg) {
         swReg = reg;
         if (reg.waiting && navigator.serviceWorker.controller) { $('#updateBar').hidden = false; }
         reg.addEventListener('updatefound', function () {
@@ -1325,6 +1325,29 @@
       }).catch(function () {});
     });
   }
+
+
+  /* ---------- كشف النسخة الجديدة بدون ما يقفل ويفتح ---------- */
+  var APP_CACHE = 'mina-papers-v56', UPD_BUSY = false, UPD_SEEN = '';
+  function readerOpen() { var r = document.getElementById('reader'); return !!(r && !r.hidden); }
+  function idleNow() { return !readerOpen() && audio.paused && !document.querySelector('.dlprog:not([hidden])'); }
+  function pollVersion(fromForeground) {
+    if (UPD_BUSY || !navigator.onLine) return;
+    UPD_BUSY = true;
+    fetch('sw.js?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (t) {
+      var m = t.match(/mina-papers-v(\d+)/);
+      if (!m || ('mina-papers-v' + m[1]) === APP_CACHE) return;
+      UPD_SEEN = m[1];
+      var bar = $('#updateBar');
+      bar.querySelector('span').textContent = 'فيه نسخة جديدة (' + ar(m[1]) + ') من التطبيق';
+      bar.hidden = false;
+      if (fromForeground && idleNow()) { toastApp('بيتحدّث للنسخة ' + ar(m[1]) + '…'); setTimeout(clearAndReload, 700); }
+    }).catch(function () {}).then(function () { UPD_BUSY = false; });
+  }
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) pollVersion(true); });
+  window.addEventListener('online', function () { pollVersion(false); });
+  setInterval(function () { if (!document.hidden) pollVersion(false); }, 60000);
+  setTimeout(function () { pollVersion(false); }, 4000);
 
   /* ?reset=1: تنظيف كامل للكاش والـservice worker (لينك للطوارئ) */
   if (/[?&]reset=1/.test(location.search)) { clearAndReload(); return; }
