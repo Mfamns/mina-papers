@@ -34,6 +34,10 @@
   var words = [], curIdx = -1, curPage = -1;
   var box, bodyEl, pageEl, titleEl, subEl, btn, progFill, timeEl, pageEl2, speedBtn, sheetEl, selBar;
   var raf = null, opened = false, sel = null, pendingStart = null;
+  var sections = [];            // أقسام العدد للتنقل
+  var PREFS = 'mina-prefs-v1';
+  function prefs() { try { return JSON.parse(localStorage.getItem(PREFS) || '{}'); } catch (e) { return {}; } }
+  function setPref(k, v) { var p = prefs(); p[k] = v; try { localStorage.setItem(PREFS, JSON.stringify(p)); } catch (e) {} }
 
   /* ---------- بناء الواجهة ---------- */
   function ensureUI() {
@@ -48,17 +52,16 @@
       '<button class="vbtn" id="rPlay" aria-label="تشغيل">▶</button>' +
       '<div class="rtitle"><span id="rSection"></span><span id="rTitle"></span></div>' +
       '<button class="vbtn rspd" id="rSpeed" aria-label="السرعة">١×</button>' +
-      '<button class="vbtn" id="rMark" aria-label="حفظ المكان">' +
-      '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M7 4h10v16l-5-4-5 4z"/></svg></button>' +
-      '<button class="vbtn" id="rShare" aria-label="شير">' +
-      '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 16V4"/><path d="M8 8l4-4 4 4"/><path d="M5 14v5h14v-5"/></svg></button>' +
-      '<button class="vbtn" id="rPdf" aria-label="النسخة المصممة">⤓</button>' +
+      '<button class="vbtn" id="rSet" aria-label="إعدادات">' +
+      '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="3.2"/><path d="M12 3v2.2M12 18.8V21M3 12h2.2M18.8 12H21M5.6 5.6l1.6 1.6M16.8 16.8l1.6 1.6M18.4 5.6l-1.6 1.6M7.2 16.8l-1.6 1.6"/></svg></button>' +
       '</div>' +
       '<div class="rprog"><div class="rfill" id="rFill"></div></div>' +
+      '<div class="rsecs" id="rSecs"></div>' +
       '<div class="rbody" id="rBody"><div class="rpage" id="rPage"></div></div>' +
       '<div class="rfoot">' +
       '<span id="rPageNo"></span>' +
-      '<button class="rlink" id="rSaved">المحفوظات والنوتس</button>' +
+      '<button class="rlink" id="rMark">احفظ المكان</button>' +
+      '<button class="rlink" id="rSaved">المحفوظات</button>' +
       '<span id="rTime">٠:٠٠</span>' +
       '</div>' +
       '<div class="selbar" id="selBar" hidden>' +
@@ -88,8 +91,14 @@
 
     box.querySelector('#rClose').addEventListener('click', close);
     btn.addEventListener('click', toggle);
-    box.querySelector('#rPdf').addEventListener('click', function () {
-      if (issue && issue.pdf) window.open(issue.pdf, '_blank');
+    box.querySelector('#rSet').addEventListener('click', openSettings);
+    box.querySelector('#rSecs').addEventListener('click', function (e) {
+      var b = e.target.closest('[data-sec]');
+      if (!b) return;
+      var i = +b.getAttribute('data-sec');
+      var pg = sections[i].page;
+      renderPage(pg);
+      if (audio) { audio.currentTime = sections[i].t; play(); }
     });
     speedBtn.addEventListener('click', function () {
       var rates = [1, 1.25, 1.5];
@@ -99,7 +108,6 @@
       speedBtn.textContent = (r === 1 ? '١' : r === 1.25 ? '١٫٢٥' : '١٫٥') + '×';
     });
     box.querySelector('#rMark').addEventListener('click', saveBookmark);
-    box.querySelector('#rShare').addEventListener('click', function () { shareLink(); });
     box.querySelector('#rSaved').addEventListener('click', openSheet);
 
     // كلمة: ضغطة قصيرة = تشغيل من الكلمة، ضغطة طويلة = تحديد
@@ -153,6 +161,44 @@
     pageEl2.textContent = 'صفحة ' + ar(n) + ' من ' + ar(doc.pages.length);
     bodyEl.scrollTop = 0;
     curIdx = -1;
+    paintSecs();
+  }
+
+  function buildSections() {
+    sections = [];
+    doc.pages.forEach(function (p) {
+      p.blocks.forEach(function (b) {
+        if (b.type !== 'h2' || !b.words.length) return;
+        var t = b.words.map(function (w) { return w.w; }).join(' ');
+        sections.push({ title: t, page: p.n, t: b.words[0].t0 });
+      });
+    });
+    var bar = box.querySelector('#rSecs');
+    if (sections.length < 2) { bar.innerHTML = ''; bar.hidden = true; return; }
+    bar.hidden = false;
+    bar.innerHTML = sections.map(function (s2, i) {
+      return '<button class="rchip" data-sec="' + i + '">' + esc(s2.title) + '</button>';
+    }).join('');
+  }
+
+  function paintSecs() {
+    if (!sections.length) return;
+    var cur = -1;
+    for (var i = 0; i < sections.length; i++) if (sections[i].page <= curPage) cur = i;
+    box.querySelectorAll('#rSecs .rchip').forEach(function (c, i) {
+      c.classList.toggle('on', i === cur);
+    });
+    var on = box.querySelector('#rSecs .rchip.on');
+    if (on) on.scrollIntoView({ block: 'nearest', inline: 'center' });
+  }
+
+  function applyPrefs() {
+    var p = prefs();
+    var fs = p.font || 19;
+    box.querySelector('#rPage').style.fontSize = fs + 'px';
+    if (audio) audio.volume = p.vol == null ? 1 : p.vol;
+    var th = p.theme || 'dark';
+    box.className = 'reader theme-' + th;
   }
 
   function build(d) {
@@ -163,6 +209,8 @@
         b.words.forEach(function (w) { w._i = words.length; w.page = pi + 1; words.push(w); });
       });
     });
+    buildSections();
+    paintSecs();
   }
 
   function findIdx(t) {
@@ -471,6 +519,67 @@
     });
   }
 
+  function openSettings() {
+    var p = prefs();
+    var fs = p.font || 19, vol = p.vol == null ? 1 : p.vol, th = p.theme || 'dark';
+    var list = (issue.list || []);
+    var html = '<div class="sheet-head"><span>إعدادات القراءة</span><button class="vbtn" id="sheetClose">✕</button></div><div class="sheet-body">';
+    html += '<h4>حجم الخط</h4><div class="srow"><button class="sbtn" id="fsDown">أ−</button>' +
+      '<span class="sval" id="fsVal">' + ar(fs) + '</span><button class="sbtn" id="fsUp">أ+</button></div>';
+    html += '<h4>مستوى الصوت</h4><input type="range" id="volRange" class="srange" min="0" max="100" value="' + Math.round(vol * 100) + '">';
+    html += '<h4>الشكل</h4><div class="srow themes">' +
+      ['dark', 'sepia', 'night', 'day'].map(function (t) {
+        var names = { dark: 'أسود وذهبي', sepia: 'بيج', night: 'ليلي أزرق', day: 'نهاري' };
+        return '<button class="sth' + (th === t ? ' on' : '') + ' th-' + t + '" data-th="' + t + '">' + names[t] + '</button>';
+      }).join('') + '</div>';
+    if (list.length) {
+      html += '<h4>بدّل العدد</h4>' + list.map(function (it) {
+        return '<div class="srow"><button class="sgo" data-sw="' + esc(it.id) + '">' + esc(it.label || it.id) +
+          (it.title ? ' — ' + esc(it.title) : '') + (it.id === issue.id ? ' <b>(الحالي)</b>' : '') + '</button></div>';
+      }).join('');
+    }
+    html += '<h4>مشاركة</h4><div class="srow"><button class="sgo" id="shIssue">شير العدد / الصفحة</button></div>';
+    if (issue.pdf) html += '<div class="srow"><button class="sgo" id="dlPdf">تحميل النسخة المصممة (PDF)</button></div>';
+    html += '</div>';
+    sheetEl.innerHTML = html;
+    sheetEl.hidden = false;
+
+    sheetEl.querySelector('#sheetClose').addEventListener('click', function () { sheetEl.hidden = true; });
+    sheetEl.querySelector('#fsUp').addEventListener('click', function () { changeFont(1); });
+    sheetEl.querySelector('#fsDown').addEventListener('click', function () { changeFont(-1); });
+    sheetEl.querySelector('#volRange').addEventListener('input', function (e) {
+      var v = +e.target.value / 100;
+      setPref('vol', v);
+      if (audio) audio.volume = v;
+    });
+    sheetEl.querySelectorAll('[data-th]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        setPref('theme', b.getAttribute('data-th'));
+        applyPrefs();
+        sheetEl.querySelectorAll('[data-th]').forEach(function (x) { x.classList.remove('on'); });
+        b.classList.add('on');
+      });
+    });
+    sheetEl.querySelectorAll('[data-sw]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var it = list.filter(function (x) { return x.id === b.getAttribute('data-sw'); })[0];
+        if (it) { sheetEl.hidden = true; open(it); }
+      });
+    });
+    var sh = sheetEl.querySelector('#shIssue');
+    if (sh) sh.addEventListener('click', function () { sheetEl.hidden = true; shareLink(); });
+    var dl = sheetEl.querySelector('#dlPdf');
+    if (dl) dl.addEventListener('click', function () { window.open(issue.pdf, '_blank'); });
+  }
+
+  function changeFont(delta) {
+    var p = prefs(), fs = Math.min(30, Math.max(15, (p.font || 19) + delta));
+    setPref('font', fs);
+    applyPrefs();
+    var v = sheetEl.querySelector('#fsVal');
+    if (v) v.textContent = ar(fs);
+  }
+
   function toast(msg) {
     var t = document.createElement('div');
     t.className = 'rtoast';
@@ -488,7 +597,6 @@
     document.body.classList.add('locked');
     subEl.textContent = opt.sectionName || '';
     titleEl.textContent = opt.title || opt.label || '';
-    box.querySelector('#rPdf').hidden = !opt.pdf;
     pageEl.innerHTML = '<p class="rp rloading">بيحمّل العدد…</p>';
     pageEl2.textContent = '';
     sheetEl.hidden = true;
@@ -504,12 +612,13 @@
     if (window.MinaApp) window.MinaApp.pauseAudio();
 
     var startAt = opt.t || 0, startPage = opt.page || 0;
-    fetch('sync/' + opt.sync + '.json?v=12')
+    fetch('sync/' + opt.sync + '.json?v=13')
       .then(function (r) { if (!r.ok) throw new Error('no sync'); return r.json(); })
       .then(function (d) {
         d.pdf = opt.pdf || '';
         build(d);
         if (opt.audio) setAudio(opt.audio); else audio.removeAttribute('src');
+        applyPrefs();
         renderPage(startPage || 1);
         curIdx = -1;
         if (raf) cancelAnimationFrame(raf);
