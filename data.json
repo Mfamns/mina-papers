@@ -3,8 +3,8 @@
     "name": "جرايد مينا",
     "tagline": "كل أعدادك اليومية في مكان واحد"
   },
-  "updated": "2026-12-10T17:08:32",
-  "updatedLabel": "١٠ ديسمبر ٢٠٢٦ · ٥:0٨ م",
+  "updated": "2026-12-10T21:13:30",
+  "updatedLabel": "١٠ ديسمبر ٢٠٢٦ · ٩:١٣ م",
   "sections": [
     {
       "id": "daily",
@@ -135,7 +135,8 @@
       "title": "العدد الرابع",
       "pdf": "hymn-2026-12-12.pdf",
       "pages": 14,
-      "publishAt": "2026-12-12T05:00:00+02:00"
+      "publishAt": "2026-12-12T05:00:00+02:00",
+      "text": "text/hymn-2026-12-12.html"
     },
     {
       "id": "spiritual-2026-12-11",
@@ -157,7 +158,8 @@
       "pdf": "hymn-2026-12-11.pdf",
       "audio": "",
       "pages": 12,
-      "publishAt": "2026-12-11T18:00:00+02:00"
+      "publishAt": "2026-12-11T18:00:00+02:00",
+      "text": "text/hymn-2026-12-11.html"
     },
     {
       "id": "daily-2026-12-10",
@@ -167,7 +169,8 @@
       "title": "العدد الرابع",
       "pdf": "daily-2026-12-10.pdf",
       "audio": "daily-2026-12-10.mp3",
-      "pages": 15
+      "pages": 15,
+      "text": "text/daily-2026-12-10.html"
     },
     {
       "id": "church-2026-12-10",
@@ -177,7 +180,8 @@
       "title": "العدد الثالث",
       "pdf": "church-2026-12-10-v3.pdf",
       "audio": "church-2026-12-10.mp3",
-      "pages": 7
+      "pages": 7,
+      "text": "text/church-2026-12-10.html"
     },
     {
       "id": "economy-2026-12-10",
@@ -197,7 +201,8 @@
       "title": "العدد الثالث",
       "pdf": "science-2026-12-10.pdf",
       "audio": "science-2026-12-10.mp3",
-      "pages": 12
+      "pages": 12,
+      "text": "text/science-2026-12-10.html"
     },
     {
       "id": "tech-2026-12-10",
@@ -217,7 +222,18 @@
       "label": "الخميس ١٠ ديسمبر ٢٠٢٦",
       "title": "العدد الثاني",
       "pdf": "hymn-2026-12-10.pdf",
-      "pages": 14
+      "pages": 14,
+      "text": "text/hymn-2026-12-10.html"
+    },
+    {
+      "id": "culture-2026-12-10",
+      "section": "culture",
+      "date": "2026-12-10",
+      "label": "الخميس ١٠ ديسمبر ٢٠٢٦",
+      "title": "العدد ٣",
+      "pdf": "culture-2026-12-10.pdf",
+      "audio": "",
+      "pages": 3
     },
     {
       "id": "culture-2026-12-09",

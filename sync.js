@@ -163,7 +163,7 @@
   function flipBegin(dir) {
     endFlip();
     if (!bodyEl) return null;
-    if (REDUCE) {
+    if (REDUCE || (doc && doc.frame)) {
       var r2 = bodyEl.getBoundingClientRect();
       if (!r2.width || !r2.height) return null;
       var w2 = document.createElement('div'); w2.className = 'rflip rflipfade';
@@ -260,6 +260,10 @@
 
   function renderPage(n) {
     if (!doc) return;
+    if (doc.frame) {
+      if (frameEl) frameShow(n);
+      return;
+    }
     if (doc.htmlPages) {
       if (n < 1 || n > doc.htmlPages.length) return;
       var hdir = (curPage > 0 && Math.abs(n - curPage) === 1) ? n - curPage : 0;
@@ -413,6 +417,7 @@
   }
   function pageCount() {
     if (!doc) return 1;
+    if (doc.frame) return frameTotal;
     return doc.htmlPages ? doc.htmlPages.length : (doc.pages ? doc.pages.length : 1);
   }
 
@@ -990,19 +995,76 @@
     if (startAt && audio) audio.currentTime = startAt;
   }
 
+  /* ---------- عرض HTML العدد جوّه إطار معزول (شكله زي ما اطبع) ---------- */
+  var frameEl = null, frameTotal = 1;
+  function framePageH() {
+    return (bodyEl && bodyEl.clientHeight) || (window.innerHeight - 120);
+  }
+  function frameMount(html) {
+    pageEl.innerHTML = '';
+    pageEl.classList.add('rframepage');
+    var f = document.createElement('iframe');
+    f.setAttribute('sandbox', 'allow-same-origin');
+    f.setAttribute('scrolling', 'no');
+    var fh = framePageH();
+    pageEl.style.height = fh + 'px';
+    pageEl.style.overflow = 'hidden';
+    f.style.cssText = 'width:100%;height:' + fh + 'px;border:0;display:block;background:#fff';
+    f.srcdoc = html;
+    pageEl.appendChild(f);
+    frameEl = f;
+    return new Promise(function (res) {
+      var done = false;
+      var fin = function () { if (done) return; done = true; res(true); };
+      f.addEventListener('load', function () { setTimeout(fin, 60); });
+      setTimeout(fin, 2500);
+    });
+  }
+  function frameCount() {
+    try {
+      var d = frameEl.contentDocument, w = frameEl.contentWindow;
+      if (!d || !w) return 1;
+      var h = Math.max(d.documentElement.scrollHeight || 0, d.body ? d.body.scrollHeight : 0);
+      return Math.max(1, Math.ceil(h / framePageH()));
+    } catch (e) { return 1; }
+  }
+  function frameShow(n) {
+    frameTotal = frameCount();
+    n = Math.min(Math.max(1, n), frameTotal);
+    try { frameEl.contentWindow.scrollTo(0, (n - 1) * framePageH()); } catch (e) {}
+    curPage = n;
+    pageEl2.textContent = 'صفحة ' + ar(n) + ' من ' + ar(frameTotal);
+    return n;
+  }
+
   function openText(opt, startAt, startPage) {
     var isHtml = /\.html?($|[?#])/i.test(opt.text);
     var url = opt.text + (opt.text.indexOf('?') < 0 ? '?v=' + Date.now() : '');
     fetch(url, { cache: 'no-store' })
       .then(function (r) { if (!r.ok) throw new Error('no text'); return r.text(); })
       .then(function (raw) {
-        var d = isHtml ? htmlToDoc(raw, opt) : textToDoc(raw, opt);
+        if (audio) audio.removeAttribute('src');
+        pdfDoc = null; pdfLoading = null; pdfPage = 0;
+        mode = 'text';
+        if (modeBtn) { modeBtn.hidden = !opt.pdf; modeBtn.textContent = 'PDF'; modeBtn.classList.remove('on'); }
+        box.querySelector('#rSecs').hidden = true;
+        pdfEl.hidden = true; pageEl.hidden = false;
+        curIdx = -1;
+        if (raf) cancelAnimationFrame(raf);
+        raf = requestAnimationFrame(tick);
+        swipeInit(bodyEl);
+        if (isHtml) {
+          doc = { frame: true, pages: [], textOnly: true, pdf: opt.pdf || '', id: opt.id || '' };
+          applyPrefs();
+          frameMount(raw).then(function () { frameShow(startPage || 1); });
+          if ((localStorage.getItem('mina-read-mode') || '') === 'pdf' && opt.pdf) setMode('pdf');
+          return;
+        }
+        var d = textToDoc(raw, opt);
         if (!d) throw new Error('empty text');
         build(d);
-        if (audio) audio.removeAttribute('src');
         applyPrefs();
         renderPage(startPage || 1);
-        curIdx = -1;
         pdfDoc = null; pdfLoading = null; pdfPage = 0;
         mode = 'text';
         if (modeBtn) { modeBtn.hidden = !opt.pdf; modeBtn.textContent = 'PDF'; modeBtn.classList.remove('on'); }
@@ -1048,7 +1110,7 @@
     }
     secsEl.hidden = false;
     if (modeBtn) modeBtn.hidden = false;
-    fetch('sync/' + opt.sync + '.json?v=68')
+    fetch('sync/' + opt.sync + '.json?v=69')
       .then(function (r) { if (!r.ok) throw new Error('no sync'); return r.json(); })
       .then(function (d) {
         d.pdf = opt.pdf || '';

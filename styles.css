@@ -566,3 +566,5 @@ html.ui-sys body,html.ui-sys button,html.ui-sys input,html.ui-sys select{font-fa
 .rpage>div:empty{display:none}
 .rpage figure{margin:0 0 12px}
 .rpage figcaption{font-size:.85em;color:var(--muted);margin-top:6px}
+.rpage.rframepage{padding:0;overflow:hidden}
+.rpage.rframepage iframe{background:#fff}
