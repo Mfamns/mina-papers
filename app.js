@@ -10,7 +10,7 @@
     });
   };
 
-  if (window.pdfjsLib) { pdfjsLib.GlobalWorkerOptions.workerSrc = 'pdf.worker.min.js?v=50'; }
+  if (window.pdfjsLib) { pdfjsLib.GlobalWorkerOptions.workerSrc = 'pdf.worker.min.js?v=51'; }
 
   var DATA = { sections: [], issues: [] };
   var filter = 'all';
@@ -587,7 +587,7 @@
   }
 
   /* ---------- تايم لاين ---------- */
-  var FEED = null, tlFilter = 'all', tlDate = '', TLSEEN = 'mina-tl-seen';
+  var DDOPEN = false, FEED = null, tlFilter = 'all', tlDate = '', TLSEEN = 'mina-tl-seen';
   function tlSeen() { try { return JSON.parse(localStorage.getItem(TLSEEN) || '[]'); } catch (e) { return []; } }
   function tlMark(id) { var s = tlSeen(); if (s.indexOf(id) < 0) { s.push(id); localStorage.setItem(TLSEEN, JSON.stringify(s)); } }
   function tlWhen(iso) {
@@ -635,20 +635,30 @@
     return ''; /* تيك توك/فيسبوك/تيليجرام: مفيش تحكم في الجودة، بنفتحه بره */
   }
 
+  var PLATS = { telegram: ['تيليجرام', '\u2708', 'ptg'], tiktok: ['تيك توك', '\u266A', 'ptk'], youtube: ['يوتيوب', '\u25B6', 'pyt'], facebook: ['فيسبوك', 'f', 'pfb'] };
   function tlPaint() {
     if (!FEED) return;
     var offs = offSet();
     var withPosts = FEED.channels.filter(function (c) { return offs.indexOf(c.id) < 0 && FEED.posts.some(function (p) { return p.channel === c.id; }); });
     var chips = [{ id: 'all', name: 'الكل' }].concat(withPosts).concat(custList());
     var seen = tlSeen();
-    $('#tlChips').innerHTML = chips.map(function (c) {
+    function plat(c) {
+      var k = c.kind;
+      if (!k) { var p = FEED.posts.filter(function (x) { return x.channel === c.id && x.url; })[0], u = p ? p.url : ''; k = /tiktok/.test(u) ? 'tiktok' : /t\.me/.test(u) ? 'telegram' : /facebook|fb\.watch/.test(u) ? 'facebook' : /youtu/.test(u) ? 'youtube' : ''; }
+      return k;
+    }
+    var cur = chips.filter(function (c) { return c.id === tlFilter; })[0] || chips[0];
+    function bd(k) { return k && PLATS[k] ? '<span class="pbadge ' + PLATS[k][2] + '"><i>' + PLATS[k][1] + '</i>' + PLATS[k][0] + '</span>' : ''; }
+    var items = chips.map(function (c) {
       var n = c.id === 'all' ? FEED.posts.length : FEED.posts.filter(function (p) { return p.channel === c.id; }).length;
       var un = c.id === 'all' ? FEED.posts.filter(function (p) { return seen.indexOf(p.id) < 0; }).length
         : FEED.posts.filter(function (p) { return p.channel === c.id && seen.indexOf(p.id) < 0; }).length;
-      return '<button class="tlchip' + (tlFilter === c.id ? ' on' : '') + '" data-ch="' + esc(c.id) + '">' + esc(c.name) +
-        ' <span class="tlnum">' + ar(n) + '</span>' + (un ? '<span class="tlun">' + ar(un) + '</span>' : '') +
-        (c.custom ? '<span class="tldel" data-delch="' + esc(c.id) + '">✕</span>' : '') + '</button>';
+      return '<div class="ddi' + (tlFilter === c.id ? ' on' : '') + '" data-ch="' + esc(c.id) + '"><span class="ddn">' + esc(c.name) + '</span>' + bd(plat(c)) +
+        '<span class="tlnum">' + ar(n) + '</span>' + (un ? '<span class="tlun">' + ar(un) + '</span>' : '') +
+        (c.custom ? '<span class="tldel" data-delch="' + esc(c.id) + '">✕</span>' : '') + '</div>';
     }).join('');
+    $('#tlChips').innerHTML = '<button type="button" class="ddbtn" data-ddt="1"><span>المصدر: <b>' + esc(cur.name) + '</b></span>' + bd(plat(cur)) + '<em>&#9662;</em></button>' +
+      '<div class="ddpanel"' + (DDOPEN ? '' : ' hidden') + '>' + items + '</div>';
     var now = new Date(), cutoff = now.getTime() - 30 * 864e5, buckets = { 0: [], 1: [], 2: [], 3: [] };
     var posts = FEED.posts.filter(function (p) {
       if (tlFilter !== 'all' && p.channel !== tlFilter) return false;
@@ -912,6 +922,7 @@
   $('#tlDate').addEventListener('change', function (e) { tlDate = e.target.value || ''; tlPaint(); });
   $('#tlDateClear').addEventListener('click', function () { tlDate = ''; var el = $('#tlDate'); if (el) el.value = ''; tlPaint(); });
   $('#tlChips').addEventListener('click', function (e) {
+    if (e.target.closest('[data-ddt]')) { DDOPEN = !DDOPEN; tlPaint(); return; }
     var del = e.target.closest('[data-delch]');
     if (del) {
       e.stopPropagation();
@@ -921,7 +932,7 @@
       tlPaint(); return;
     }
     var b = e.target.closest('[data-ch]'); if (!b) return;
-    tlFilter = b.getAttribute('data-ch'); tlPaint();
+    tlFilter = b.getAttribute('data-ch'); DDOPEN = false; tlPaint();
   });
   function playVid(el) {
     var pid = el.getAttribute('data-vid');
@@ -1223,7 +1234,7 @@
       location.reload();
     });
     window.addEventListener('load', function () {
-      navigator.serviceWorker.register('sw.js?v=50').then(function (reg) {
+      navigator.serviceWorker.register('sw.js?v=51').then(function (reg) {
         swReg = reg;
         if (reg.waiting && navigator.serviceWorker.controller) { $('#updateBar').hidden = false; }
         reg.addEventListener('updatefound', function () {
