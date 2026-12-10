@@ -10,7 +10,7 @@
     });
   };
 
-  if (window.pdfjsLib) { pdfjsLib.GlobalWorkerOptions.workerSrc = 'pdf.worker.min.js?v=126'; }
+  if (window.pdfjsLib) { pdfjsLib.GlobalWorkerOptions.workerSrc = 'pdf.worker.min.js?v=127'; }
 
   var DATA = { sections: [], issues: [] };
   var HOURLY_INDEX = 'docs/hourly/index.json';
@@ -186,6 +186,45 @@
   function refreshData() {
     return loadData().then(function () { stampCheck(); paintUpdated(); });
   }
+
+  /* ---------- صفحة نماذج الذكاء الاصطناعي ---------- */
+  var AISITES = [
+    { n: 'LM Arena', u: 'https://lmarena.ai/', d: 'أكتر من نموذج بيردّوا على نفس السؤال جنب بعض — ده اللي بيوصف مينا', tag: 'الأهم' },
+    { n: 'DuckDuckGo AI Chat', u: 'https://duck.ai/', d: 'شات مجهول من غير حساب، وفيه أكتر من نموذج تختار منهم', tag: 'من غير حساب' },
+    { n: 'Perplexity', u: 'https://www.perplexity.ai/', d: 'بيدوّر في الويب وبيجيب مصادر مع الإجابة', tag: 'بحث' },
+    { n: 'Copilot', u: 'https://copilot.microsoft.com/', d: 'نموذج مايكروسوفت، بيفتح للاستخدام الأساسي', tag: '' }
+  ];
+  function aiOpen() {
+    var p = $('#aiPage'); if (!p) return;
+    if (!$('#aiGrid').children.length) {
+      $('#aiGrid').innerHTML = AISITES.map(function (s) {
+        return '<a class="aicard" href="' + s.u + '" target="_blank" rel="noopener">' +
+          '<b>' + s.n + '</b>' + (s.tag ? '<i class="aitag">' + s.tag + '</i>' : '') +
+          '<small>' + s.d + '</small><span class="aigo">افتح</span></a>';
+      }).join('');
+    }
+    p.hidden = false; document.documentElement.style.overflow = 'hidden';
+  }
+  function aiClose() { var p = $('#aiPage'); if (p) p.hidden = true; document.documentElement.style.overflow = ''; }
+  document.addEventListener('click', function (e) {
+    if (!e.target.closest) return;
+    if (e.target.closest('[data-ai]')) { e.preventDefault(); aiOpen(); return; }
+    if (e.target.closest('#aiBack')) { e.preventDefault(); aiClose(); return; }
+    if (e.target.closest('#aiCopy')) {
+      var q = ($('#aiQ').value || '').trim();
+      if (!q) { toastApp('اكتب سؤالك الأول'); return; }
+      var ok = function () { toastApp('اتنسخ — الصقه في أي نموذج'); };
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(q).then(ok, function () { aiFallbackCopy(q, ok); });
+      else aiFallbackCopy(q, ok);
+    }
+  });
+  function aiFallbackCopy(t, ok) {
+    var ta = document.createElement('textarea'); ta.value = t; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); ok(); } catch (e) { toastApp('مش قادر أنسخ — حدد النص وانسخه بإيدك'); }
+    ta.remove();
+  }
+
   /* ---------- تحديث شامل من غير ما أسيب الشاشة اللي أنا فيها ---------- */
   var GR = false;
   function grSpin(on) { var el = $('#grSpin'); if (el) el.hidden = !on; }
@@ -2004,7 +2043,7 @@
       location.reload();
     });
     window.addEventListener('load', function () {
-      navigator.serviceWorker.register('sw.js?v=126').then(function (reg) {
+      navigator.serviceWorker.register('sw.js?v=127').then(function (reg) {
         swReg = reg;
         if (reg.waiting && navigator.serviceWorker.controller) { $('#updateBar').hidden = false; }
         reg.addEventListener('updatefound', function () {
@@ -2024,7 +2063,7 @@
 
 
   /* ---------- كشف النسخة الجديدة بدون ما يقفل ويفتح ---------- */
-  var APP_CACHE = 'mina-papers-v126', UPD_BUSY = false, UPD_SEEN = '';
+  var APP_CACHE = 'mina-papers-v127', UPD_BUSY = false, UPD_SEEN = '';
   function readerOpen() { var r = document.getElementById('reader'); return !!(r && !r.hidden); }
   function idleNow() { return !readerOpen() && audio.paused && !document.querySelector('.dlprog:not([hidden])'); }
   function pollVersion(fromForeground) {
