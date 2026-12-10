@@ -10,10 +10,10 @@
    "id": "daily",
    "name": "أخبار مينا اليومية",
    "short": "اليومية",
-   "color": "#D8B26A",
+   "color": "#DCE0E6",
    "colors": {
-    "primary": "#D8B26A",
-    "accent": "#8A6A33"
+    "primary": "#DCE0E6",
+    "accent": "#888A8E"
    },
    "logo": "logo-daily.png"
   },
@@ -21,10 +21,10 @@
    "id": "church",
    "name": "أخبار الكنيسة اليومية",
    "short": "الكنيسة",
-   "color": "#B0675A",
+   "color": "#8A5CC8",
    "colors": {
-    "primary": "#B0675A",
-    "accent": "#7A3F35"
+    "primary": "#8A5CC8",
+    "accent": "#55397C"
    },
    "logo": "logo-church.png"
   },
@@ -32,10 +32,10 @@
    "id": "science",
    "name": "نشرة مينا العلمية",
    "short": "العلوم",
-   "color": "#8C9A7B",
+   "color": "#4EA8FF",
    "colors": {
-    "primary": "#8C9A7B",
-    "accent": "#5F6B52"
+    "primary": "#4EA8FF",
+    "accent": "#30689E"
    },
    "logo": "logo-science.png"
   },
@@ -43,10 +43,10 @@
    "id": "tech",
    "name": "أخبار العلوم والتكنولوجيا",
    "short": "تكنولوجيا",
-   "color": "#8E3B3B",
+   "color": "#38B2C8",
    "colors": {
-    "primary": "#8E3B3B",
-    "accent": "#5E2222"
+    "primary": "#38B2C8",
+    "accent": "#226E7C"
    },
    "logo": "logo-tech.png"
   },
@@ -54,10 +54,10 @@
    "id": "economy",
    "name": "ملخص الاقتصاد",
    "short": "الاقتصاد",
-   "color": "#B98A5C",
+   "color": "#4FA96B",
    "colors": {
-    "primary": "#B98A5C",
-    "accent": "#7E5A34"
+    "primary": "#4FA96B",
+    "accent": "#306842"
    },
    "logo": "logo-economy.png"
   },
@@ -65,10 +65,10 @@
    "id": "spiritual",
    "name": "النشرة الروحية من القراءات",
    "short": "الروحية",
-   "color": "#C9B79A",
+   "color": "#D9A94E",
    "colors": {
-    "primary": "#C9B79A",
-    "accent": "#8E7A5C"
+    "primary": "#D9A94E",
+    "accent": "#866830"
    },
    "logo": "logo-spiritual.png"
   },
@@ -76,10 +76,10 @@
    "id": "hymn",
    "name": "نشرة لحن اليوم",
    "short": "اللحن",
-   "color": "#7E9A96",
+   "color": "#A9762A",
    "colors": {
-    "primary": "#7E9A96",
-    "accent": "#4F6B68"
+    "primary": "#A9762A",
+    "accent": "#68491A"
    },
    "logo": "logo-hymn.png"
   },
@@ -87,8 +87,12 @@
    "id": "culture",
    "short": "الثقافية",
    "name": "الثقافية",
-   "color": "#B07A5A",
-   "color2": "#7A4E33"
+   "color": "#C46A8A",
+   "color2": "#7A4E33",
+   "colors": {
+    "primary": "#C46A8A",
+    "accent": "#794155"
+   }
   },
   {
    "id": "hourly",
@@ -97,7 +101,7 @@
    "color": "#6F86A6",
    "colors": {
     "primary": "#6F86A6",
-    "accent": "#42566F"
+    "accent": "#445366"
    },
    "alwaysShow": true
   },
@@ -108,7 +112,7 @@
    "color": "#6E8B9B",
    "colors": {
     "primary": "#6E8B9B",
-    "accent": "#43596A"
+    "accent": "#445660"
    },
    "logo": "logo-daily.png"
   }

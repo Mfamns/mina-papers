@@ -685,3 +685,26 @@ a.vgrow .vgmeta b{display:block;font-size:13px;line-height:1.5;white-space:norma
 }
 /* موبايل قديم/توفير طاقة: شيل البلور ورجّع الحدود بس */
 @media (prefers-reduced-motion:reduce){.card,.row,.vbtn,.install{transition:none}}
+
+/* لون هوية كل نشرة (١١ ديسمبر ٠٠:٣٤): شريط جانبي + اسم النشرة + الإطار */
+.card::after{width:4px;opacity:1;box-shadow:0 0 12px var(--c,var(--gold))}
+.card h3{color:var(--c,#F6EDDC)}
+.row-title{color:var(--c,#F1E7D6)}
+.card{border-color:color-mix(in srgb,var(--c,#D8B26A) 32%,rgba(216,178,106,.22))}
+.row{border-inline-start:3px solid var(--c,#D8B26A)}
+@supports not (color:color-mix(in srgb,red 50%,blue)){.card{border-color:rgba(216,178,106,.26)}}
+
+/* صفحة فيديو تيك توك جوه البرنامج (embed/v2 رسمي) */
+.tkpage{position:fixed;inset:0;z-index:82;display:flex;flex-direction:column;background:linear-gradient(180deg,#0d0c0a,#14110d 55%,#0b0a09)}
+.tkpage .tlbar{flex:0 0 auto}
+.tkbody{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:10px 12px 26px;display:flex;flex-direction:column;align-items:center;gap:10px}
+.ttemb{width:100%;max-width:420px;aspect-ratio:9/16;max-height:calc(100vh - 200px);border-radius:14px;overflow:hidden;background:#000;
+  border:1px solid rgba(216,178,106,.30);box-shadow:0 0 26px rgba(216,178,106,.16),inset 0 0 0 1px rgba(255,255,255,.03)}
+.ttemb iframe{width:100%;height:100%;border:0;display:block;background:#000}
+.tkcap{max-width:420px;font-size:13.5px;line-height:1.7;color:#E9DEC9;text-align:center;font-weight:300}
+.tkpage .tpopen{max-width:420px;width:100%;text-align:center}
+button.ttrow{width:100%;font:inherit;color:inherit;text-align:start;background:none;border:0;cursor:pointer}
+
+/* iOS notch + تقليم الهوامش البيضا اللي إمبيد تيك توك بيرسمها حوالين البلاير */
+.tkpage .tlbar{padding-top:calc(9px + env(safe-area-inset-top))}
+.ttemb iframe{width:114%;height:108%;margin:-4% -7%}

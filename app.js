@@ -10,7 +10,7 @@
     });
   };
 
-  if (window.pdfjsLib) { pdfjsLib.GlobalWorkerOptions.workerSrc = 'pdf.worker.min.js?v=116'; }
+  if (window.pdfjsLib) { pdfjsLib.GlobalWorkerOptions.workerSrc = 'pdf.worker.min.js?v=117'; }
 
   var DATA = { sections: [], issues: [] };
   var HOURLY_INDEX = 'docs/hourly/index.json';
@@ -1023,6 +1023,24 @@
       '<button class="vplay" type="button" aria-label="تشغيل الفيديو"><span>▶</span></button>' +
       '<span class="vtag">' + label + ' · اضغط للتشغيل</span></div>';
   }
+  function tiktokId(u) { var m = String(u || '').match(/\/video\/(\d+)/); return m ? m[1] : ''; }
+  /* صفحة الفيديو جوه البرنامج: TikTok Embed الرسمي (embed/v2) بدل ما الدوسة تفتح تيك توك */
+  function tkOpen(id, url, cap, date) {
+    var old = document.getElementById('tkPage'); if (old) old.remove();
+    var d = document.createElement('div'); d.id = 'tkPage'; d.className = 'tkpage';
+    d.innerHTML = '<div class="tlbar"><button class="vbtn" type="button" id="tkBack" aria-label="رجوع">→</button><b>تيك توك</b><span>' + esc(date || '') + '</span></div>' +
+      '<div class="tkbody"><div class="ttemb"><iframe src="https://www.tiktok.com/embed/v2/' + esc(id) + '?lang=ar" allow="encrypted-media;fullscreen;picture-in-picture" allowfullscreen playsinline title="فيديو تيك توك"></iframe></div>' +
+      (cap ? '<div class="tkcap">' + esc(cap) + '</div>' : '') +
+      (url ? '<a class="tpopen" href="' + esc(url) + '" target="_blank" rel="noopener">افتح في تيك توك</a>' : '') +
+      '</div>';
+    document.body.appendChild(d);
+    d.querySelector('#tkBack').addEventListener('click', function () { d.remove(); });
+    document.documentElement.style.overflow = 'hidden';
+    var closer = function () { d.remove(); document.documentElement.style.overflow = ''; document.removeEventListener('keydown', esc2); };
+    var esc2 = function (ev) { if (ev.key === 'Escape') closer(); };
+    document.addEventListener('keydown', esc2);
+    d.querySelector('#tkBack').addEventListener('click', function () { document.documentElement.style.overflow = ''; });
+  }
   function vidEmbed(p) {
     var k = vidKind(p), u = p.url || '';
     if (k === 'youtube') {
@@ -1033,7 +1051,11 @@
     if (k === 'file') {
       return '<video src="' + esc(u) + '" controls playsinline preload="none" poster="' + esc(p.thumb || p.image || '') + '"></video>';
     }
-    return ''; /* تيك توك/فيسبوك/تيليجرام: مفيش تحكم في الجودة، بنفتحه بره */
+    if (k === 'tiktok') {
+      var tid = tiktokId(u);
+      if (tid) return '<div class="ttemb"><iframe src="https://www.tiktok.com/embed/v2/' + tid + '?lang=ar" allow="encrypted-media;fullscreen;picture-in-picture" allowfullscreen playsinline loading="lazy" title="فيديو تيك توك"></iframe></div>';
+    }
+    return ''; /* فيسبوك/تيليجرام: مفيش تحكم في الجودة، بنفتحه بره */
   }
 
   var PLATS = { telegram: ['تيليجرام', '\u2708', 'ptg'], tiktok: ['تيك توك', '\u266A', 'ptk'], youtube: ['يوتيوب', '\u25B6', 'pyt'], facebook: ['فيسبوك', 'f', 'pfb'] };
@@ -1367,14 +1389,21 @@
       host.hidden = false;
       var h = '<div class="vgday">فيديوهات تيك توك</div>';
       items.forEach(function (it) {
-        h += '<a class="vgrow ttrow" href="' + esc(it.url) + '" target="_blank" rel="noopener">' +
+        var tid = it.id || tiktokId(it.url);
+        h += '<button class="vgrow ttrow" type="button" data-tkid="' + esc(tid) + '" data-tkurl="' + esc(it.url) + '" data-tkcap="' + esc(it.caption || 'فيديو') + '" data-tkdate="' + esc(ttDate(it.date)) + '">' +
           (it.cover ? '<img src="' + esc(it.cover) + '" alt="" loading="lazy" onerror="this.style.visibility=\'hidden\'">' : '<span class="vgph"></span>') +
           '<span class="vgmeta"><b>' + esc(it.caption || 'فيديو') + '</b><small>' + esc(ttDate(it.date)) + '</small></span>' +
-          '<span class="vgplay">▶</span></a>';
+          '<span class="vgplay">▶</span></button>';
       });
       host.innerHTML = h;
     });
   }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest ? e.target.closest('[data-tkid]') : null;
+    if (!b) return;
+    e.preventDefault();
+    tkOpen(b.getAttribute('data-tkid'), b.getAttribute('data-tkurl'), b.getAttribute('data-tkcap'), b.getAttribute('data-tkdate'));
+  });
   function vgRender() {
     var box2 = $('#vgList');
     if (!box2) return;
@@ -1911,7 +1940,7 @@
       location.reload();
     });
     window.addEventListener('load', function () {
-      navigator.serviceWorker.register('sw.js?v=116').then(function (reg) {
+      navigator.serviceWorker.register('sw.js?v=117').then(function (reg) {
         swReg = reg;
         if (reg.waiting && navigator.serviceWorker.controller) { $('#updateBar').hidden = false; }
         reg.addEventListener('updatefound', function () {
@@ -1928,7 +1957,7 @@
 
 
   /* ---------- كشف النسخة الجديدة بدون ما يقفل ويفتح ---------- */
-  var APP_CACHE = 'mina-papers-v116', UPD_BUSY = false, UPD_SEEN = '';
+  var APP_CACHE = 'mina-papers-v117', UPD_BUSY = false, UPD_SEEN = '';
   function readerOpen() { var r = document.getElementById('reader'); return !!(r && !r.hidden); }
   function idleNow() { return !readerOpen() && audio.paused && !document.querySelector('.dlprog:not([hidden])'); }
   function pollVersion(fromForeground) {
