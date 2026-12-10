@@ -10,7 +10,7 @@
     });
   };
 
-  if (window.pdfjsLib) { pdfjsLib.GlobalWorkerOptions.workerSrc = 'pdf.worker.min.js?v=21'; }
+  if (window.pdfjsLib) { pdfjsLib.GlobalWorkerOptions.workerSrc = 'pdf.worker.min.js?v=23'; }
 
   var DATA = { sections: [], issues: [] };
   var filter = 'all';
@@ -82,6 +82,45 @@
     });
   }
 
+  /* ---------- جديد / آخر فحص ---------- */
+  var SEEN = 'mina-seen', LASTCHK = 'mina-lastcheck';
+  function seenSet() { try { return JSON.parse(localStorage.getItem(SEEN) || '[]'); } catch (e) { return []; } }
+  function isNew(id) { return seenSet().indexOf(id) < 0; }
+  function markSeen(id) {
+    var s = seenSet(); if (s.indexOf(id) >= 0) return;
+    s.push(id); try { localStorage.setItem(SEEN, JSON.stringify(s)); } catch (e) {}
+  }
+  function hhmm(d) {
+    var h = d.getHours(), m = d.getMinutes(), ap = h < 12 ? 'ص' : 'م', h12 = h % 12 || 12;
+    return ar(h12) + ':' + (m < 10 ? '٠' + ar(m) : ar(m)) + ' ' + ap;
+  }
+  function stampCheck() { try { localStorage.setItem(LASTCHK, String(Date.now())); } catch (e) {} }
+  function paintUpdated() {
+    var t = +(localStorage.getItem(LASTCHK) || 0);
+    $('#updated').textContent = t ? ('آخر فحص: ' + hhmm(new Date(t))) : '';
+  }
+  function refreshData() {
+    return loadData().then(function () { stampCheck(); paintUpdated(); });
+  }
+  function checkForNew() {
+    var before = {};
+    DATA.issues.forEach(function (i) { before[i.id] = 1; });
+    return fetch('data.json?v=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (d) {
+      var fresh = ((d && d.issues) || []).filter(function (i) { return !before[i.id]; });
+      if (fresh.length) {
+        DATA = d; DATA.sections = DATA.sections || []; render();
+        toastApp('العدد الجديد نزل: ' + fresh.length + ' عدد');
+      }
+      stampCheck(); paintUpdated();
+    }).catch(function () {});
+  }
+  function toastApp(msg) {
+    var t = document.createElement('div');
+    t.className = 'apptoast'; t.textContent = msg;
+    document.body.appendChild(t);
+    setTimeout(function () { t.remove(); }, 3200);
+  }
+
   /* ---------- render ---------- */
   function card(issue) {
     var s = sec(issue.section);
@@ -90,10 +129,12 @@
       '<div class="card-top">' +
       (s.logo ? '<img class="logo" src="' + esc(s.logo) + '" alt="">' : '') +
       '<span class="tag">' + esc(s.short) + '</span>' +
+      (isNew(issue.id) ? '<span class="newbadge">جديد</span>' : '') +
       (issue.pages ? '<span class="pages">' + ar(issue.pages) + ' صفحة</span>' : '') +
       '</div>' +
       '<h3>' + esc(s.name) + '</h3>' +
       '<p class="meta">' + esc(issue.label || issue.date) + (issue.title ? '، ' + esc(issue.title) : '') + '</p>' +
+      (issue.updatedAt ? '<p class="meta upd">آخر تحديث ' + esc(issue.updatedAt) + '</p>' : '') +
       '<div class="actions">' +
       '<button class="btn primary" data-open="' + esc(issue.id) + '">اقرأ' + (isDownloaded(issue) ? ' ✓' : '') + '</button>' +
       (issue.sync ? '<button class="btn" data-sync="' + esc(issue.id) + '">اسمع واقرأ</button>' : '') +
@@ -107,6 +148,7 @@
       '<span class="dot"></span>' +
       '<span class="row-main"><span class="row-title">' + esc(s.name) + (issue.title ? ' — ' + esc(issue.title) : '') + '</span>' +
       '<span class="row-sub">' + esc(s.short) + (issue.pages ? '، ' + ar(issue.pages) + ' صفحة' : '') + (issue.audio ? '، 🎧' : '') + '</span></span>' +
+      (isNew(issue.id) ? '<span class="newbadge">جديد</span>' : '') +
       '<span class="row-go">اقرأ</span></button>';
   }
 
@@ -159,7 +201,11 @@
         '<span class="day-count">' + ar(items.length) + ' عدد</span></div>' + items.map(row).join('') + '</div>';
     }).join('') : '<p class="empty">مفيش أعداد في الأرشيف</p>';
 
-    $('#updated').textContent = DATA.updatedLabel ? 'آخر تحديث: ' + DATA.updatedLabel : '';
+    var lc = +(localStorage.getItem(LASTCHK) || 0);
+    $('#updated').textContent = [
+      DATA.updatedLabel ? 'آخر تحديث: ' + DATA.updatedLabel : '',
+      lc ? 'آخر فحص: ' + hhmm(new Date(lc)) : ''
+    ].filter(Boolean).join(' · ');
   }
 
   /* ---------- audio player ---------- */
@@ -332,9 +378,10 @@
     var t = e.target.closest('[data-open],[data-listen],[data-sync],[data-f]');
     if (!t) return;
     if (t.hasAttribute('data-f')) { filter = t.getAttribute('data-f'); render(); window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
-    if (t.hasAttribute('data-sync')) { openSync(findIssue(t.getAttribute('data-sync'))); return; }
+    if (t.hasAttribute('data-sync')) { var si = findIssue(t.getAttribute('data-sync')); markSeen(si.id); render(); openSync(si); return; }
     if (t.hasAttribute('data-listen')) { playIssue(findIssue(t.getAttribute('data-listen'))); return; }
     var it = findIssue(t.getAttribute('data-open'));
+    if (it) { markSeen(it.id); render(); }
     if (it && window.MinaSync && it.pdf) { openSync(it); return; }
     openIssue(it);
   });
@@ -437,6 +484,18 @@
   window.addEventListener('offline', net);
   net();
 
+  function scheduleChecks() {
+    var now = new Date(), next = null;
+    [9, 17, 22].forEach(function (h) {
+      var t = new Date(now.getFullYear(), now.getMonth(), now.getDate(), h, 0, 5);
+      if (t > now && (!next || t < next)) next = t;
+    });
+    if (!next) next = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 9, 0, 5);
+    setTimeout(function () { checkForNew().then(scheduleChecks); }, next - now);
+  }
+  scheduleChecks();
+  stampCheck(); paintUpdated();
+
   /* ---------- تحديث النسخة ---------- */
   function clearAndReload() {
     var jobs = [];
@@ -455,7 +514,7 @@
     });
   }
 
-  $('#refreshBtn').addEventListener('click', clearAndReload);
+  $('#refreshBtn').addEventListener('click', function () { checkForNew().then(function () { toastApp('اتفحص: ' + hhmm(new Date())); }); });
   $('#updateNow').addEventListener('click', function () {
     var w = swReg && swReg.waiting;
     if (w) { w.postMessage({ type: 'SKIP_WAITING' }); }
@@ -470,7 +529,7 @@
       location.reload();
     });
     window.addEventListener('load', function () {
-      navigator.serviceWorker.register('sw.js?v=21').then(function (reg) {
+      navigator.serviceWorker.register('sw.js?v=23').then(function (reg) {
         swReg = reg;
         if (reg.waiting && navigator.serviceWorker.controller) { $('#updateBar').hidden = false; }
         reg.addEventListener('updatefound', function () {

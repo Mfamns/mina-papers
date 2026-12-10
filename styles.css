@@ -326,3 +326,8 @@ header.top,nav.filters,main,footer.foot{position:relative;z-index:1}
 .dlsz{color:#C8A86E;font-size:11px}
 .dldel{background:none;border:1px solid #4A4232;color:#C8A86E;border-radius:8px;font-size:11px;padding:4px 8px}
 .dlempty{color:#9b9384;font-size:12px;line-height:1.7}
+
+/* ---------- جديد / توست ---------- */
+.newbadge{background:#C8A86E;color:#14110D;font-size:10px;font-weight:700;border-radius:6px;padding:2px 6px;margin-inline-start:6px}
+.meta.upd{color:#8d8676;font-size:11px}
+.apptoast{position:fixed;inset-inline:16px;bottom:22px;z-index:95;background:#1E1A14;color:#EDE6D6;border:1px solid #4A4232;border-radius:12px;padding:12px 14px;font-size:13px;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.5)}
