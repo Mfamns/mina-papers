@@ -37,6 +37,7 @@
   var modeBtn, pdfEl, canvasEl, pdfMsgEl, mode = 'text', pdfDoc = null, pdfLoading = null, pdfPage = 0;
   var raf = null, opened = false, sel = null, pendingStart = null;
   var sections = [];            // أقسام العدد للتنقل
+  var timed = false;            // النص ده متزامن مع الصوت كلمة بكلمة؟
   var PREFS = 'mina-prefs-v1';
   function prefs() { try { return JSON.parse(localStorage.getItem(PREFS) || '{}'); } catch (e) { return {}; } }
   function setPref(k, v) { var p = prefs(); p[k] = v; try { localStorage.setItem(PREFS, JSON.stringify(p)); } catch (e) {} }
@@ -318,7 +319,9 @@
         i++;
       }
       var inner = parts.join(' ');
-      return b.type === 'h2' ? '<h3 class="rh">' + inner + '</h3>' : '<p class="rp">' + inner + '</p>';
+      if (b.type === 'h2') return '<h3 class="rh">' + inner + '</h3>';
+      if (b.type === 'h3') return '<h4 class="rh rh3">' + inner + '</h4>';
+      return '<p class="rp">' + inner + '</p>';
     }).join('');
     pageEl2.textContent = 'صفحة ' + ar(n) + ' من ' + ar(doc.pages.length);
     bodyEl.scrollTop = 0;
@@ -336,9 +339,12 @@
       paintSecsBar();
       return;
     }
+    var want = 'h2', anyH2 = false;
+    doc.pages.forEach(function (p) { p.blocks.forEach(function (b) { if (b.type === 'h2' && b.words.length) anyH2 = true; }); });
+    if (!anyH2) want = 'h3';
     doc.pages.forEach(function (p) {
       p.blocks.forEach(function (b) {
-        if (b.type !== 'h2' || !b.words.length) return;
+        if (b.type !== want || !b.words.length) return;
         var t = b.words.map(function (w) { return w.w; }).join(' ');
         sections.push({ title: t, page: p.n, t: b.words[0].t0 });
       });
@@ -451,33 +457,45 @@
     if (!pages.length) return null;
     return { htmlPages: pages, pages: [], textOnly: true, pdf: opt.pdf || '', id: opt.id || '' };
   }
+  var INL = /^(SPAN|B|I|A|EM|STRONG|U|S|SMALL|SUP|SUB|BR|FONT|MARK|CODE|ABBR|CITE|Q|TIME|WBR|NOBR|BIG|TT|LABEL|INS|DEL)$/;
+  /* سطور عنصر فيه <br> — كل سطر فقرة لوحده */
+  function brLines(el) {
+    var h = String(el.innerHTML || '').replace(/<br\s*\/?>/gi, '\n').replace(/<[^>]+>/g, ' ');
+    var dv = document.createElement('div');
+    dv.innerHTML = h;
+    return String(dv.textContent || '').split('\n')
+      .map(function (x) { return cleanTxt(x); })
+      .filter(function (x) { return x.length > 0; });
+  }
+  function hasBr(el) { try { return !!el.querySelector('br'); } catch (e) { return false; } }
   function htmlToTextBlocks(html) {
     var d = document.implementation.createHTMLDocument('');
-    d.body.innerHTML = html;
+    var bm = /<body[^>]*>([\s\S]*?)<\/body>/i.exec(String(html || ''));
+    d.body.innerHTML = bm ? bm[1] : html;
     DROP.forEach(function (tag) {
       var els = d.body.querySelectorAll(tag.toLowerCase());
       for (var i = 0; i < els.length; i++) { if (els[i].parentNode) els[i].parentNode.removeChild(els[i]); }
     });
     var out = [];
+    var pushP = function (el) {
+      if (hasBr(el)) { brLines(el).forEach(function (ln) { out.push({ type: 'p', text: ln }); }); return; }
+      var t = cleanTxt(el.textContent);
+      if (t) out.push({ type: 'p', text: t });
+    };
     (function walk(node) {
       var kids = Array.prototype.slice.call(node.children);
       if (!kids.length) return;
       kids.forEach(function (k) {
         if (/^(H1|H2|H3|H4|H5|H6)$/.test(k.tagName)) {
           var t = cleanTxt(k.textContent);
-          if (t) out.push({ type: 'h2', text: t });
+          if (t) out.push({ type: /^H[12]$/.test(k.tagName) ? 'h2' : 'h3', text: t });
           return;
         }
-        if (/^(P|LI|BLOCKQUOTE|TD|TH|FIGCAPTION|PRE)$/.test(k.tagName)) {
-          var t2 = cleanTxt(k.textContent);
-          if (t2) out.push({ type: 'p', text: t2 });
-          return;
-        }
-        if (/^(UL|OL|TABLE|FIGURE|IMG|HR)$/.test(k.tagName)) {
-          var t3 = cleanTxt(k.textContent);
-          if (t3) out.push({ type: 'p', text: t3 });
-          return;
-        }
+        if (/^(P|LI|BLOCKQUOTE|TD|TH|FIGCAPTION|PRE|DT|DD|ADDRESS)$/.test(k.tagName)) { pushP(k); return; }
+        if (/^(UL|OL|TABLE|FIGURE|IMG|HR)$/.test(k.tagName)) { pushP(k); return; }
+        var ks = Array.prototype.slice.call(k.children);
+        var inlineOnly = ks.length === 0 || ks.every(function (c) { return INL.test(c.tagName); });
+        if (inlineOnly) { pushP(k); return; }
         walk(k);
       });
     })(d.body);
@@ -531,6 +549,7 @@
 
   function build(d) {
     doc = d;
+    timed = !!(d && !d.textOnly);
     words = [];
     if (doc.htmlPages) { buildSections(); paintSecs(); return; }
     doc.pages.forEach(function (p, pi) {
@@ -688,8 +707,8 @@
     if (audio && !audio.paused) {
       var secTick = Math.floor(audio.currentTime);
       if (secTick !== lastSecTick) { lastSecTick = secTick; paintSecs(); }
-      var t = audio.currentTime - (prefs().offset || 0), i = findIdx(t);
-      if (i !== curIdx) {
+      var t = audio.currentTime - (prefs().offset || 0), i = timed ? findIdx(t) : -1;
+      if (timed && i !== curIdx) {
         var prev = words[curIdx] && pageEl.querySelector('[data-i="' + curIdx + '"]');
         if (prev) prev.classList.remove('cur');
         var w = words[i];
@@ -729,7 +748,7 @@
   function play() {
     if (!audio) return;
     /* التشغيل من أول القسم اللي في أول الصفحة اللي واقف عليها */
-    if (doc && doc.pages && doc.pages.length) {
+    if (timed && doc && doc.pages && doc.pages.length) {
       var t0 = pageStartTime(curPage), t1 = null;
       if (t0 != null) {
         var p = doc.pages[curPage - 1];
@@ -783,10 +802,10 @@
     audio.addEventListener('pause', once); audio.addEventListener('ended', once);
   }
   function seekTo(want, thenPlay, pageNo) {
-    if (!audio) return;
+    if (!audio) { if (pageNo) renderPage(pageNo); return; }
+    if (pageNo) renderPage(pageNo);        /* الصفحة تتنقل على طول — الصوت بيلحق */
     var tries = 0;
     var finish = function () {
-      if (pageNo) renderPage(pageNo);
       if (thenPlay) play();
     };
     var apply = function () {
@@ -1276,6 +1295,63 @@
     return n;
   }
 
+  /* ---------- عناوين العدد في وضع النص الكامل ----------
+     العناوين (والنوقيتات المقيسة) بتيجي من ملف التزامن، والصفحة بتيجي من النص الكامل،
+     عشان الدوسة على العنوان تنقل لصفحته في النص الكامل وتشغّل الصوت من وقته. */
+  function nwords(t) {
+    return String(t || '')
+      .replace(/[\u064B-\u0655\u0670\u06D6-\u06ED\u0640]/g, '')
+      .replace(/[\u0622\u0623\u0625]/g, '\u0627').replace(/\u0649/g, '\u064A').replace(/\u0629/g, '\u0647')
+      .replace(/[^\u0621-\u064A0-9A-Za-z\u0660-\u0669]+/g, ' ')
+      .replace(/\s+/g, ' ').trim().split(' ').filter(function (w) { return w.length > 1; });
+  }
+  function hasW(list, w) {
+    for (var i = 0; i < list.length; i++) {
+      var a = list[i];
+      if (a === w) return true;
+      if (w.length > 2 && a.length > 2 && (a.indexOf(w) === 0 || w.indexOf(a) === 0)) return true;
+    }
+    return false;
+  }
+  function applySyncSecs(opt) {
+    var id = opt.id;
+    fetch('sync/' + opt.sync + '.json?v=99')
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (sd) {
+        if (!sd || !sd.sections || !sd.sections.length) return;
+        if (!opened || !issue || issue.id !== id || !doc || !doc.pages || !doc.pages.length) return;
+        var blocks = [];
+        doc.pages.forEach(function (p) {
+          p.blocks.forEach(function (b) {
+            blocks.push({ page: p.n, h: b.type === 'h2' || b.type === 'h3', w: nwords(b.words.map(function (x) { return x.w; }).join(' ')) });
+          });
+        });
+        if (!blocks.length) return;
+        var from = 0, out = [];
+        sd.sections.forEach(function (s2) {
+          var sw = nwords(s2.title), best = -1, bestScore = 0;
+          for (var i = from; i < blocks.length; i++) {
+            var hit = 0;
+            sw.forEach(function (w) { if (hasW(blocks[i].w, w)) hit++; });
+            var sc = sw.length ? hit / sw.length : 0;
+            if (sc >= 0.5 && (sc > bestScore || (sc === bestScore && blocks[i].h && best >= 0 && !blocks[best].h))) {
+              bestScore = sc; best = i;
+              if (sc >= 1 && blocks[i].h) break;
+            }
+          }
+          var pg = best >= 0 ? blocks[best].page : (out.length ? out[out.length - 1].page : 1);
+          if (best >= 0) from = best;
+          out.push({ title: s2.title, page: pg, t: s2.t || 0, est: !!s2.est });
+        });
+        if (!out.length) return;
+        sections = out;
+        paintSecsBar();
+        paintSecs();
+        box.querySelector('#rSecs').hidden = sections.length < 2;
+      })
+      .catch(function () {});
+  }
+
   function openText(opt, startAt, startPage) {
     var isHtml = /\.html?($|[?#])/i.test(opt.text);
     var url = opt.text + (opt.text.indexOf('?') < 0 ? '?v=' + Date.now() : '');
@@ -1305,6 +1381,7 @@
         if (raf) cancelAnimationFrame(raf);
         raf = requestAnimationFrame(tick);
         swipeInit(bodyEl);
+        if (opt.sync) applySyncSecs(opt);
         if ((localStorage.getItem('mina-read-mode') || '') === 'pdf' && opt.pdf) setMode('pdf');
       })
       .catch(function () { openPdfOnly(opt, startAt); });
@@ -1337,16 +1414,22 @@
     if (window.MinaApp) window.MinaApp.pauseAudio();
 
     var startAt = opt.t || 0, startPage = opt.page || 0;
-    var secsEl = box.querySelector('#rSecs');
+    /* «اسمع واقرأ» = تزامن كلمة بكلمة. فتح العدد نفسه = النص الكامل. */
+    if (opt.preferSync && opt.sync) { openSyncDoc(opt, startAt, startPage); return; }
     if (opt.text) { openText(opt, startAt, startPage); return; }
     if (!opt.sync) {
       if ((localStorage.getItem('mina-read-mode') || '') === 'text') toast('العدد ده مفيش له نسخة نصية — بيتفتح PDF');
       openPdfOnly(opt, startAt);
       return;
     }
+    openSyncDoc(opt, startAt, startPage);
+  }
+
+  function openSyncDoc(opt, startAt, startPage) {
+    var secsEl = box.querySelector('#rSecs');
     secsEl.hidden = false;
     if (modeBtn) modeBtn.hidden = false;
-    fetch('sync/' + opt.sync + '.json?v=98')
+    fetch('sync/' + opt.sync + '.json?v=99')
       .then(function (r) { if (!r.ok) throw new Error('no sync'); return r.json(); })
       .then(function (d) {
         d.pdf = opt.pdf || '';

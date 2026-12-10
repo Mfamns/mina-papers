@@ -133,7 +133,8 @@
    "pdf": "hymn-2026-12-13.pdf",
    "audio": "hymn-2026-12-13.mp3",
    "pages": 33,
-   "sync": "hymn-2026-12-13"
+   "sync": "hymn-2026-12-13",
+   "text": "text/hymn-2026-12-13.html"
   },
   {
    "id": "spiritual-2026-12-14",
@@ -144,7 +145,8 @@
    "pdf": "spiritual-2026-12-14.pdf",
    "audio": "spiritual-2026-12-14.mp3",
    "pages": 16,
-   "sync": "spiritual-2026-12-14"
+   "sync": "spiritual-2026-12-14",
+   "text": "text/spiritual-2026-12-14.html"
   },
   {
    "id": "spiritual-2026-12-13",

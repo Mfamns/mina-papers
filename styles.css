@@ -181,6 +181,7 @@ body.has-audio .vfoot{padding-bottom:calc(58px + var(--safe-b))}
 .rh{font-family:"Amiri",Georgia,serif;font-size:20px;color:var(--gold);margin:22px 0 12px;
   padding-inline-start:0;border-inline-start:0;line-height:1.7}
 .rh:first-child{margin-top:0}
+.rh3{font-size:17px;margin:16px 0 8px;opacity:.92}
 .w{border-radius:5px;padding:1px 1px;transition:background .18s ease,color .18s ease}
 .lat{direction:ltr;unicode-bidi:isolate;white-space:nowrap}
 .w.cur{background:rgba(216,178,106,.24);color:#FFF8EA}
