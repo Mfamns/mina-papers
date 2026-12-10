@@ -268,10 +268,12 @@
     var n = curPage + dir;
     if (n < 1 || n > pageCount()) return;
     var t = pageStartTime(n);
-    /* قسم له ملفه الصوتي؟ نروح لمقطع القسم ده من أوله */
+    /* قسم له ملفه الصوتي؟ لو الصفحة في قسم تاني نروح لمقطعه من أوله، ولو نفس القسم نكمّل */
     if (secMode && secMan && sections.length) {
+      var want = -1;
+      for (var k = 0; k < sections.length; k++) if (sections[k].page <= n) want = k;
       renderPage(n);
-      secForPage();
+      if (want >= 0 && want !== curSec) secForPage();
       return;
     }
     /* ملف صوت واحد: نروح لبداية الصفحة (مش لأول العدد) */
@@ -1354,7 +1356,7 @@
   }
   function applySyncSecs(opt) {
     var id = opt.id;
-    fetch('sync/' + opt.sync + '.json?v=103')
+    fetch('sync/' + opt.sync + '.json?v=104')
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (sd) {
         if (!sd || !sd.sections || !sd.sections.length) return;
@@ -1614,7 +1616,7 @@
     var secsEl = box.querySelector('#rSecs');
     secsEl.hidden = false;
     if (modeBtn) modeBtn.hidden = false;
-    fetch('sync/' + opt.sync + '.json?v=103')
+    fetch('sync/' + opt.sync + '.json?v=104')
       .then(function (r) { if (!r.ok) throw new Error('no sync'); return r.json(); })
       .then(function (d) {
         d.pdf = opt.pdf || '';
