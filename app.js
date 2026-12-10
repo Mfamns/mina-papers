@@ -10,7 +10,7 @@
     });
   };
 
-  if (window.pdfjsLib) { pdfjsLib.GlobalWorkerOptions.workerSrc = 'pdf.worker.min.js?v=117'; }
+  if (window.pdfjsLib) { pdfjsLib.GlobalWorkerOptions.workerSrc = 'pdf.worker.min.js?v=118'; }
 
   var DATA = { sections: [], issues: [] };
   var HOURLY_INDEX = 'docs/hourly/index.json';
@@ -1023,13 +1023,18 @@
       '<button class="vplay" type="button" aria-label="تشغيل الفيديو"><span>▶</span></button>' +
       '<span class="vtag">' + label + ' · اضغط للتشغيل</span></div>';
   }
+  /* بلاير تيك توك الرسمي: player/v1 (نفس اللي oEmbed بيرجّعه) — بيشتغل جوه البرنامج على iOS */
+  function tkPlayer(id) {
+    return 'https://www.tiktok.com/player/v1/' + id +
+      '?autoplay=1&muted=1&loop=1&controls=1&progress_bar=1&play_button=1&volume_control=1&fullscreen_button=1&timestamp=1&music_info=1&description=1&rel=0&native_context_menu=0&closed_caption=1';
+  }
   function tiktokId(u) { var m = String(u || '').match(/\/video\/(\d+)/); return m ? m[1] : ''; }
   /* صفحة الفيديو جوه البرنامج: TikTok Embed الرسمي (embed/v2) بدل ما الدوسة تفتح تيك توك */
   function tkOpen(id, url, cap, date) {
     var old = document.getElementById('tkPage'); if (old) old.remove();
     var d = document.createElement('div'); d.id = 'tkPage'; d.className = 'tkpage';
     d.innerHTML = '<div class="tlbar"><button class="vbtn" type="button" id="tkBack" aria-label="رجوع">→</button><b>تيك توك</b><span>' + esc(date || '') + '</span></div>' +
-      '<div class="tkbody"><div class="ttemb"><iframe src="https://www.tiktok.com/embed/v2/' + esc(id) + '?lang=ar" allow="encrypted-media;fullscreen;picture-in-picture" allowfullscreen playsinline title="فيديو تيك توك"></iframe></div>' +
+      '<div class="tkbody"><div class="ttemb"><iframe src="' + tkPlayer(id) + '" allow="accelerometer;autoplay;clipboard-write;encrypted-media;fullscreen;gyroscope;picture-in-picture;web-share" allowfullscreen playsinline title="فيديو تيك توك"></iframe></div>' +
       (cap ? '<div class="tkcap">' + esc(cap) + '</div>' : '') +
       (url ? '<a class="tpopen" href="' + esc(url) + '" target="_blank" rel="noopener">افتح في تيك توك</a>' : '') +
       '</div>';
@@ -1053,7 +1058,7 @@
     }
     if (k === 'tiktok') {
       var tid = tiktokId(u);
-      if (tid) return '<div class="ttemb"><iframe src="https://www.tiktok.com/embed/v2/' + tid + '?lang=ar" allow="encrypted-media;fullscreen;picture-in-picture" allowfullscreen playsinline loading="lazy" title="فيديو تيك توك"></iframe></div>';
+      if (tid) return '<div class="ttemb"><iframe src="' + tkPlayer(tid) + '" allow="accelerometer;autoplay;clipboard-write;encrypted-media;fullscreen;gyroscope;picture-in-picture;web-share" allowfullscreen playsinline title="فيديو تيك توك"></iframe></div>';
     }
     return ''; /* فيسبوك/تيليجرام: مفيش تحكم في الجودة، بنفتحه بره */
   }
@@ -1940,7 +1945,7 @@
       location.reload();
     });
     window.addEventListener('load', function () {
-      navigator.serviceWorker.register('sw.js?v=117').then(function (reg) {
+      navigator.serviceWorker.register('sw.js?v=118').then(function (reg) {
         swReg = reg;
         if (reg.waiting && navigator.serviceWorker.controller) { $('#updateBar').hidden = false; }
         reg.addEventListener('updatefound', function () {
@@ -1957,7 +1962,7 @@
 
 
   /* ---------- كشف النسخة الجديدة بدون ما يقفل ويفتح ---------- */
-  var APP_CACHE = 'mina-papers-v117', UPD_BUSY = false, UPD_SEEN = '';
+  var APP_CACHE = 'mina-papers-v118', UPD_BUSY = false, UPD_SEEN = '';
   function readerOpen() { var r = document.getElementById('reader'); return !!(r && !r.hidden); }
   function idleNow() { return !readerOpen() && audio.paused && !document.querySelector('.dlprog:not([hidden])'); }
   function pollVersion(fromForeground) {
