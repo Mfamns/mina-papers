@@ -331,3 +331,24 @@ header.top,nav.filters,main,footer.foot{position:relative;z-index:1}
 .newbadge{background:#C8A86E;color:#14110D;font-size:10px;font-weight:700;border-radius:6px;padding:2px 6px;margin-inline-start:6px}
 .meta.upd{color:#8d8676;font-size:11px}
 .apptoast{position:fixed;inset-inline:16px;bottom:22px;z-index:95;background:#1E1A14;color:#EDE6D6;border:1px solid #4A4232;border-radius:12px;padding:12px 14px;font-size:13px;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+
+/* ---------- تايم لاين ---------- */
+.tlview,.tlpost{position:fixed;inset:0;z-index:78;background:#0C0B0A;overflow:auto;padding:10px 12px 40px}
+.tlview[hidden],.tlpost[hidden]{display:none}
+.tlbar{display:flex;align-items:center;gap:10px;color:#EDE6D6;font-size:15px;padding:4px 2px 10px}
+.tlbar b{flex:1}
+.tlbar span{color:#9b9384;font-size:11px}
+.tlchips{display:flex;gap:8px;overflow-x:auto;padding-bottom:10px}
+.tlchip{white-space:nowrap;background:#171410;border:1px solid #332D24;color:#CFC6B4;border-radius:999px;padding:6px 12px;font-size:12px}
+.tlchip.on{border-color:#C8A86E;color:#C8A86E}
+.tlnum{opacity:.6;font-size:11px}
+.tlun{background:#C8A86E;color:#14110D;border-radius:999px;padding:0 5px;font-size:10px;margin-inline-start:5px}
+.tlcard{background:#14120F;border:1px solid #26221B;border-inline-start:3px solid var(--c);border-radius:12px;padding:10px 12px;margin-bottom:10px}
+.tlcard img{width:100%;border-radius:8px;margin-bottom:8px}
+.tlmeta{display:flex;align-items:center;gap:8px;font-size:11px;color:#9b9384;margin-bottom:6px}
+.tlch{color:#C8A86E}
+.tlcard p{color:#DCD4C4;font-size:13px;line-height:1.7;margin:0}
+.tpbody{padding:6px 4px}
+.tpbody img{width:100%;border-radius:10px;margin-bottom:12px}
+#tpTxt{color:#E7E0D2;font-size:15px;line-height:1.95;white-space:pre-wrap}
+.tpopen{display:block;margin-top:18px;text-align:center;background:#C8A86E;color:#14110D;border-radius:10px;padding:12px;font-size:14px;text-decoration:none}
