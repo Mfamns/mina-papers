@@ -704,10 +704,12 @@
     };
     if (audio.readyState < 2) {
       btn.textContent = '…';
-      audio.addEventListener('canplay', function once() {
-        audio.removeEventListener('canplay', once);
-        go();
-      });
+      var done = false;
+      var onReady = function () { if (done) return; done = true; clearTimeout(tmr); audio.removeEventListener('canplay', onReady); audio.removeEventListener('error', onErr); go(); };
+      var onErr = function () { if (done) return; done = true; clearTimeout(tmr); audio.removeEventListener('canplay', onReady); audio.removeEventListener('error', onErr); btn.textContent = '▶'; toast('الصوت مش راضي يحمل — دوس ▶ تاني'); };
+      var tmr = setTimeout(function () { if (done) return; done = true; audio.removeEventListener('canplay', onReady); audio.removeEventListener('error', onErr); btn.textContent = '▶'; toast('الصوت بطيء في التحميل — دوس ▶ تاني'); }, 25000);
+      audio.addEventListener('canplay', onReady);
+      audio.addEventListener('error', onErr);
     } else {
       go();
     }
@@ -718,15 +720,33 @@
     if (audio.paused) play(); else { audio.pause(); btn.textContent = '▶'; }
   }
 
+  function netCheap() {
+    var c = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+    if (!c) return true;                       /* مش عارفين الشبكة → نكاش عادي */
+    if (c.saveData) return false;
+    var t = String(c.effectiveType || '');
+    return !(t === 'slow-2g' || t === '2g' || t === '3g');
+  }
+  function cacheAudioLater(url) {
+    if (!('caches' in window)) return;
+    var done = false;
+    var once = function () {
+      if (done) return; done = true;
+      audio.removeEventListener('playing', once);
+      if (!netCheap()) return;                 /* على بيانات الموبايل منكاشش خالص */
+      caches.open('mina-audio').then(function (c) {
+        c.match(url).then(function (hit) {
+          if (hit) return;
+          fetch(url).then(function (r) { if (r.ok) c.put(url, r.clone()); }).catch(function () {});
+        });
+      }).catch(function () {});
+    };
+    audio.addEventListener('playing', once);
+  }
   function setAudio(url) {
     audio.src = url;
-    if (!('caches' in window)) return;
-    caches.open('mina-audio').then(function (c) {
-      c.match(url).then(function (hit) {
-        if (hit) return;
-        fetch(url).then(function (r) { if (r.ok) c.put(url, r.clone()); }).catch(function () {});
-      });
-    }).catch(function () {});
+    try { audio.load(); } catch (e) {}
+    cacheAudioLater(url);
     if (!navigator.onLine) {
       caches.open('mina-audio').then(function (c) {
         c.match(url).then(function (hit) {
@@ -1203,7 +1223,7 @@
     fetch(url, { cache: 'no-store' })
       .then(function (r) { if (!r.ok) throw new Error('no text'); return r.text(); })
       .then(function (raw) {
-        if (audio) audio.removeAttribute('src');
+        if (opt.audio) setAudio(opt.audio); else if (audio) audio.removeAttribute('src');
         pdfDoc = null; pdfLoading = null; pdfPage = 0;
         mode = 'text';
         if (modeBtn) { modeBtn.hidden = !opt.pdf; modeBtn.textContent = 'PDF'; modeBtn.classList.remove('on'); }
@@ -1267,7 +1287,7 @@
     }
     secsEl.hidden = false;
     if (modeBtn) modeBtn.hidden = false;
-    fetch('sync/' + opt.sync + '.json?v=79')
+    fetch('sync/' + opt.sync + '.json?v=81')
       .then(function (r) { if (!r.ok) throw new Error('no sync'); return r.json(); })
       .then(function (d) {
         d.pdf = opt.pdf || '';
