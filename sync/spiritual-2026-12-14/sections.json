@@ -1,0 +1,85 @@
+{
+ "issue": "spiritual-2026-12-14",
+ "sections": [
+  {
+   "index": 0,
+   "title": "الْمَوْضُوعُ الرُّوحِيُّ: الْحِصْنُ فِي يَوْمِ الضِّيق",
+   "audio": "00.mp3",
+   "start": 0,
+   "duration": 342.32,
+   "wordsFile": "00.json",
+   "wordCount": 530,
+   "pdfStartPage": null
+  },
+  {
+   "index": 1,
+   "title": "الْكَلِمَةُ فِي أَصْلِهَا الْعِبْرَانِيّ",
+   "audio": "01.mp3",
+   "start": 342.32,
+   "duration": 307.16,
+   "wordsFile": "01.json",
+   "wordCount": 476,
+   "pdfStartPage": null
+  },
+  {
+   "index": 2,
+   "title": "أَقْوَالُ الْمُفَسِّرِينَ وَآبَاءِ الْكَنِيسَةِ",
+   "audio": "02.mp3",
+   "start": 649.48,
+   "duration": 181.72,
+   "wordsFile": "02.json",
+   "wordCount": 249,
+   "pdfStartPage": null
+  },
+  {
+   "index": 3,
+   "title": "قِرَاءَاتُ يَوْمِ ٥ كِيهَك",
+   "audio": "03.mp3",
+   "start": 831.2,
+   "duration": 846.48,
+   "wordsFile": "03.json",
+   "wordCount": 1169,
+   "pdfStartPage": null
+  },
+  {
+   "index": 4,
+   "title": "السِّنْكِسَار: ٥ كِيهَك",
+   "audio": "04.mp3",
+   "start": 1677.68,
+   "duration": 173.2,
+   "wordsFile": "04.json",
+   "wordCount": 236,
+   "pdfStartPage": null
+  },
+  {
+   "index": 5,
+   "title": "مِنْ طَقْسِ الْكَنِيسَة: كِيهَك وَالتَّسْبِيح",
+   "audio": "05.mp3",
+   "start": 1850.88,
+   "duration": 110.88,
+   "wordsFile": "05.json",
+   "wordCount": 175,
+   "pdfStartPage": null
+  },
+  {
+   "index": 6,
+   "title": "خَاتِمَةٌ وَصَلَاة",
+   "audio": "06.mp3",
+   "start": 1961.76,
+   "duration": 82.76,
+   "wordsFile": "06.json",
+   "wordCount": 125,
+   "pdfStartPage": null
+  },
+  {
+   "index": 7,
+   "title": "الْمَصَادِرُ وَالْمَرَاجِع",
+   "audio": "07.mp3",
+   "start": 2044.52,
+   "duration": 153.32,
+   "wordsFile": "07.json",
+   "wordCount": 201,
+   "pdfStartPage": null
+  }
+ ]
+}

@@ -10,7 +10,7 @@
     });
   };
 
-  if (window.pdfjsLib) { pdfjsLib.GlobalWorkerOptions.workerSrc = 'pdf.worker.min.js?v=99'; }
+  if (window.pdfjsLib) { pdfjsLib.GlobalWorkerOptions.workerSrc = 'pdf.worker.min.js?v=100'; }
 
   var DATA = { sections: [], issues: [] };
   var HOURLY_INDEX = 'docs/hourly/index.json';
@@ -122,7 +122,8 @@
         mergeHourly(res[1]);
         render();
         var deep = decodeURIComponent((location.hash || '').replace(/^#\/?/, ''));
-        if (deep.indexOf('listen/') === 0) {
+        if (deep.indexOf('listen/') === 0 || deep.indexOf('read/') === 0) {
+          var isRead = deep.indexOf('read/') === 0;
           var rest = deep.slice(7).split('?');
           var qp = {};
           (rest[1] || '').split('&').forEach(function (kv) {
@@ -130,7 +131,7 @@
             if (p[0]) qp[p[0]] = p[1];
           });
           var li = findIssue(rest[0]);
-          if (li) setTimeout(function () { openSync(li, { t: +(qp.t || 0), page: +(qp.p || 0), preferSync: true }); }, 80);
+          if (li) setTimeout(function () { openSync(li, { t: +(qp.t || 0), page: +(qp.p || 0), preferSync: !isRead }); }, 80);
         } else if (deep) {
           var it = findIssue(deep);
           if (it) setTimeout(function () { openIssue(it, false); }, 60);
@@ -499,13 +500,14 @@
   window.addEventListener('popstate', function () { closeViewer(true); });
   window.addEventListener('hashchange', function () {
     var h = decodeURIComponent((location.hash || '').replace(/^#\/?/, ''));
-    if (h.indexOf('listen/') !== 0) return;
+    if (h.indexOf('listen/') !== 0 && h.indexOf('read/') !== 0) return;
+    var isRead2 = h.indexOf('read/') === 0;
     var parts = h.slice(7).split('?'), qp = {};
     (parts[1] || '').split('&').forEach(function (kv) {
       var p = kv.split('='); if (p[0]) qp[p[0]] = p[1];
     });
     var it = findIssue(parts[0]);
-    if (it) openSync(it, { t: +(qp.t || 0), page: +(qp.p || 0), preferSync: true });
+    if (it) openSync(it, { t: +(qp.t || 0), page: +(qp.p || 0), preferSync: !isRead2 });
   });
 
 
@@ -1831,7 +1833,7 @@
       location.reload();
     });
     window.addEventListener('load', function () {
-      navigator.serviceWorker.register('sw.js?v=99').then(function (reg) {
+      navigator.serviceWorker.register('sw.js?v=100').then(function (reg) {
         swReg = reg;
         if (reg.waiting && navigator.serviceWorker.controller) { $('#updateBar').hidden = false; }
         reg.addEventListener('updatefound', function () {
@@ -1848,7 +1850,7 @@
 
 
   /* ---------- كشف النسخة الجديدة بدون ما يقفل ويفتح ---------- */
-  var APP_CACHE = 'mina-papers-v99', UPD_BUSY = false, UPD_SEEN = '';
+  var APP_CACHE = 'mina-papers-v100', UPD_BUSY = false, UPD_SEEN = '';
   function readerOpen() { var r = document.getElementById('reader'); return !!(r && !r.hidden); }
   function idleNow() { return !readerOpen() && audio.paused && !document.querySelector('.dlprog:not([hidden])'); }
   function pollVersion(fromForeground) {
