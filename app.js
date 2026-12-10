@@ -10,7 +10,7 @@
     });
   };
 
-  if (window.pdfjsLib) { pdfjsLib.GlobalWorkerOptions.workerSrc = 'pdf.worker.min.js?v=114'; }
+  if (window.pdfjsLib) { pdfjsLib.GlobalWorkerOptions.workerSrc = 'pdf.worker.min.js?v=115'; }
 
   var DATA = { sections: [], issues: [] };
   var HOURLY_INDEX = 'docs/hourly/index.json';
@@ -1911,7 +1911,7 @@
       location.reload();
     });
     window.addEventListener('load', function () {
-      navigator.serviceWorker.register('sw.js?v=114').then(function (reg) {
+      navigator.serviceWorker.register('sw.js?v=115').then(function (reg) {
         swReg = reg;
         if (reg.waiting && navigator.serviceWorker.controller) { $('#updateBar').hidden = false; }
         reg.addEventListener('updatefound', function () {
@@ -1928,7 +1928,7 @@
 
 
   /* ---------- كشف النسخة الجديدة بدون ما يقفل ويفتح ---------- */
-  var APP_CACHE = 'mina-papers-v114', UPD_BUSY = false, UPD_SEEN = '';
+  var APP_CACHE = 'mina-papers-v115', UPD_BUSY = false, UPD_SEEN = '';
   function readerOpen() { var r = document.getElementById('reader'); return !!(r && !r.hidden); }
   function idleNow() { return !readerOpen() && audio.paused && !document.querySelector('.dlprog:not([hidden])'); }
   function pollVersion(fromForeground) {
@@ -1958,4 +1958,30 @@
   };
 
   loadData();
+})();
+
+
+/* ===== فقاعة اللمس (ripple) على أي مربع بيتلمس ===== */
+(function () {
+  var SEL = '.card,.btn,.row,.install,.vbtn,a.vgrow,button,[data-open],[data-listen],[data-sync]';
+  function burst(el, x, y) {
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    var cs = getComputedStyle(el);
+    if (cs.position === 'static') el.classList.add('rp-host');
+    var r = el.getBoundingClientRect();
+    var size = Math.max(r.width, r.height) * 1.7;
+    var s = document.createElement('span');
+    s.className = 'rp-ripple';
+    s.style.width = s.style.height = size + 'px';
+    s.style.left = (x - r.left) + 'px';
+    s.style.top = (y - r.top) + 'px';
+    el.appendChild(s);
+    setTimeout(function () { if (s.parentNode) s.parentNode.removeChild(s); }, 700);
+  }
+  document.addEventListener('pointerdown', function (e) {
+    if (e.button && e.button !== 0) return;
+    var el = e.target && e.target.closest ? e.target.closest(SEL) : null;
+    if (!el) return;
+    burst(el, e.clientX, e.clientY);
+  }, { passive: true });
 })();
