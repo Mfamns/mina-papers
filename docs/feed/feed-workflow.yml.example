@@ -1,8 +1,8 @@
-name: تحديث الفيد
+name: تحديث الموجز (فيسبوك + تيليجرام)
 
 on:
   schedule:
-    - cron: '*/10 * * * *'
+    - cron: '7 * * * *'   # كل ساعة
   workflow_dispatch:
 
 permissions:
@@ -17,15 +17,21 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+
       - name: تجهيز ffmpeg
         run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
-      - name: جلب بوستات تيليجرام
+
+      - name: تحويل مخرجات متابع الصفحات لـ feed.json
+        run: python3 scripts/ingest_pages.py
+
+      - name: بوستات تيليجرام (لو فيه قنوات في sources.json)
         run: python3 scripts/fetch_feed.py
+
       - name: رفع التحديث لو فيه جديد
         run: |
           git config user.name "mina-feed-bot"
           git config user.email "feed@users.noreply.github.com"
-          git add feed.json docs/feed/img sources.json || true
+          git add feed.json docs/feed/img docs/feed/inbox || true
           if git diff --cached --quiet; then
             echo "مفيش جديد"
           else
