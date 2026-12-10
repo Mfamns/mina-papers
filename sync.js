@@ -252,12 +252,42 @@
     var a = pdfTimes(); if (!a) return 0;
     return a[Math.min(Math.max(n, 1), a.length) - 1] || 0;
   }
+  var PDF_CACHE = 'mina-pdfs', PDF_INDEX = 'mina-pdf-index';
+  function pdfIndex() { try { return JSON.parse(localStorage.getItem(PDF_INDEX) || '{}'); } catch (e) { return {}; } }
+  function pdfRemember(url, size) {
+    var ix = pdfIndex();
+    ix[url] = { size: size || (ix[url] && ix[url].size) || 0, at: Date.now() };
+    try { localStorage.setItem(PDF_INDEX, JSON.stringify(ix)); } catch (e) {}
+  }
+  function pdfBytes(url) {
+    /* بيجيب الـPDF من الكاش لو موجود، وإلا بينزّله مرة واحدة ويحفظه */
+    if (!('caches' in window)) return fetch(url).then(function (r) { return r.arrayBuffer(); });
+    return caches.open(PDF_CACHE).then(function (c) {
+      return c.match(url).then(function (hit) {
+        if (hit) { pdfRemember(url); return hit.arrayBuffer(); }
+        return fetch(url).then(function (r) {
+          if (!r.ok) throw new Error('pdf');
+          var size = +r.headers.get('content-length') || 0;
+          var copy = r.clone();
+          c.put(url, copy).then(function () { pdfRemember(url, size); }).catch(function () {});
+          return r.arrayBuffer();
+        });
+      });
+    });
+  }
   function loadPdf() {
     if (pdfDoc || pdfLoading || !doc || !doc.pdf) return pdfLoading;
     if (!window.pdfjsLib) { if (pdfMsgEl) pdfMsgEl.textContent = 'مشغل الـPDF مش محمّل'; return null; }
-    pdfLoading = pdfjsLib.getDocument({ url: doc.pdf, disableFontFace: true }).promise
+    if (pdfMsgEl) pdfMsgEl.textContent = 'بيحمّل العدد…';
+    pdfLoading = pdfBytes(doc.pdf)
+      .then(function (buf) { return pdfjsLib.getDocument({ data: buf, disableFontFace: true }).promise; })
       .then(function (d) { pdfDoc = d; return d; })
-      .catch(function () { pdfMsgEl.textContent = 'مش قادر أحمّل نسخة الـPDF'; return null; });
+      .catch(function () {
+        /* لو الكاش فشل، جرّب الرابط مباشرة */
+        return pdfjsLib.getDocument({ url: doc.pdf, disableFontFace: true }).promise
+          .then(function (d) { pdfDoc = d; return d; })
+          .catch(function () { if (pdfMsgEl) pdfMsgEl.textContent = 'مش قادر أحمّل نسخة الـPDF'; return null; });
+      });
     return pdfLoading;
   }
   function showPdfPage(n) {
@@ -734,6 +764,8 @@
     }
     doc = { pages: [], pdf: opt.pdf, pdfPages: null };
     words = []; sections = []; curIdx = -1;
+    mode = 'text'; pdfDoc = null; pdfLoading = null; pdfPage = 0;
+    pdfEl.hidden = true; pageEl.hidden = false;
     box.querySelector('#rSecs').hidden = true;
     if (modeBtn) modeBtn.hidden = true;
     if (opt.audio) setAudio(opt.audio); else if (audio) audio.removeAttribute('src');
@@ -770,7 +802,7 @@
     if (!opt.sync) { openPdfOnly(opt, startAt); return; }
     secsEl.hidden = false;
     if (modeBtn) modeBtn.hidden = false;
-    fetch('sync/' + opt.sync + '.json?v=18')
+    fetch('sync/' + opt.sync + '.json?v=20')
       .then(function (r) { if (!r.ok) throw new Error('no sync'); return r.json(); })
       .then(function (d) {
         d.pdf = opt.pdf || '';
@@ -804,6 +836,19 @@
 
   window.MinaSync = {
     open: open, close: close,
+    pdfIndex: pdfIndex,
+    pdfDelete: function (url) {
+      return caches.open(PDF_CACHE).then(function (c) { return c.delete(url); }).then(function () {
+        var ix = pdfIndex(); delete ix[url];
+        try { localStorage.setItem(PDF_INDEX, JSON.stringify(ix)); } catch (e) {}
+        return true;
+      });
+    },
+    pdfTotal: function () {
+      var ix = pdfIndex(), t = 0;
+      for (var k in ix) t += (ix[k].size || 0);
+      return t;
+    },
     debug: function () {
       return { mode: mode, pdfPage: pdfPage, hasPdfDoc: !!pdfDoc, pdfPages: (doc && doc.pdfPages) || null,
         docPdf: (doc && doc.pdf) || '', ct: audio ? audio.currentTime : null,

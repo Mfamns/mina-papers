@@ -10,7 +10,7 @@
     });
   };
 
-  if (window.pdfjsLib) { pdfjsLib.GlobalWorkerOptions.workerSrc = 'pdf.worker.min.js?v=18'; }
+  if (window.pdfjsLib) { pdfjsLib.GlobalWorkerOptions.workerSrc = 'pdf.worker.min.js?v=20'; }
 
   var DATA = { sections: [], issues: [] };
   var filter = 'all';
@@ -95,7 +95,7 @@
       '<h3>' + esc(s.name) + '</h3>' +
       '<p class="meta">' + esc(issue.label || issue.date) + (issue.title ? '، ' + esc(issue.title) : '') + '</p>' +
       '<div class="actions">' +
-      '<button class="btn primary" data-open="' + esc(issue.id) + '">اقرأ</button>' +
+      '<button class="btn primary" data-open="' + esc(issue.id) + '">اقرأ' + (isDownloaded(issue) ? ' ✓' : '') + '</button>' +
       (issue.sync ? '<button class="btn" data-sync="' + esc(issue.id) + '">اسمع واقرأ</button>' : '') +
       (issue.audio && !issue.sync ? '<button class="btn" data-listen="' + esc(issue.id) + '">' + (playing ? 'إيقاف' : 'اسمع') + '</button>' : '') +
       '</div></article>';
@@ -356,6 +356,43 @@
     if (it) openSync(it, { t: +(qp.t || 0), page: +(qp.p || 0) });
   });
 
+
+  /* ---------- الأعداد المحمّلة ---------- */
+  function pdfIx() { return (window.MinaSync && MinaSync.pdfIndex) ? MinaSync.pdfIndex() : {}; }
+  function isDownloaded(issue) { return !!(issue && issue.pdf && pdfIx()[issue.pdf]); }
+  function sizeTxt(n) {
+    if (!n) return '';
+    var mb = n / 1048576;
+    return (mb >= 1 ? mb.toFixed(1) : (n / 1024).toFixed(0)) + (mb >= 1 ? ' ميجا' : ' كيلو');
+  }
+  function paintDl() {
+    var ix = pdfIx(), list = $('#dlList'), tot = 0, rows = [];
+    DATA.issues.forEach(function (it) { if (it.pdf && ix[it.pdf]) { tot += ix[it.pdf].size || 0; rows.push({ it: it, at: ix[it.pdf].at || 0 }); } });
+    rows.sort(function (a, b) { return b.at - a.at; });
+    $('#dlTotal').textContent = rows.length ? (ar(rows.length) + ' عدد — ' + sizeTxt(tot)) : 'مفيش أعداد محمّلة لسه';
+    list.innerHTML = rows.map(function (r) {
+      var s = sec(r.it.section);
+      return '<div class="dlrow" data-dlopen="' + esc(r.it.id) + '">' +
+        '<div class="dlnm"><b>' + esc(s.short || s.name) + '</b><span>' + esc(r.it.label || r.it.date) + ' — ' + esc(r.it.title || '') + '</span></div>' +
+        '<span class="dlsz">' + sizeTxt(ix[r.it.pdf].size) + '</span>' +
+        '<button class="dldel" data-dldel="' + esc(r.it.pdf) + '" type="button" aria-label="مسح">مسح</button></div>';
+    }).join('') || '<p class="dlempty">افتح أي عدد مرة واحدة وهيحفظ نفسه هنا ويبقى يفتح من غير نت.</p>';
+  }
+  function openDl() { paintDl(); $('#dlSheet').hidden = false; }
+  $('#dlBtn').addEventListener('click', openDl);
+  $('#dlClose').addEventListener('click', function () { $('#dlSheet').hidden = true; });
+  $('#dlSheet').addEventListener('click', function (e) {
+    if (e.target.id === 'dlSheet') { $('#dlSheet').hidden = true; return; }
+    var del = e.target.closest('[data-dldel]');
+    if (del) {
+      e.stopPropagation();
+      if (window.MinaSync && MinaSync.pdfDelete) MinaSync.pdfDelete(del.getAttribute('data-dldel')).then(function () { paintDl(); render(); });
+      return;
+    }
+    var row = e.target.closest('[data-dlopen]');
+    if (row) { $('#dlSheet').hidden = true; openSync(findIssue(row.getAttribute('data-dlopen'))); }
+  });
+
   var sx = 0, sy = 0;
   var stage = $('#stage');
   stage.addEventListener('touchstart', function (e) { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
@@ -433,7 +470,7 @@
       location.reload();
     });
     window.addEventListener('load', function () {
-      navigator.serviceWorker.register('sw.js?v=18').then(function (reg) {
+      navigator.serviceWorker.register('sw.js?v=20').then(function (reg) {
         swReg = reg;
         if (reg.waiting && navigator.serviceWorker.controller) { $('#updateBar').hidden = false; }
         reg.addEventListener('updatefound', function () {

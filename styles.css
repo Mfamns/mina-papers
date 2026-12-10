@@ -311,3 +311,18 @@ header.top,nav.filters,main,footer.foot{position:relative;z-index:1}
 .rnav:active{background:rgba(200,168,110,.08)}
 
 .rbar button[hidden]{display:none!important}
+
+/* ---------- الأعداد المحمّلة ---------- */
+.dlsheet{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.66);display:flex;align-items:flex-end}
+.dlsheet[hidden]{display:none}
+.dlbox{width:100%;max-height:78vh;overflow:auto;background:#14120F;border-top:1px solid #3A3428;border-radius:18px 18px 0 0;padding:14px 14px 22px}
+.dlhead{display:flex;justify-content:space-between;align-items:center;color:var(--gold);font-size:15px;margin-bottom:6px}
+.dlhead button{background:none;border:0;color:#9b9384;font-size:18px}
+.dltotal{color:#9b9384;font-size:12px;margin-bottom:10px}
+.dlrow{display:flex;align-items:center;gap:8px;padding:10px 8px;border-bottom:1px solid #26221B}
+.dlnm{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}
+.dlnm b{color:#EDE6D6;font-size:13px}
+.dlnm span{color:#9b9384;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dlsz{color:#C8A86E;font-size:11px}
+.dldel{background:none;border:1px solid #4A4232;color:#C8A86E;border-radius:8px;font-size:11px;padding:4px 8px}
+.dlempty{color:#9b9384;font-size:12px;line-height:1.7}
