@@ -2,7 +2,7 @@ name: تحديث الموجز (فيسبوك + تيليجرام)
 
 on:
   schedule:
-    - cron: '*/5 * * * *'   # كل ساعة
+    - cron: '*/5 * * * *'   # كل ٥ دقايق
     - cron: '2,12,22,32,42,52 * * * *'
   workflow_dispatch:
 
@@ -37,5 +37,6 @@ jobs:
             echo "مفيش جديد"
           else
             git commit -m "feed: تحديث تلقائي $(date -u +%Y-%m-%dT%H:%MZ)"
+            git pull --rebase
             git push
           fi
