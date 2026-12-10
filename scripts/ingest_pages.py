@@ -223,6 +223,11 @@ def main():
         json.dump(feed, fh, ensure_ascii=False, separators=(',', ':'))
     print('اتحدث feed.json — جديد:', added, '| الإجمالي:', len(feed['posts']),
           '| قنوات:', len(feed['channels']))
+    # فهرس الدفعات اللي التطبيق بيقراه مباشرة
+    try:
+        subprocess.run([sys.executable, os.path.join(ROOT, 'scripts', 'inbox_index.py')], check=False)
+    except Exception as e:
+        print('inbox_index مشي:', e)
     # النص الكامل من المصدر — لازم سيرفر (المتصفح بيتحجب بـCORS)
     try:
         subprocess.run([sys.executable, os.path.join(ROOT, 'scripts', 'fetch_full.py')], check=False)
