@@ -3,8 +3,8 @@
     "name": "جرايد مينا",
     "tagline": "كل أعدادك اليومية في مكان واحد"
   },
-  "updated": "2026-12-10T11:45:07",
-  "updatedLabel": "١٠ ديسمبر ٢٠٢٦ · ١١:٤٥ ص",
+  "updated": "2026-12-10T11:48:41",
+  "updatedLabel": "١٠ ديسمبر ٢٠٢٦ · ١١:٤٨ ص",
   "sections": [
     {
       "id": "daily",
@@ -93,6 +93,47 @@
       "pdf": "spiritual-2026-12-11.pdf",
       "audio": "spiritual-2026-12-11.mp3",
       "pages": 16
+    },
+    {
+      "id": "hymn-2026-12-11",
+      "section": "hymn",
+      "date": "2026-12-11",
+      "label": "الجمعة ١١ ديسمبر ٢٠٢٦",
+      "title": "العدد الثالث",
+      "pdf": "hymn-2026-12-11.pdf",
+      "audio": "",
+      "pages": 12,
+      "publishAt": "2026-12-11T18:00:00+02:00"
+    },
+    {
+      "id": "daily-2026-12-10",
+      "section": "daily",
+      "date": "2026-12-10",
+      "label": "الخميس ١٠ ديسمبر ٢٠٢٦",
+      "title": "العدد الرابع",
+      "pdf": "daily-2026-12-10.pdf",
+      "audio": "daily-2026-12-10.mp3",
+      "pages": 15
+    },
+    {
+      "id": "church-2026-12-10",
+      "section": "church",
+      "date": "2026-12-10",
+      "label": "الخميس ١٠ ديسمبر ٢٠٢٦",
+      "title": "العدد الثالث",
+      "pdf": "church-2026-12-10.pdf",
+      "audio": "church-2026-12-10.mp3",
+      "pages": 6
+    },
+    {
+      "id": "economy-2026-12-10",
+      "section": "economy",
+      "date": "2026-12-10",
+      "label": "الخميس ١٠ ديسمبر ٢٠٢٦",
+      "title": "العدد الثالث",
+      "pdf": "economy-2026-12-10.pdf",
+      "audio": "economy-2026-12-10.mp3",
+      "pages": 5
     }
   ]
 }

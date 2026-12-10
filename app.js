@@ -108,10 +108,17 @@
     var dates = [];
     list.forEach(function (i) { if (dates.indexOf(i.date) < 0) dates.push(i.date); });
 
-    var latest = dates[0];
-    var latestIssues = list.filter(function (i) { return i.date === latest; });
-    $('#cards').innerHTML = latestIssues.length ? latestIssues.map(card).join('') : emptyState();
-    $('#latestLabel').textContent = latestIssues.length ? (latestIssues[0].label || latest) : '';
+    /* الرئيسية: أحدث عدد لكل قسم، مع احترام موعد النشر */
+    var nowMs = Date.now();
+    function released(i) { return !i.publishAt || Date.parse(i.publishAt) <= nowMs; }
+    var latestBySec = {}, order = [];
+    list.forEach(function (i) {
+      if (!released(i) || latestBySec[i.section]) return;
+      latestBySec[i.section] = i; order.push(i.section);
+    });
+    var homeIssues = order.map(function (id) { return latestBySec[id]; });
+    $('#cards').innerHTML = homeIssues.length ? homeIssues.map(card).join('') : emptyState();
+    $('#latestLabel').textContent = homeIssues.length ? (homeIssues[0].label || '') : '';
 
     var archSec = $('#archiveList').parentNode;
     if (archSec) archSec.style.display = DATA.issues.length ? '' : 'none';
