@@ -464,3 +464,13 @@ body.theme-light .bglogos{opacity:.05}
 .pyt{color:#ff6b6b}.pyt i{background:#f00}.pfb{color:#7fa6ff}.pfb i{background:#1877F2}
 .ploc{color:#E9C27A}.ploc i{background:#B8832F}.pbadge.ploc{background:rgba(233,194,122,.15)}
 .ptgb{border-inline-start:3px solid #229ED9}.ptkb{border-inline-start:3px solid #FE2C55}.plocb{border-inline-start:3px solid #B8832F}
+
+body{padding-bottom:68px}
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:79;display:flex;height:62px;padding-bottom:env(safe-area-inset-bottom);background:rgba(14,11,8,.96);border-top:1px solid rgba(201,151,74,.35);backdrop-filter:blur(8px)}
+.tab{flex:1;background:none;border:0;color:#9c8f7b;font:inherit;font-size:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.tab i{font-style:normal;font-size:20px}
+.tab.on{color:#E9C27A}.tab.on i{text-shadow:0 0 10px rgba(233,194,122,.6)}
+.tlview{bottom:calc(62px + env(safe-area-inset-bottom));inset:0 0 calc(62px + env(safe-area-inset-bottom)) 0;z-index:77}
+.tlbar{justify-content:space-between}
+.player{bottom:calc(62px + env(safe-area-inset-bottom));z-index:78}
+.tladdrow[hidden],#tlBtn{display:none!important}

@@ -10,13 +10,13 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="جرايد مينا">
-<link rel="manifest" href="manifest.webmanifest?v=49">
+<link rel="manifest" href="manifest.webmanifest?v=50">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=49">
+<link rel="stylesheet" href="styles.css?v=50">
 </head>
 <body>
 <header class="top">
@@ -38,17 +38,6 @@
 <div id="updateBar" class="updatebar" hidden>
   <span>فيه نسخة جديدة من التطبيق</span>
   <button id="updateNow" type="button">حدّث دلوقتي</button>
-</div>
-
-<div class="sbox" id="sBox">
-  <div class="srow">
-    <span class="sico" aria-hidden="true">&#9906;</span>
-    <input id="sIn" type="search" placeholder="ابحث: اسم قناة أو لينك" autocomplete="off" enterkeyhint="search">
-    <select id="sSrc" aria-label="المصدر"><option value="all">الكل</option><option value="telegram">تيليجرام</option><option value="tiktok">تيك توك</option><option value="youtube">يوتيوب</option><option value="facebook">فيسبوك</option></select>
-    <button id="sGo" type="button">أضف</button>
-  </div>
-  <div class="shint" id="sHint">يوتيوب وفيسبوك: بالّينك بس (مفيش بحث بالاسم من المتصفح).</div>
-  <div class="sres" id="sRes"></div>
 </div>
 
 <nav class="filters" id="filters" aria-label="أقسام"></nav>
@@ -77,7 +66,7 @@
   <span id="updated"></span>
   <span class="dotsep">·</span>
   <span id="netState">متصل</span>
-  <span class="ver" id="verStamp">نسخة 49</span>
+  <span class="ver" id="verStamp">نسخة 50</span>
   <button id="refreshBtn" class="refresh" type="button">تحديث</button>
 </footer>
 
@@ -117,8 +106,19 @@
 <div id="dlSheet" class="dlsheet" hidden><div class="dlbox"><div class="dlhead"><b>الأعداد المحمّلة</b><button id="dlClose" type="button">✕</button></div><div class="dltotal" id="dlTotal"></div><div class="dllist" id="dlList"></div></div></div>
 <div id="appSheet" class="dlsheet" hidden><div class="dlbox" id="appSheetBox"></div></div>
 <div id="tlView" class="tlview" hidden>
-  <div class="tlbar"><button id="tlClose" class="vbtn" type="button">✕</button><b>تايم لاين</b><span id="tlUpd"></span></div>
-  <div class="tladdrow"><button id="tlAdd" class="tladdbtn" type="button">+ أضف قناة</button>
+  <div class="tlbar"><b>التايم لاين</b><span id="tlUpd"></span></div>
+  <div class="sbox" id="sBox">
+  <div class="srow">
+    <span class="sico" aria-hidden="true">&#9906;</span>
+    <input id="sIn" type="search" placeholder="ابحث: اسم قناة أو لينك" autocomplete="off" enterkeyhint="search">
+    <select id="sSrc" aria-label="المصدر"><option value="all">الكل</option><option value="telegram">تيليجرام</option><option value="tiktok">تيك توك</option><option value="youtube">يوتيوب</option><option value="facebook">فيسبوك</option></select>
+    <button id="sGo" type="button">أضف</button>
+  </div>
+  <div class="shint" id="sHint">يوتيوب وفيسبوك: بالّينك بس (مفيش بحث بالاسم من المتصفح).</div>
+  <div class="sres" id="sRes"></div>
+</div>
+
+<div class="tladdrow" hidden><button id="tlAdd" class="tladdbtn" type="button">+ أضف قناة</button>
     <span id="tlAddMsg" class="tladdmsg"></span></div>
   <div id="tlAddBox" class="tladdbox" hidden><input id="tlAddInput" type="text" placeholder="t.me/name أو @name" inputmode="text"><button id="tlAddGo" type="button">أضف</button></div>
   <div class="tldaterow"><input id="tlDate" type="date"><button id="tlDateClear" type="button">كل الأيام</button></div>
@@ -132,8 +132,12 @@
     <div id="dlProg" class="dlprog" hidden><div class="dlbar"><i></i></div><span id="dlInfo"></span></div>
     <a id="tpLink" class="tpopen" target="_blank" rel="noopener">افتح في المصدر</a></div>
 </div>
-<script src="pdf.min.js?v=49"></script>
-<script src="sync.js?v=49"></script>
-<script src="app.js?v=49"></script>
+<nav class="tabbar" id="tabbar" aria-label="التنقل">
+  <button id="tabPapers" class="tab on" type="button"><i>&#9776;</i><span>الجرائد</span></button>
+  <button id="tabTl" class="tab" type="button"><i>&#9672;</i><span>التايم لاين</span></button>
+</nav>
+<script src="pdf.min.js?v=50"></script>
+<script src="sync.js?v=50"></script>
+<script src="app.js?v=50"></script>
 </body>
 </html>
