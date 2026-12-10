@@ -224,6 +224,9 @@
     try { history.pushState({ viewer: 1 }, ''); } catch (e) {}
     $('#stageMsg').hidden = true;
     $('#canvas').style.display = 'block';
+    if (renderTask) { try { renderTask.cancel(); } catch (e) {} renderTask = null; }
+    $('#vPage').textContent = '';
+    $('#vRange').value = 0;
     if (pdfDoc) { try { pdfDoc.destroy(); } catch (e) {} pdfDoc = null; }
     var want = issue.id;
     loadingIssue = want;
@@ -231,6 +234,7 @@
       if (loadingIssue !== want) { doc.destroy(); return; }
       pdfDoc = doc;
       $('#vRange').max = doc.numPages;
+      $('#vPage').textContent = ar(1) + ' / ' + ar(doc.numPages);
       renderPage(1);
     }).catch(function () {
       if (loadingIssue !== want) return;
@@ -240,11 +244,14 @@
     });
   }
 
+  var renderTask = null;
   function renderPage(n) {
     if (!pdfDoc) return;
-    var total = pdfDoc.numPages;
+    var doc = pdfDoc;
+    var total = doc.numPages;
     pageNum = Math.min(Math.max(1, n), total);
-    pdfDoc.getPage(pageNum).then(function (page) {
+    if (renderTask) { try { renderTask.cancel(); } catch (e) {} renderTask = null; }
+    doc.getPage(pageNum).then(function (page) {
       var stage = $('#stage');
       var avail = Math.max(240, stage.clientWidth - 16);
       var base = page.getViewport({ scale: 1 });
@@ -255,14 +262,17 @@
       canvas.height = Math.floor(vp.height);
       canvas.style.width = avail + 'px';
       canvas.style.height = Math.floor(vp.height / dpr) + 'px';
-      return page.render({ canvasContext: canvas.getContext('2d'), viewport: vp }).promise;
+      var task = page.render({ canvasContext: canvas.getContext('2d'), viewport: vp });
+      renderTask = task;
+      return task.promise;
     }).then(function () {
+      if (pdfDoc !== doc) return;
       $('#vPage').textContent = ar(pageNum) + ' / ' + ar(total);
       $('#vRange').value = pageNum;
       $('#vPrev').disabled = pageNum <= 1;
       $('#vNext').disabled = pageNum >= total;
       $('#stage').scrollTop = 0;
-    });
+    }).catch(function () {});
   }
 
   function closeViewer(fromPop) {
