@@ -204,8 +204,25 @@
   }
 
   /* ---------- تشغيل ---------- */
+  function pageStartTime(n) {
+    var p = doc && doc.pages[n - 1];
+    if (!p || !p.blocks.length) return null;
+    for (var i = 0; i < p.blocks.length; i++) {
+      var w = p.blocks[i].words[0];
+      if (w) return w.t0;
+    }
+    return null;
+  }
+
   function play() {
     if (!audio) return;
+    /* التشغيل من أول القسم اللي في أول الصفحة اللي واقف عليها */
+    var t0 = pageStartTime(curPage), t1 = null;
+    if (t0 != null) {
+      var p = doc.pages[curPage - 1];
+      t1 = p.blocks[p.blocks.length - 1].words.slice(-1)[0].t1;
+      if (audio.currentTime < t0 - 0.4 || audio.currentTime > t1 + 0.4) audio.currentTime = t0;
+    }
     audio.play().then(function () { btn.textContent = '⏸'; }).catch(function () { btn.textContent = '▶'; });
   }
   function toggle() {
