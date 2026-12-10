@@ -593,33 +593,3 @@ html.ui-sys body,html.ui-sys button,html.ui-sys input,html.ui-sys select{font-fa
 .rpage.rframepage{padding:0;overflow:hidden}
 .rpage.rframepage iframe{background:#fff}
 .rpage .tk{color:#B0675A;font-style:normal;font-weight:inherit}
-
-/* ---------- الوضع البسيط: شاشة واحدة ---------- */
-.morebtn{display:none}
-body.simple .top-actions .install{display:none}
-body.simple .morebtn{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;
-  border:1px solid rgba(216,178,106,.35);border-radius:12px;background:transparent;color:var(--gold,#D8B26A);font-size:20px;line-height:1}
-body.simple .filters,body.simple #rmodePick,body.simple .block-head,body.simple #archiveList,
-body.simple .bglogos,body.simple #xmas{display:none!important}
-body.simple main{padding-top:6px}
-.hintline{margin:10px 14px 4px;padding:10px 12px;border:1px dashed rgba(216,178,106,.45);border-radius:12px;
-  color:#EADFC8;font-size:15px;text-align:center}
-.sgroup{margin:14px 14px 6px;color:#B9A98A;font-size:13px;letter-spacing:.5px}
-.srow{display:flex;width:100%;align-items:center;justify-content:space-between;gap:10px;
-  padding:16px 14px;background:transparent;border:0;border-bottom:1px solid rgba(216,178,106,.16);
-  color:#F3E9D6;font-family:inherit;font-size:17px;text-align:right;cursor:pointer;white-space:nowrap;overflow:hidden}
-.srow:active{background:rgba(216,178,106,.08)}
-.srow-t{font-weight:600;flex:1;overflow:hidden;text-overflow:ellipsis}
-.srow-d{color:#A99A7C;font-size:12px;white-space:nowrap;flex:0 0 auto}
-body.simple .tabbar{display:none!important}
-body.simple{padding-bottom:0!important}
-.rbigplay{margin:6px 12px 2px;display:flex;justify-content:center}
-.rbigplay button{width:100%;padding:13px 16px;border-radius:14px;border:1px solid rgba(216,178,106,.5);
-  background:rgba(216,178,106,.14);color:#F6EBD6;font-family:inherit;font-size:18px;font-weight:700}
-.rbigplay button:active{background:rgba(216,178,106,.26)}
-/* شاشة القراءة البسيطة: عنوان واحد + قايمة عناوين + تشغيل، والباقي مخفي */
-body.simple #rSection{display:none}
-body.simple #rSecs{display:none!important}
-body.simple #rMark,body.simple #rSaved{display:none}
-body.simple #rJumpBar{margin-top:4px}
-body.simple .rpage .w.cur{background:rgba(216,178,106,.20);box-shadow:0 0 0 1px rgba(216,178,106,.25)}

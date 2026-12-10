@@ -10,7 +10,7 @@
     });
   };
 
-  if (window.pdfjsLib) { pdfjsLib.GlobalWorkerOptions.workerSrc = 'pdf.worker.min.js?v=102'; }
+  if (window.pdfjsLib) { pdfjsLib.GlobalWorkerOptions.workerSrc = 'pdf.worker.min.js?v=100'; }
 
   var DATA = { sections: [], issues: [] };
   var HOURLY_INDEX = 'docs/hourly/index.json';
@@ -124,7 +124,7 @@
         var deep = decodeURIComponent((location.hash || '').replace(/^#\/?/, ''));
         if (deep.indexOf('listen/') === 0 || deep.indexOf('read/') === 0) {
           var isRead = deep.indexOf('read/') === 0;
-          var rest = deep.slice(isRead ? 5 : 7).split('?');
+          var rest = deep.slice(7).split('?');
           var qp = {};
           (rest[1] || '').split('&').forEach(function (kv) {
             var p = kv.split('=');
@@ -258,31 +258,7 @@
       '<div class="secgrid">' + grid + '</div></div>';
   }
 
-  var SIMPLE = 'mina-simple', HINT = 'mina-hint';
-  function simpleOn() { return localStorage.getItem(SIMPLE) !== '0'; }
-  function srowHtml(x) {
-    var sh = (sec(x.section) || {}).short || '';
-    var nm = x.title ? (sh ? sh + ' — ' + x.title : x.title) : (sh || issueLabel(x));
-    return '<button class="srow" data-open="' + esc(x.id) + '"><span class="srow-t">' + esc(nm) +
-      '</span><span class="srow-d">' + esc(x.label || x.date || '') + '</span></button>';
-  }
-  function renderSimple() {
-    var list = DATA.issues.slice();
-    list.sort(function (a, b) { return String(b.date || '').localeCompare(String(a.date || '')); });
-    var newest = list.length ? list[0].date : '';
-    var h = '';
-    try { if (!localStorage.getItem(HINT)) h += '<p class="hintline">دوس على عدد تسمعه</p>'; } catch (e) {}
-    var today = list.filter(function (x) { return x.date === newest; });
-    var rest = list.filter(function (x) { return x.date !== newest; });
-    if (today.length) { h += '<div class="sgroup">النهاردة</div>' + today.map(srowHtml).join(''); }
-    if (rest.length) { h += '<div class="sgroup">الأرشيف</div>' + rest.map(srowHtml).join(''); }
-    if (!list.length) h += '<p class="empty">مفيش أعداد لسه.</p>';
-    $('#cards').innerHTML = h;
-  }
-
   function render() {
-    if (simpleOn()) { document.body.classList.add('simple'); renderSimple(); return; }
-    document.body.classList.remove('simple');
     var counts = {};
     DATA.issues.forEach(function (i) { counts[i.section] = (counts[i.section] || 0) + 1; });
 
@@ -511,7 +487,7 @@
     if (t.hasAttribute('data-sync')) { var si = findIssue(t.getAttribute('data-sync')); markSeen(si.id); render(); openSync(si, { preferSync: true }); return; }
     if (t.hasAttribute('data-listen')) { playIssue(findIssue(t.getAttribute('data-listen'))); return; }
     var it = findIssue(t.getAttribute('data-open'));
-    if (it) { markSeen(it.id); try { localStorage.setItem(HINT, '1'); var hl = document.getElementById('hintLine'); if (hl) hl.hidden = true; } catch (e) {} render(); }
+    if (it) { markSeen(it.id); render(); }
     if (it && window.MinaSync && it.pdf) { openSync(it); return; }
     openIssue(it);
   });
@@ -526,7 +502,7 @@
     var h = decodeURIComponent((location.hash || '').replace(/^#\/?/, ''));
     if (h.indexOf('listen/') !== 0 && h.indexOf('read/') !== 0) return;
     var isRead2 = h.indexOf('read/') === 0;
-    var parts = h.slice(isRead2 ? 5 : 7).split('?'), qp = {};
+    var parts = h.slice(7).split('?'), qp = {};
     (parts[1] || '').split('&').forEach(function (kv) {
       var p = kv.split('='); if (p[0]) qp[p[0]] = p[1];
     });
@@ -1329,8 +1305,6 @@
     $('#tlAddInput').value = '';
   });
   $('#setBtn').addEventListener('click', openAppSettings);
-  var mb2 = document.getElementById('moreBtn');
-  if (mb2) mb2.addEventListener('click', openAppSettings);
   $('#tlBtn').addEventListener('click', tlOpen);
   /* ---------- تاب «موجز الأخبار»: فيديوهات النشرات على تيك توك ---------- */
   function vgItems() {
@@ -1859,7 +1833,7 @@
       location.reload();
     });
     window.addEventListener('load', function () {
-      navigator.serviceWorker.register('sw.js?v=102').then(function (reg) {
+      navigator.serviceWorker.register('sw.js?v=100').then(function (reg) {
         swReg = reg;
         if (reg.waiting && navigator.serviceWorker.controller) { $('#updateBar').hidden = false; }
         reg.addEventListener('updatefound', function () {
@@ -1876,7 +1850,7 @@
 
 
   /* ---------- كشف النسخة الجديدة بدون ما يقفل ويفتح ---------- */
-  var APP_CACHE = 'mina-papers-v102', UPD_BUSY = false, UPD_SEEN = '';
+  var APP_CACHE = 'mina-papers-v100', UPD_BUSY = false, UPD_SEEN = '';
   function readerOpen() { var r = document.getElementById('reader'); return !!(r && !r.hidden); }
   function idleNow() { return !readerOpen() && audio.paused && !document.querySelector('.dlprog:not([hidden])'); }
   function pollVersion(fromForeground) {

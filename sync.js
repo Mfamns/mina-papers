@@ -62,7 +62,6 @@
       '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="3.2"/><path d="M12 3v2.2M12 18.8V21M3 12h2.2M18.8 12H21M5.6 5.6l1.6 1.6M16.8 16.8l1.6 1.6M18.4 5.6l-1.6 1.6M7.2 16.8l-1.6 1.6"/></svg></button>' +
       '</div>' +
       '<div class="rprog"><div class="rfill" id="rFill"></div></div>' +
-      '<div class="rbigplay" id="rBigPlay" hidden><button type="button" id="rBigPlayBtn">▶ شغّل</button></div>' +
       '<div class="rjumpbar" id="rJumpBar" hidden><select id="rJump" aria-label="اختار العنوان"></select></div>' +
       '<div class="rsecs" id="rSecs"></div>' +
       '<div class="rbody" id="rBody">' +
@@ -136,11 +135,6 @@
     modeBtn.addEventListener('click', function () { setMode(mode === 'text' ? 'pdf' : 'text'); });
     box.querySelector('#rPrev').addEventListener('click', function (e) { e.stopPropagation(); turn(-1); });
     box.querySelector('#rNext').addEventListener('click', function (e) { e.stopPropagation(); turn(1); });
-    var bp = box.querySelector('#rBigPlayBtn');
-    if (bp) bp.addEventListener('click', function () {
-      if (secMode) { playSection(curSec < 0 ? 0 : curSec); return; }
-      if (audio && audio.paused) play(); else { if (audio) audio.pause(); }
-    });
     box.querySelector('#rMark').addEventListener('click', saveBookmark);
     box.querySelector('#rSaved').addEventListener('click', openSheet);
 
@@ -1351,7 +1345,7 @@
   }
   function applySyncSecs(opt) {
     var id = opt.id;
-    fetch('sync/' + opt.sync + '.json?v=102')
+    fetch('sync/' + opt.sync + '.json?v=100')
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (sd) {
         if (!sd || !sd.sections || !sd.sections.length) return;
@@ -1420,7 +1414,6 @@
     });
     paintSecsBar();
     box.querySelector('#rSecs').hidden = sections.length < 2;
-    var bp = box.querySelector('#rBigPlay'); if (bp) bp.hidden = false;
   }
   function pageStartIdx(n) {
     for (var i = 0; i < words.length; i++) if (words[i].page >= n) return i;
@@ -1520,12 +1513,6 @@
             raf = requestAnimationFrame(tick);
             swipeInit(bodyEl);
             if (startAt) { var si = 0; for (var k = 0; k < sections.length; k++) if (sections[k].gi <= startAt) si = k; playSection(si); }
-            try {
-              if (localStorage.getItem('mina-simple') !== '0') {
-                ['#rSpeed', '#rSet', '#rMode'].forEach(function (sel) { var e = box.querySelector(sel); if (e) e.hidden = true; });
-                var sub = box.querySelector('#rSection'); if (sub) sub.textContent = '';
-              }
-            } catch (e) {}
           });
       })
       .catch(function () {
@@ -1541,7 +1528,6 @@
       .then(function (r) { if (!r.ok) throw new Error('no text'); return r.text(); })
       .then(function (raw) {
         if (opt.audio) setAudio(opt.audio); else if (audio) audio.removeAttribute('src');
-        if (btn) btn.hidden = !opt.audio;
         pdfDoc = null; pdfLoading = null; pdfPage = 0;
         mode = 'text';
         if (modeBtn) { modeBtn.hidden = !opt.pdf; modeBtn.textContent = 'PDF'; modeBtn.classList.remove('on'); }
@@ -1573,8 +1559,6 @@
   function open(opt) {
     ensureUI();
     issue = opt;
-    /* ننضّف وضع الأقسام قبل أي عدد جديد — عشان ميفضلش شغال من عدد قبله */
-    secMode = false; secMan = null; curSec = -1; secWords = []; secDir = ''; secCache = {};
     opened = true;
     box.hidden = false;
     document.body.classList.add('locked');
@@ -1592,8 +1576,8 @@
       audio = document.createElement('audio');
       audio.preload = 'metadata';
       document.body.appendChild(audio);
-      audio.addEventListener('play', function () { btn.textContent = '⏸'; var bp = box && box.querySelector('#rBigPlayBtn'); if (bp) bp.textContent = '⏸ وقف'; });
-      audio.addEventListener('pause', function () { btn.textContent = '▶'; var bp = box && box.querySelector('#rBigPlayBtn'); if (bp) bp.textContent = '▶ شغّل'; });
+      audio.addEventListener('play', function () { btn.textContent = '⏸'; });
+      audio.addEventListener('pause', function () { btn.textContent = '▶'; });
       audio.addEventListener('ended', function () {
         btn.textContent = '▶';
         if (secMode && playAll && secMan && curSec >= 0 && curSec + 1 < secMan.sections.length) playSection(curSec + 1);
@@ -1618,7 +1602,7 @@
     var secsEl = box.querySelector('#rSecs');
     secsEl.hidden = false;
     if (modeBtn) modeBtn.hidden = false;
-    fetch('sync/' + opt.sync + '.json?v=102')
+    fetch('sync/' + opt.sync + '.json?v=100')
       .then(function (r) { if (!r.ok) throw new Error('no sync'); return r.json(); })
       .then(function (d) {
         d.pdf = opt.pdf || '';
