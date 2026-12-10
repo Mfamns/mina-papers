@@ -749,3 +749,19 @@ button.ttrow{width:100%;font:inherit;color:inherit;text-align:start;background:n
     -webkit-animation:mp-spin 14s ease-in-out infinite,mp-halo 9s ease-in-out infinite}
   .wmkbg img{animation:mp-halo 12s ease-in-out infinite;-webkit-animation:mp-halo 12s ease-in-out infinite}
 }
+
+/* ===== نسخة آمنة لسفاري: اللفة على <img> لوحدها، والهالة على غلاف بـopacity (مش filter على نفس العنصر) ===== */
+.markwrap{position:relative;display:inline-flex;flex:0 0 auto;width:46px;height:46px;align-items:center;justify-content:center}
+.markwrap::after{content:"";position:absolute;inset:-5px;border-radius:50%;pointer-events:none;
+  box-shadow:0 0 10px 2px rgba(216,178,106,.42),0 0 22px 6px rgba(216,178,106,.20);
+  animation:mp-halo2 4.5s ease-in-out infinite;-webkit-animation:mp-halo2 4.5s ease-in-out infinite}
+@keyframes mp-halo2{0%,100%{opacity:.40}50%{opacity:1}}
+@-webkit-keyframes mp-halo2{0%,100%{opacity:.40}50%{opacity:1}}
+.top .mark{width:46px;height:46px;animation:mp-spin 9s ease-in-out infinite;-webkit-animation:mp-spin 9s ease-in-out infinite;
+  transform-origin:50% 50%;-webkit-transform-origin:50% 50%;will-change:transform;backface-visibility:hidden;
+  -webkit-backface-visibility:hidden;transform:translateZ(0)}
+@media (prefers-reduced-motion:reduce){
+  /* أندرويد «إزالة الحركة» بيحوّلها لـreduce — اللفة تفضل واضحة (٨.٥ ثانية) مش بطيئة لدرجة متبانش */
+  .top .mark{animation:mp-spin 8.5s ease-in-out infinite;-webkit-animation:mp-spin 8.5s ease-in-out infinite}
+  .markwrap::after{animation:mp-halo2 6s ease-in-out infinite;-webkit-animation:mp-halo2 6s ease-in-out infinite}
+}
