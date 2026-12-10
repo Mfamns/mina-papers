@@ -370,7 +370,7 @@ header.top,nav.filters,main,footer.foot{position:relative;z-index:1}
 .tlph[data-thumb]{display:flex;align-items:center;justify-content:center;color:#14110D;font-size:12px;font-weight:600}
 
 /* ---------- خلفية لوجوهات الجرايد ---------- */
-.bglogos{position:fixed;inset:0;z-index:0;display:grid;grid-template-columns:repeat(5,1fr);gap:34px 22px;
+.bglogos{position:fixed;inset:0;z-index:0;display:grid;grid-template-columns:repeat(3,1fr);gap:20px 16px;
   padding:130px 18px 24px;pointer-events:none;overflow:hidden;opacity:.035;filter:blur(.8px);
   -webkit-mask-image:linear-gradient(180deg,transparent 0,#000 130px,#000 calc(100% - 40px),transparent 100%);
   mask-image:linear-gradient(180deg,transparent 0,#000 130px,#000 calc(100% - 40px),transparent 100%)}
@@ -492,3 +492,12 @@ body{padding-bottom:68px}
 .spp{display:flex;gap:8px;align-items:center;padding:6px;border-bottom:1px solid rgba(255,255,255,.07);color:inherit;text-decoration:none}
 .spp img{width:44px;height:44px;border-radius:8px;object-fit:cover}.spp span{flex:1}
 .smore{width:100%;margin-top:6px;padding:10px;background:rgba(201,151,74,.15);color:#E9C27A;border:1px solid rgba(201,151,74,.5);border-radius:12px;font:inherit}
+
+html.ui-gold body{color:#E9C27A}
+html.ui-gold .block-head h2,html.ui-gold .brand-txt h1{color:#F0D595}
+html.ui-bold body,html.ui-bold button,html.ui-bold input,html.ui-bold select{font-weight:700}
+html.ui-big header.top,html.ui-big .filters,html.ui-big main,html.ui-big .tlview{zoom:1.14}
+html.ui-amiri body,html.ui-amiri button,html.ui-amiri input,html.ui-amiri select{font-family:"Amiri",Georgia,serif}
+html.ui-sys body,html.ui-sys button,html.ui-sys input,html.ui-sys select{font-family:-apple-system,"Segoe UI","Noto Sans Arabic",sans-serif}
+.asseg{display:flex;gap:4px}.asseg button{background:rgba(255,255,255,.06);color:inherit;border:1px solid rgba(201,151,74,.35);border-radius:10px;padding:6px 12px;font:inherit;font-size:13px}
+.asseg button.on{background:linear-gradient(#E9C27A,#B8832F);color:#1b1104;font-weight:700}

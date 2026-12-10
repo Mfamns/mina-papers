@@ -10,7 +10,7 @@
     });
   };
 
-  if (window.pdfjsLib) { pdfjsLib.GlobalWorkerOptions.workerSrc = 'pdf.worker.min.js?v=53'; }
+  if (window.pdfjsLib) { pdfjsLib.GlobalWorkerOptions.workerSrc = 'pdf.worker.min.js?v=54'; }
 
   var DATA = { sections: [], issues: [] };
   var filter = 'all';
@@ -535,6 +535,20 @@
   function saverOn() { return localStorage.getItem(SAVER) === '1'; }
   function offSet() { try { return JSON.parse(localStorage.getItem(CHOFF) || '[]'); } catch (e) { return []; } }
   function offSave(l) { try { localStorage.setItem(CHOFF, JSON.stringify(l)); } catch (e) {} }
+  /* ---------- مظهر النص: لون / حجم / بولد / خط ---------- */
+  var UIK = 'mina-ui';
+  function uiGet() { try { return JSON.parse(localStorage.getItem(UIK) || '{}'); } catch (e) { return {}; } }
+  function uiSet(k, v) { var u = uiGet(); u[k] = v; try { localStorage.setItem(UIK, JSON.stringify(u)); } catch (e) {} uiApply(); }
+  function uiApply() {
+    var u = uiGet(), c = document.documentElement.classList;
+    c.toggle('ui-gold', u.color === 'gold'); c.toggle('ui-big', u.size === 'big'); c.toggle('ui-bold', u.bold === '1');
+    c.toggle('ui-amiri', u.font === 'amiri'); c.toggle('ui-sys', u.font === 'sys');
+  }
+  uiApply();
+  function seg(key, opts) {
+    var cur = uiGet()[key] || opts[0][0];
+    return '<div class="asseg">' + opts.map(function (o) { return '<button type="button" class="' + (cur === o[0] ? 'on' : '') + '" data-ui="' + key + '" data-v="' + o[0] + '">' + o[1] + '</button>'; }).join('') + '</div>';
+  }
   function openAppSettings() {
     var box = $('#appSheetBox'), sheet = $('#appSheet');
     if (!FEED) {
@@ -552,11 +566,19 @@
       '<p class="ashint">مفيش فيديو بيتحمّل غير لما تدوس تشغيل. يوتيوب بيطلب أقل جودة، وتيك توك وفيسبوك بيفتحوا في برنامجهم عشان ميسحبوش داتا جوه التطبيق.</p>' +
       '<div class="asrow"><span>تأثير الكريسماس</span><button id="asXmas" class="astog' + (xmasOn() ? ' on' : '') + '" type="button">' + (xmasOn() ? 'مفتوح' : 'مقفول') + '</button></div>' +
       '<div class="asrow"><span>خلفية لوجوهات الجرايد</span><button id="asBg" class="astog' + (bgOn() ? ' on' : '') + '" type="button">' + (bgOn() ? 'مفتوح' : 'مقفول') + '</button></div>' +
+      '<h4 class="ash">شكل النص</h4>' +
+      '<div class="asrow"><span>اللون</span>' + seg('color', [['beige', 'بيج'], ['gold', 'ذهبي']]) + '</div>' +
+      '<div class="asrow"><span>الحجم</span>' + seg('size', [['normal', 'عادي'], ['big', 'كبير']]) + '</div>' +
+      '<div class="asrow"><span>السُمك</span>' + seg('bold', [['0', 'عادي'], ['1', 'بولد']]) + '</div>' +
+      '<div class="asrow"><span>نوع الخط</span>' + seg('font', [['cairo', 'القاهرة'], ['amiri', 'أميري'], ['sys', 'النظام']]) + '</div>' +
       '<h4 class="ash">إدارة القنوات</h4>' +
       (chans.length ? chans.map(function (c) {
         var off = offSet().indexOf(c.id) >= 0;
         return '<div class="asrow"><span>' + esc(c.name) + '</span><button class="astog' + (off ? '' : ' on') + '" data-chon="' + esc(c.id) + '" type="button">' + (off ? 'مقفول' : 'مفتوح') + '</button></div>';
       }).join('') : '<p class="ashint">بيجيب قايمة القنوات…</p>');
+    box.querySelectorAll('[data-ui]').forEach(function (b) {
+      b.addEventListener('click', function () { uiSet(b.getAttribute('data-ui'), b.getAttribute('data-v')); openAppSettings(); });
+    });
     box.hidden = false;
     sheet.hidden = false;
     $('#asClose').addEventListener('click', function () { sheet.hidden = true; });
@@ -1289,7 +1311,7 @@
       location.reload();
     });
     window.addEventListener('load', function () {
-      navigator.serviceWorker.register('sw.js?v=53').then(function (reg) {
+      navigator.serviceWorker.register('sw.js?v=54').then(function (reg) {
         swReg = reg;
         if (reg.waiting && navigator.serviceWorker.controller) { $('#updateBar').hidden = false; }
         reg.addEventListener('updatefound', function () {
