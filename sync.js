@@ -328,6 +328,13 @@
 
   function buildSections() {
     sections = [];
+    if (doc.sections && doc.sections.length) {
+      doc.sections.forEach(function (s2) {
+        sections.push({ title: s2.title, page: s2.page || 1, t: s2.t || 0, est: !!s2.est });
+      });
+      paintSecsBar();
+      return;
+    }
     doc.pages.forEach(function (p) {
       p.blocks.forEach(function (b) {
         if (b.type !== 'h2' || !b.words.length) return;
@@ -335,18 +342,23 @@
         sections.push({ title: t, page: p.n, t: b.words[0].t0 });
       });
     });
+    paintSecsBar();
+  }
+
+  function paintSecsBar() {
     var bar = box.querySelector('#rSecs');
-    if (sections.length < 2) { bar.innerHTML = ''; bar.hidden = true; return; }
+    if (!bar) return;
+    if (sections.length < 2) { bar.innerHTML = ''; bar.hidden = true; var jb0 = box.querySelector('#rJumpBar'); if (jb0) jb0.hidden = true; return; }
     bar.hidden = false;
     bar.innerHTML = sections.map(function (s2, i) {
-      return '<button class="rchip" data-sec="' + i + '">' + esc(s2.title) + '</button>';
+      return '<button class="rchip' + (s2.est ? ' est' : '') + '" data-sec="' + i + '">' + esc(s2.title) + '</button>';
     }).join('');
     var jb = box.querySelector('#rJumpBar'), jsel = box.querySelector('#rJump');
     if (jsel) {
       jsel.innerHTML = sections.map(function (s2, i) {
-        return '<option value="' + i + '">' + esc(s2.title) + (s2.t > 0 ? '' : '') + '</option>';
+        return '<option value="' + i + '">' + esc(s2.title) + (s2.est ? ' — تقديري' : '') + '</option>';
       }).join('');
-      jb.hidden = false;
+      if (jb) jb.hidden = false;
     }
   }
 
@@ -1324,7 +1336,7 @@
     }
     secsEl.hidden = false;
     if (modeBtn) modeBtn.hidden = false;
-    fetch('sync/' + opt.sync + '.json?v=95')
+    fetch('sync/' + opt.sync + '.json?v=96')
       .then(function (r) { if (!r.ok) throw new Error('no sync'); return r.json(); })
       .then(function (d) {
         d.pdf = opt.pdf || '';
