@@ -33,6 +33,7 @@
   var doc = null, issue = null, audio = null;
   var words = [], curIdx = -1, curPage = -1;
   var box, bodyEl, pageEl, titleEl, subEl, btn, progFill, timeEl, pageEl2, speedBtn, sheetEl, selBar;
+  var modeBtn, pdfEl, canvasEl, pdfMsgEl, mode = 'text', pdfDoc = null, pdfLoading = null, pdfPage = 0;
   var raf = null, opened = false, sel = null, pendingStart = null;
   var sections = [];            // أقسام العدد للتنقل
   var PREFS = 'mina-prefs-v1';
@@ -52,12 +53,17 @@
       '<button class="vbtn" id="rPlay" aria-label="تشغيل">▶</button>' +
       '<div class="rtitle"><span id="rSection"></span><span id="rTitle"></span></div>' +
       '<button class="vbtn rspd" id="rSpeed" aria-label="السرعة">١×</button>' +
+      '<button class="vbtn rmode" id="rMode" aria-label="تبديل العرض">PDF</button>' +
       '<button class="vbtn" id="rSet" aria-label="إعدادات">' +
       '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="3.2"/><path d="M12 3v2.2M12 18.8V21M3 12h2.2M18.8 12H21M5.6 5.6l1.6 1.6M16.8 16.8l1.6 1.6M18.4 5.6l-1.6 1.6M7.2 16.8l-1.6 1.6"/></svg></button>' +
       '</div>' +
       '<div class="rprog"><div class="rfill" id="rFill"></div></div>' +
       '<div class="rsecs" id="rSecs"></div>' +
-      '<div class="rbody" id="rBody"><div class="rpage" id="rPage"></div></div>' +
+      '<div class="rbody" id="rBody">' +
+      '<div class="rpdf" id="rPdf" hidden><canvas id="rCanvas"></canvas><div class="rpdl" id="rPdfMsg"></div>' +
+      '<button class="rnav prev" id="rPrev" aria-label="اللي فات"></button><button class="rnav next" id="rNext" aria-label="اللي بعده"></button>' +
+      '</div>' +
+      '<div class="rpage" id="rPage"></div></div>' +
       '<div class="rfoot">' +
       '<span id="rPageNo"></span>' +
       '<button class="rlink" id="rMark">احفظ المكان</button>' +
@@ -88,6 +94,10 @@
     speedBtn = box.querySelector('#rSpeed');
     sheetEl = box.querySelector('#rSheet');
     selBar = box.querySelector('#selBar');
+    modeBtn = box.querySelector('#rMode');
+    pdfEl = box.querySelector('#rPdf');
+    canvasEl = box.querySelector('#rCanvas');
+    pdfMsgEl = box.querySelector('#rPdfMsg');
 
     box.querySelector('#rClose').addEventListener('click', close);
     btn.addEventListener('click', toggle);
@@ -107,6 +117,9 @@
       if (audio) audio.playbackRate = r;
       speedBtn.textContent = (r === 1 ? '١' : r === 1.25 ? '١٫٢٥' : '١٫٥') + '×';
     });
+    modeBtn.addEventListener('click', function () { setMode(mode === 'text' ? 'pdf' : 'text'); });
+    box.querySelector('#rPrev').addEventListener('click', function (e) { e.stopPropagation(); pdfStep(-1); });
+    box.querySelector('#rNext').addEventListener('click', function (e) { e.stopPropagation(); pdfStep(1); });
     box.querySelector('#rMark').addEventListener('click', saveBookmark);
     box.querySelector('#rSaved').addEventListener('click', openSheet);
 
@@ -227,6 +240,72 @@
     paintSecs();
   }
 
+  /* ---------- وضع الـPDF ---------- */
+  function pdfTimes() { return (doc && doc.pdfPages) || null; }
+  function pdfPageForTime(t) {
+    var a = pdfTimes(); if (!a) return 1;
+    var n = 1;
+    for (var i = 0; i < a.length; i++) if (t >= a[i] - 0.15) n = i + 1;
+    return n;
+  }
+  function pdfTimeForPage(n) {
+    var a = pdfTimes(); if (!a) return 0;
+    return a[Math.min(Math.max(n, 1), a.length) - 1] || 0;
+  }
+  function loadPdf() {
+    if (pdfDoc || pdfLoading || !doc || !doc.pdf) return pdfLoading;
+    if (!window.pdfjsLib) { if (pdfMsgEl) pdfMsgEl.textContent = 'مشغل الـPDF مش محمّل'; return null; }
+    pdfLoading = pdfjsLib.getDocument({ url: doc.pdf, disableFontFace: true }).promise
+      .then(function (d) { pdfDoc = d; return d; })
+      .catch(function () { pdfMsgEl.textContent = 'مش قادر أحمّل نسخة الـPDF'; return null; });
+    return pdfLoading;
+  }
+  function showPdfPage(n) {
+    if (!pdfDoc) return;
+    n = Math.min(Math.max(n, 1), pdfDoc.numPages);
+    pdfPage = n;
+    pdfMsgEl.textContent = 'بيحضّر الصفحة…';
+    var w = bodyEl.clientWidth || 360;
+    pdfDoc.getPage(n).then(function (pg) {
+      var base = pg.getViewport({ scale: 1 });
+      var dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+      var scale = (w - 8) / base.width;
+      var vp = pg.getViewport({ scale: scale * dpr });
+      canvasEl.width = Math.round(vp.width); canvasEl.height = Math.round(vp.height);
+      canvasEl.style.width = Math.round(vp.width / dpr) + 'px';
+      canvasEl.style.height = Math.round(vp.height / dpr) + 'px';
+      return pg.render({ canvasContext: canvasEl.getContext('2d'), viewport: vp }).promise;
+    }).then(function () {
+      pdfMsgEl.textContent = '';
+      bodyEl.scrollTop = 0;
+      if (pageEl2) pageEl2.textContent = 'صفحة ' + ar(n) + ' من ' + ar(pdfDoc.numPages);
+    }).catch(function () { pdfMsgEl.textContent = 'الصفحة مش راضية تترسم'; });
+  }
+  function pdfStep(dir) {
+    var n = Math.min(Math.max((pdfPage || 1) + dir, 1), (pdfDoc && pdfDoc.numPages) || 1);
+    if (audio) { audio.currentTime = pdfTimeForPage(n) + 0.05; }
+    showPdfPage(n);
+  }
+  function setMode(m) {
+    if (m === mode) return;
+    mode = m;
+    setPref('mode', m);
+    modeBtn.textContent = m === 'pdf' ? 'نص' : 'PDF';
+    modeBtn.classList.toggle('on', m === 'pdf');
+    if (m === 'pdf') {
+      pageEl.hidden = true; pdfEl.hidden = false;
+      var t = audio ? audio.currentTime - (prefs().offset || 0) : 0;
+      loadPdf();
+      var go = function () { showPdfPage(pdfPageForTime(Math.max(t, 0))); };
+      if (pdfDoc) go(); else if (pdfLoading) pdfLoading.then(go);
+    } else {
+      pdfEl.hidden = true; pageEl.hidden = false;
+      var t2 = audio ? audio.currentTime - (prefs().offset || 0) : 0;
+      var i = findIdx(Math.max(t2, 0));
+      renderPage((words[i] && words[i].page) || curPage || 1);
+    }
+  }
+
   function findIdx(t) {
     var lo = 0, hi = words.length - 1, best = 0;
     while (lo <= hi) {
@@ -238,6 +317,18 @@
 
   function tick() {
     if (!opened) return;
+    if (mode === 'pdf') {
+      if (audio) {
+        var tp = Math.max(audio.currentTime - (prefs().offset || 0), 0);
+        if (audio.duration) { progFill.style.width = (tp / audio.duration * 100) + '%'; timeEl.textContent = fmt(tp); }
+        if (pdfDoc && !audio.paused) {
+          var want = pdfPageForTime(tp);
+          if (want !== pdfPage) showPdfPage(want);
+        }
+      }
+      raf = requestAnimationFrame(tick);
+      return;
+    }
     if (audio && !audio.paused) {
       var t = audio.currentTime - (prefs().offset || 0), i = findIdx(t);
       if (i !== curIdx) {
@@ -643,7 +734,7 @@
     if (window.MinaApp) window.MinaApp.pauseAudio();
 
     var startAt = opt.t || 0, startPage = opt.page || 0;
-    fetch('sync/' + opt.sync + '.json?v=14')
+    fetch('sync/' + opt.sync + '.json?v=15')
       .then(function (r) { if (!r.ok) throw new Error('no sync'); return r.json(); })
       .then(function (d) {
         d.pdf = opt.pdf || '';
@@ -652,6 +743,10 @@
         applyPrefs();
         renderPage(startPage || 1);
         curIdx = -1;
+        pdfDoc = null; pdfLoading = null; pdfPage = 0;
+        mode = 'text';
+        modeBtn.textContent = 'PDF'; modeBtn.classList.remove('on');
+        pdfEl.hidden = true; pageEl.hidden = false;
         if (raf) cancelAnimationFrame(raf);
         raf = requestAnimationFrame(tick);
         if (startAt) { audio.currentTime = startAt; }
@@ -671,5 +766,15 @@
     hideSel();
   }
 
-  window.MinaSync = { open: open, close: close };
+  window.MinaSync = {
+    open: open, close: close,
+    debug: function () {
+      return { mode: mode, pdfPage: pdfPage, hasPdfDoc: !!pdfDoc, pdfPages: (doc && doc.pdfPages) || null,
+        docPdf: (doc && doc.pdf) || '', ct: audio ? audio.currentTime : null,
+        paused: audio ? audio.paused : null, curPage: curPage };
+    },
+    probe: function (t) { return { pdfPage: pdfPageForTime(t), textPage: (words[findIdx(t)] || {}).page || null }; },
+    go: function (n) { showPdfPage(n); return n; },
+    mode: function (m) { setMode(m); return mode; }
+  };
 })();

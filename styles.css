@@ -297,3 +297,15 @@ header.top,nav.filters,main,footer.foot{position:relative;z-index:1}
 .reader.theme-day .rh{color:#8A6A33}
 .shint{color:var(--muted);font-size:11px;margin-inline-start:6px}
 .ink{flex:1;min-width:0;font-size:11px}
+
+/* ---------- وضع الـPDF ---------- */
+.vbtn.rmode{font-size:11px;letter-spacing:.5px;font-family:Cairo,sans-serif}
+.vbtn.rmode.on{background:var(--gold);color:#14110D;border-color:var(--gold)}
+.rpdf{position:relative;padding:2px 4px 40px}
+.rpdf[hidden]{display:none}
+.rpdf canvas{display:block;margin:0 auto;border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.45);background:#fff}
+.rpdf .rpdl{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--muted,#9b9384);font-size:13px;pointer-events:none}
+.rnav{position:absolute;top:0;bottom:36px;width:18%;border:0;background:transparent;padding:0}
+.rnav.prev{left:0}
+.rnav.next{right:0}
+.rnav:active{background:rgba(200,168,110,.08)}
