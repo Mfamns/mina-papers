@@ -10,7 +10,7 @@
     });
   };
 
-  if (window.pdfjsLib) { pdfjsLib.GlobalWorkerOptions.workerSrc = 'pdf.worker.min.js?v=52'; }
+  if (window.pdfjsLib) { pdfjsLib.GlobalWorkerOptions.workerSrc = 'pdf.worker.min.js?v=53'; }
 
   var DATA = { sections: [], issues: [] };
   var filter = 'all';
@@ -1133,23 +1133,40 @@
   function isAdded(h) { return custList().some(function (c) { return c.handle.toLowerCase() === String(h).toLowerCase(); }); }
   var DONE = '<button disabled class="sdone">تمت الإضافة ✓</button>';
   /* بحث لحظي أثناء الكتابة */
-  var st = { q: '', local: [], tk: [], tkBusy: false, tg: null }, seq = 0, tmr = null, ctl = null;
+  var st = { q: '', local: [], tk: [], tkBusy: false, tg: null, pv: {} }, seq = 0, tmr = null, ctl = null;
   var PLAT = { telegram: ['تيليجرام', '\u2708', 'ptg'], tiktok: ['تيك توك', '\u266A', 'ptk'], youtube: ['يوتيوب', '\u25B6', 'pyt'], facebook: ['فيسبوك', 'f', 'pfb'], local: ['التايم لاين', '\u2605', 'ploc'] };
   function badge(k) { var p = PLAT[k]; return '<span class="pbadge ' + p[2] + '"><i>' + p[1] + '</i>' + p[0] + '</span>'; }
   function head(k, n) { var p = PLAT[k]; return '<div class="phead ' + p[2] + '"><i>' + p[1] + '</i>' + p[0] + (n ? ' <small>' + ar(n) + '</small>' : '') + '</div>'; }
+  function pvHtml(key) {
+    var v = st.pv[key]; if (!v) return '';
+    if (v.state === 'busy') return '<div class="spv"><span class="sspin"></span> بيجيب آخر البوستات…</div>';
+    if (v.state === 'err') return '<div class="spv">المعاينة مش متاحة للمصدر ده دلوقتي (المنصة رفضت الطلب من المتصفح).</div>';
+    return '<div class="spv">' + v.posts.map(function (p) {
+      return '<a class="spp" href="' + esc(p.url) + '" target="_blank" rel="noopener">' + (p.thumb ? '<img src="' + esc(p.thumb) + '" alt="">' : '') + '<span>' + esc((p.text || '(من غير نص)').slice(0, 110)) + '</span></a>';
+    }).join('') + '</div>';
+  }
+  function act(handle, key, extra) {
+    var pv = '<button class="spvb" data-pv="' + esc(key) + '">' + (st.pv[key] ? 'اقفل' : 'معاينة') + '</button>';
+    if (isAdded(handle)) return '<div class="sacts">' + DONE + '<button class="sun" data-un="' + esc(handle) + '">إلغاء المتابعة</button>' + pv + '</div>';
+    return '<div class="sacts">' + extra + pv + '</div>';
+  }
   function paintLive() {
     var h = '';
     if (st.tg) {
       h += head('telegram');
-      h += '<div class="sitem ' + PLAT.telegram[2] + 'b"><div class="st"><b>@' + esc(st.tg.name) + '</b><small>' + badge('telegram') + ' ' + (st.tg.state === 'busy' ? 'بيتأكد…' : st.tg.state === 'ok' ? 'قناة موجودة (' + ar(st.tg.n) + ' بوست)' : 'مش لاقيها') + '</small></div>' +
-        (st.tg.state === 'ok' ? (isAdded(st.tg.name) ? DONE : st.tg.adding ? '<span class="sspin"></span>' : '<button data-tg="1">أضف</button>') : st.tg.state === 'busy' ? '<span class="sspin"></span>' : '') + '</div>';
+      var t = st.tg, k = 'tg:' + t.name;
+      h += '<div class="sitem ptgb sblock"><div class="srw"><div class="st"><b>@' + esc(t.name) + '</b><small>' + badge('telegram') + ' ' + (t.state === 'busy' ? 'بيتأكد…' : t.state === 'ok' ? 'قناة موجودة (' + ar(t.n) + ' بوست)' : 'مش لاقيها') + '</small></div>' +
+        (t.state === 'ok' ? act(t.name, k, t.adding ? '<span class="sspin"></span>' : '<button data-tg="1">أضف</button>') : t.state === 'busy' ? '<span class="sspin"></span>' : '') + '</div>' + pvHtml(k) + '</div>';
     }
     if (st.tk.length || st.tkBusy) {
       h += head('tiktok', st.tk.length);
       st.tk.forEach(function (u, i) {
-        h += '<div class="sitem ptkb"><img src="' + esc(u.avatarThumb) + '" alt=""><div class="st"><b>' + esc(u.nickname || u.uniqueId) + '</b><small>' + badge('tiktok') + ' @' + esc(u.uniqueId) + '</small></div>' + (isAdded(u.uniqueId) ? DONE : '<button data-tk="' + i + '">أضف</button>') + '</div>';
+        var k = 'tk:' + u.uniqueId;
+        h += '<div class="sitem ptkb sblock"><div class="srw"><img src="' + esc(u.avatarThumb) + '" alt=""><div class="st"><b>' + esc(u.nickname || u.uniqueId) + '</b><small>' + badge('tiktok') + ' @' + esc(u.uniqueId) + '</small></div>' + act(u.uniqueId, k, '<button data-tk="' + i + '">أضف</button>') + '</div>' + pvHtml(k) + '</div>';
       });
       if (st.tkBusy) h += '<div class="smsg"><span class="sspin"></span> بيدوّر في تيك توك…</div>';
+      else if (st.tkMore) h += '<button class="smore" id="sMore">عرض المزيد (' + ar(st.tk.length) + ' لحد دلوقتي)</button>';
+      else if (st.tk.length) h += '<div class="smsg">ده آخر ما رجّعه تيك توك: ' + ar(st.tk.length) + ' حساب.</div>';
     }
     if (st.local.length) {
       h += head('local', st.local.length);
@@ -1159,11 +1176,55 @@
     }
     if (!h && st.q) h = '<div class="smsg">مفيش نتايج لـ «' + esc(st.q) + '» لسه. الصق لينك القناة لو عندك.</div>';
     res.innerHTML = h;
+    var mb = $s('sMore');
+    if (mb && window.IntersectionObserver) { new IntersectionObserver(function (en, ob) { if (en[0].isIntersecting) { ob.disconnect(); loadMoreTk(); } }, { rootMargin: '200px' }).observe(mb); }
+  }
+  function loadMoreTk() {
+    if (st.tkBusy || !st.tkMore) return;
+    var my = seq, q = st.q.replace(/^@/, '');
+    st.tkBusy = true; paintLive();
+    ctl = window.AbortController ? new AbortController() : null;
+    fetch('https://www.tikwm.com/api/user/search?keywords=' + encodeURIComponent(q) + '&count=30&cursor=' + (st.tkCur || 0), ctl ? { signal: ctl.signal } : {})
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        if (my !== seq) return;
+        var x = (d && d.data) || {}, list = (x.user_list || []).map(function (y) { return y.user; });
+        var have = {}; st.tk.forEach(function (u) { have[u.uniqueId] = 1; });
+        list.forEach(function (u) { if (!have[u.uniqueId]) st.tk.push(u); });
+        st.tkCur = x.cursor; st.tkMore = !!x.hasMore && list.length > 0 && st.tk.length < 300;
+        st.tkBusy = false; paintLive();
+      }).catch(function () { if (my !== seq) return; st.tkBusy = false; st.tkMore = false; paintLive(); });
+  }
+  function preview(key) {
+    if (st.pv[key]) { delete st.pv[key]; paintLive(); return; }
+    var my = seq, kind = key.slice(0, 2), id = key.slice(3);
+    st.pv[key] = { state: 'busy' }; paintLive();
+    var job;
+    if (kind === 'tg') job = tgFetch(id, 'tmp').then(function (r) { return r.posts.slice(-5).reverse(); });
+    else job = fetch('https://www.tikwm.com/api/user/posts?unique_id=' + encodeURIComponent(id) + '&count=5&cursor=0').then(function (r) { return r.json(); }).then(function (d) {
+      var v = (d && d.data && d.data.videos) || []; if (!v.length) throw new Error('x');
+      return v.slice(0, 5).map(function (x) { return { text: x.title, thumb: x.cover, url: 'https://www.tiktok.com/@' + id + '/video/' + x.video_id }; });
+    });
+    job.then(function (posts) { if (my !== seq || !st.pv[key]) return; st.pv[key] = { state: 'ok', posts: posts }; paintLive(); })
+      .catch(function () { if (my !== seq || !st.pv[key]) return; st.pv[key] = { state: 'err' }; paintLive(); });
+  }
+  function unfollow(handle) {
+    var l = custList(), gone = l.filter(function (c) { return c.handle.toLowerCase() === handle.toLowerCase(); });
+    custSave(l.filter(function (c) { return gone.indexOf(c) < 0; }));
+    gone.forEach(function (c) {
+      tgSave(tgPosts().filter(function (p) { return p.channel !== c.id; }));
+      if (FEED) FEED.posts = FEED.posts.filter(function (p) { return p.channel !== c.id; });
+      if (tlFilter === c.id) tlFilter = 'all';
+    });
+    tlPaint(); paintLive();
   }
   res.addEventListener('click', function (e) {
     var b = e.target.closest('button'); if (!b) return;
     if (b.hasAttribute('data-tk')) { var u = st.tk[+b.getAttribute('data-tk')]; addSrc({ kind: 'tiktok', handle: u.uniqueId, name: '@' + u.uniqueId }); paintLive(); }
     else if (b.hasAttribute('data-po')) { tlOpen(); setTimeout(function () { tlPost(b.getAttribute('data-po')); }, 200); }
+    else if (b.hasAttribute('data-pv')) preview(b.getAttribute('data-pv'));
+    else if (b.hasAttribute('data-un')) unfollow(b.getAttribute('data-un'));
+    else if (b.id === 'sMore') loadMoreTk();
     else if (b.hasAttribute('data-tg')) { st.tg.adding = true; paintLive(); addTg(st.tg.name, true).then(function () { if (st.tg) st.tg.adding = false; paintLive(); }); }
   });
   function live() {
@@ -1171,7 +1232,7 @@
     seq++; var my = seq;
     if (ctl) { try { ctl.abort(); } catch (e) {} ctl = null; }
     clearTimeout(tmr);
-    st = { q: q, local: [], tk: [], tkBusy: false, tg: null };
+    st = { q: q, local: [], tk: [], tkBusy: false, tg: null, pv: {}, tkMore: false, tkCur: 0 };
     if (!q) { res.innerHTML = ''; return; }
     if (parseSource(q) || /^https?:|youtu/.test(q)) { res.innerHTML = '<div class="smsg">لينك: دوس «أضف»</div>'; return; }
     st.local = localHits(q);
@@ -1182,13 +1243,7 @@
     paintLive();
     tmr = setTimeout(function () {
       if (my !== seq) return;
-      if (wantTk) {
-        ctl = window.AbortController ? new AbortController() : null;
-        fetch('https://www.tikwm.com/api/user/search?keywords=' + encodeURIComponent(name) + '&count=6', ctl ? { signal: ctl.signal } : {})
-          .then(function (r) { return r.json(); })
-          .then(function (d) { if (my !== seq) return; st.tk = (d && d.data && d.data.user_list || []).map(function (x) { return x.user; }); st.tkBusy = false; paintLive(); })
-          .catch(function () { if (my !== seq) return; st.tkBusy = false; paintLive(); });
-      }
+      if (wantTk) { st.tkMore = true; st.tkBusy = false; loadMoreTk(); }
       if (wantTg) {
         Promise.race([tgFetch(name, 'tmp'), new Promise(function (_, rej) { setTimeout(function () { rej(new Error('t')); }, 9000); })]).then(function (r) { if (my !== seq) return; st.tg = { name: name, state: 'ok', n: r.posts.length }; paintLive(); })
           .catch(function () { if (my !== seq) return; st.tg = { name: name, state: 'no' }; paintLive(); });
@@ -1234,7 +1289,7 @@
       location.reload();
     });
     window.addEventListener('load', function () {
-      navigator.serviceWorker.register('sw.js?v=52').then(function (reg) {
+      navigator.serviceWorker.register('sw.js?v=53').then(function (reg) {
         swReg = reg;
         if (reg.waiting && navigator.serviceWorker.controller) { $('#updateBar').hidden = false; }
         reg.addEventListener('updatefound', function () {
