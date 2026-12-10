@@ -10,7 +10,7 @@
     });
   };
 
-  if (window.pdfjsLib) { pdfjsLib.GlobalWorkerOptions.workerSrc = 'pdf.worker.min.js?v=148'; }
+  if (window.pdfjsLib) { pdfjsLib.GlobalWorkerOptions.workerSrc = 'pdf.worker.min.js?v=149'; }
 
   var DATA = { sections: [], issues: [] };
   var HOURLY_INDEX = 'docs/hourly/index.json';
@@ -194,8 +194,8 @@
     { n: 'Perplexity', u: 'https://www.perplexity.ai/', d: 'بيدوّر في الويب وبيجيب مصادر مع الإجابة', tag: 'بحث' },
     { n: 'Copilot', u: 'https://copilot.microsoft.com/', d: 'نموذج مايكروسوفت، بيفتح للاستخدام الأساسي', tag: '' }
   ];
-  function aiToggle() {
-    var box = $('#aiBox'); if (!box) return;
+  function aiOpen() {
+    var page = $('#aiPage'); if (!page) return;
     if (!$('#aiGrid').children.length) {
       $('#aiGrid').innerHTML = AISITES.map(function (s) {
         return '<a class="aicard" href="' + s.u + '" target="_blank" rel="noopener">' +
@@ -203,12 +203,13 @@
           '<small>' + s.d + '</small><span class="aigo">افتح</span></a>';
       }).join('');
     }
-    box.hidden = !box.hidden;
-    var t = $('#aiToggle'); if (t) t.classList.toggle('on', !box.hidden);
+    page.hidden = false;
   }
+  function aiClose() { var p = $('#aiPage'); if (p) p.hidden = true; }
   document.addEventListener('click', function (e) {
     if (!e.target.closest) return;
-    if (e.target.closest('#aiToggle')) { e.preventDefault(); aiToggle(); return; }
+    if (e.target.closest('#aiToggle')) { e.preventDefault(); aiOpen(); return; }
+    if (e.target.closest('#aiBack')) { e.preventDefault(); aiClose(); return; }
     if (e.target.closest('#aiCopy')) {
       var q = ($('#aiQ').value || '').trim();
       if (!q) { toastApp('اكتب سؤالك الأول'); return; }
@@ -1528,7 +1529,7 @@
       latest.forEach(function (it) {
         var s2 = sec(it.section) || {};
         html += '<button class="vgcard" type="button" data-open="' + esc(it.id) + '" style="--c:' + esc(col(s2)) + '">' +
-          '<span class="vgthumb"><img loading="lazy" src="docs/feed/thumbs/' + esc(it.id) + '.jpg" alt="" onerror="this.style.display=\'none\'"></span>' +
+          '<span class="vgthumb" data-l="' + esc(((s2.short || s2.name || it.section || '?') + '').trim().charAt(0)) + '"><img loading="lazy" src="docs/feed/thumbs/' + esc(it.id) + '.jpg" alt="" onerror="this.style.display=\'none\'"></span>' +
           '<span class="vgcap"><b>' + esc(s2.short || s2.name || it.section || '') + (it.title ? ' — ' + esc(it.title) : '') + '</b>' +
           '<small>' + esc(it.label || it.date || '') + '</small></span></button>';
       });
@@ -2063,7 +2064,7 @@
       location.reload();
     });
     window.addEventListener('load', function () {
-      navigator.serviceWorker.register('sw.js?v=148').then(function (reg) {
+      navigator.serviceWorker.register('sw.js?v=149').then(function (reg) {
         swReg = reg;
         if (reg.waiting && navigator.serviceWorker.controller) { $('#updateBar').hidden = false; }
         reg.addEventListener('updatefound', function () {
@@ -2083,7 +2084,7 @@
 
 
   /* ---------- كشف النسخة الجديدة بدون ما يقفل ويفتح ---------- */
-  var APP_CACHE = 'mina-papers-v148', UPD_BUSY = false, UPD_SEEN = '';
+  var APP_CACHE = 'mina-papers-v149', UPD_BUSY = false, UPD_SEEN = '';
   function readerOpen() { var r = document.getElementById('reader'); return !!(r && !r.hidden); }
   function idleNow() { return !readerOpen() && audio.paused && !document.querySelector('.dlprog:not([hidden])'); }
   function pollVersion(fromForeground) {
