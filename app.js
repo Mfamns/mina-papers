@@ -10,7 +10,7 @@
     });
   };
 
-  if (window.pdfjsLib) { pdfjsLib.GlobalWorkerOptions.workerSrc = 'pdf.worker.min.js'; }
+  if (window.pdfjsLib) { pdfjsLib.GlobalWorkerOptions.workerSrc = 'pdf.worker.min.js?v=11'; }
 
   var DATA = { sections: [], issues: [] };
   var filter = 'all';
@@ -389,7 +389,7 @@
       location.reload();
     });
     window.addEventListener('load', function () {
-      navigator.serviceWorker.register('sw.js').then(function (reg) {
+      navigator.serviceWorker.register('sw.js?v=11').then(function (reg) {
         swReg = reg;
         if (reg.waiting && navigator.serviceWorker.controller) { $('#updateBar').hidden = false; }
         reg.addEventListener('updatefound', function () {
@@ -403,6 +403,9 @@
       }).catch(function () {});
     });
   }
+
+  /* ?reset=1: تنظيف كامل للكاش والـservice worker (لينك للطوارئ) */
+  if (/[?&]reset=1/.test(location.search)) { clearAndReload(); return; }
 
   loadData();
 })();

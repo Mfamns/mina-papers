@@ -163,3 +163,5 @@ body.has-audio .vfoot{padding-bottom:calc(58px + var(--safe-b))}
   background:var(--gold);color:#1A1509;font-family:inherit;font-size:12.5px;font-weight:700}
 .refresh{background:none;border:1px solid var(--line);color:var(--beige);border-radius:8px;
   font-family:inherit;font-size:11px;padding:3px 9px;opacity:.85}
+
+.ver{font-size:10px;color:var(--muted);opacity:.7;margin-inline-start:2px}
