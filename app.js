@@ -10,7 +10,7 @@
     });
   };
 
-  if (window.pdfjsLib) { pdfjsLib.GlobalWorkerOptions.workerSrc = 'pdf.worker.min.js?v=152'; }
+  if (window.pdfjsLib) { pdfjsLib.GlobalWorkerOptions.workerSrc = 'pdf.worker.min.js?v=153'; }
 
   var DATA = { sections: [], issues: [] };
   var HOURLY_INDEX = 'docs/hourly/index.json';
@@ -308,6 +308,7 @@
         var f = res[1];
         if (f) { f.channels = f.channels || []; f.posts = f.posts || []; FEED = f; }
         badgePaint();
+        if (f) feedApplyBatches().then(function () { badgePaint(); var v2 = $('#vgView'); if (v2 && !v2.hidden) { vgRender(); ttStrip(); } var t2 = $('#tlView'); if (t2 && !t2.hidden) tlPaint(); });
         var vg = $('#vgView');
         if (vg && st.vgOpen) { vgRender(); ttStrip(); }
         if ($('#tlView') && st.tlOpen && FEED) { tlPaint(); }
@@ -1520,7 +1521,9 @@
     ]).then(function (a) {
       if (a[0] && a[0].issues) { DATA.issues = a[0].issues; if (a[0].sections) DATA.sections = a[0].sections; }
       if (a[1]) { FEED = a[1]; FEED.channels = FEED.channels || []; FEED.posts = FEED.posts || []; }
-      vgRender(); ttStrip(); badgePaint(); if (FEED) tlPaint(); msg('اتحدّث ✓');
+      return feedApplyBatches().then(function () {
+        vgRender(); ttStrip(); badgePaint(); if (FEED) tlPaint(); msg('اتحدّث ✓');
+      });
     }).catch(function () { msg('مش قادر يحدّث — جرّب تاني'); })
       .then(function () { if (btn) { btn.disabled = false; btn.textContent = btn.dataset.t || 'تحديث'; } });
   }
@@ -1619,6 +1622,77 @@
     });
   }
   function vgOpen() { var v = $('#vgView'); if (!v) return; vgTouch(); badgePaint(); vgRender(); ttStrip(); v.hidden = false; window.scrollTo(0, 0); }
+
+  /* ---------- دفعات الأخبار من الريبو مباشرة (من غير انتظار الـworkflow) ---------- */
+  var BATCH_IX = 'docs/feed/inbox/index.json';
+  function batchFetch(name) {
+    var tries = ['docs/feed/inbox/' + name, 'docs/feed/inbox/_processed/' + name], i = 0;
+    var step = function () {
+      if (i >= tries.length) return Promise.resolve(null);
+      var u = tries[i++] + '?v=' + Date.now();
+      return fetch(u, { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; })
+        .catch(function () { return null; })
+        .then(function (d) { return d || step(); });
+    };
+    return step();
+  }
+  function batchPosts(d) {
+    if (!d) return [];
+    var groups = d.pages || (d.posts ? [d] : (Array.isArray(d) ? d : [])), out = [];
+    groups.forEach(function (g) {
+      if (!g) return;
+      var page = g.page || g, ch = null;
+      if (page && (page.id || page.name)) {
+        ch = { id: page.id || ('chx' + String(page.name || '').slice(0, 8)), name: page.name || 'مصدر',
+               handle: page.handle || '', color: page.color || '#C8A86E' };
+      }
+      (g.posts || []).forEach(function (p) { if (p && p.id) out.push({ post: p, ch: ch }); });
+    });
+    return out;
+  }
+  function feedApplyBatches() {
+    if (!FEED) FEED = { channels: [], posts: [] };
+    FEED.channels = FEED.channels || []; FEED.posts = FEED.posts || [];
+    return fetch(BATCH_IX + '?v=' + Date.now(), { cache: 'no-store' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (ix) {
+        if (!ix) return 0;
+        var names = Array.isArray(ix) ? ix : ((ix.files || []).concat(ix.processed || []));
+        names = names.map(function (n) { return typeof n === 'string' ? n : (n && (n.file || n.name)) || ''; }).filter(Boolean);
+        if (!names.length) return 0;
+        return Promise.all(names.map(batchFetch)).then(function (docs) {
+          var have = {}, chans = {}, added = 0;
+          /* التكرار بيتعرف بالـid وبالرابط — الـingest بيغيّر الـid (بيضيف كود المصدر)، فالرابط هو المفتاح المشترك */
+          FEED.posts.forEach(function (p) { if (p.id) have['i:' + p.id] = 1; if (p.url) have['u:' + p.url] = 1; });
+          FEED.channels.forEach(function (c) { chans[c.id] = 1; });
+          docs.forEach(function (d) {
+            batchPosts(d).forEach(function (it) {
+              var p = it.post, ch = it.ch;
+              if (!p.id || have['i:' + p.id] || (p.url && have['u:' + p.url])) return;
+              have['i:' + p.id] = 1; if (p.url) have['u:' + p.url] = 1;
+              if (ch && !chans[ch.id]) { chans[ch.id] = 1; FEED.channels.push(ch); }
+              FEED.posts.push({ id: p.id, channel: p.channel || (ch && ch.id) || '', at: p.at || '',
+                text: p.text || '', image: p.image || '', thumb: p.thumb || p.image || '',
+                url: p.url || '', type: p.type || '', full: p.full || '' });
+              added++;
+            });
+          });
+          if (added) FEED.posts.sort(function (x, y) { return String(y.at).localeCompare(String(x.at)); });
+          return added;
+        });
+      })
+      .catch(function () { return 0; });
+  }
+  function feedSync() {
+    return fetch('feed.json?v=' + Date.now(), { cache: 'no-store' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (f) {
+        if (f) { f.channels = f.channels || []; f.posts = f.posts || []; FEED = f; }
+        return feedApplyBatches();
+      })
+      .then(function (n) { badgePaint(); return n; })
+      .catch(function () { badgePaint(); return 0; });
+  }
   var vgBtn = $('#vgBtn');
   if (vgBtn) vgBtn.addEventListener('click', vgOpen);
   var vgRef = $('#vgRefresh');
@@ -2138,7 +2212,7 @@
       location.reload();
     });
     window.addEventListener('load', function () {
-      navigator.serviceWorker.register('sw.js?v=152').then(function (reg) {
+      navigator.serviceWorker.register('sw.js?v=153').then(function (reg) {
         swReg = reg;
         if (reg.waiting && navigator.serviceWorker.controller) { $('#updateBar').hidden = false; }
         reg.addEventListener('updatefound', function () {
@@ -2158,7 +2232,7 @@
 
 
   /* ---------- كشف النسخة الجديدة بدون ما يقفل ويفتح ---------- */
-  var APP_CACHE = 'mina-papers-v152', UPD_BUSY = false, UPD_SEEN = '';
+  var APP_CACHE = 'mina-papers-v153', UPD_BUSY = false, UPD_SEEN = '';
   function readerOpen() { var r = document.getElementById('reader'); return !!(r && !r.hidden); }
   function idleNow() { return !readerOpen() && audio.paused && !document.querySelector('.dlprog:not([hidden])'); }
   function pollVersion(fromForeground) {
@@ -2182,24 +2256,16 @@
 
   /* الموجز: نجيب feed.json كل ٥ دقايق من غير reload، والعدّاد يتحدّث لوحده */
   try { if (!localStorage.getItem(VG_LAST)) vgTouch(); } catch (e) {}
-  fetch('feed.json?v=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (f) {
-    if (!f) return;
-    f.channels = f.channels || []; f.posts = f.posts || [];
-    if (!FEED) FEED = f;
-    badgePaint();
-  }).catch(function () {});
+  feedSync();
   badgePaint();
   setInterval(function () {
     if (document.hidden) return;
-    fetch('feed.json?v=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (f) {
-      if (!f) return;
-      f.channels = f.channels || []; f.posts = f.posts || [];
-      FEED = f; badgePaint();
+    feedSync().then(function () {
       var vgv = $('#vgView');
       if (vgv && !vgv.hidden) { vgRender(); ttStrip(); }
       var tlv = $('#tlView');
       if (tlv && !tlv.hidden) tlPaint();
-    }).catch(function () {});
+    });
   }, 5 * 60 * 1000);
 
   /* ?reset=1: تنظيف كامل للكاش والـservice worker (لينك للطوارئ) */
