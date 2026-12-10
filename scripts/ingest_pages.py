@@ -143,7 +143,7 @@ def main():
     files = sorted(f for f in os.listdir(INBOX)) if os.path.isdir(INBOX) else []
     files = [f for f in files if f.lower().endswith('.json')]
     if not files:
-        print('مفيش ملفات في docs/feed/inbox — مفيش حاجة تتحدث')
+        print('مفيش ملفات في docs/feed/inbox — مفيش حاجة تتحدث (لازم متابع الصفحات يكتب ملفاته هنا)')
         return 0
 
     feed = json.load(open(FEED, encoding='utf-8')) if os.path.exists(FEED) else {}
@@ -221,6 +221,11 @@ def main():
         json.dump(feed, fh, ensure_ascii=False, separators=(',', ':'))
     print('اتحدث feed.json — جديد:', added, '| الإجمالي:', len(feed['posts']),
           '| قنوات:', len(feed['channels']))
+    # النص الكامل من المصدر — لازم سيرفر (المتصفح بيتحجب بـCORS)
+    try:
+        subprocess.run([sys.executable, os.path.join(ROOT, 'scripts', 'fetch_full.py')], check=False)
+    except Exception as e:
+        print('fetch_full مشي:', e)
     return 0
 
 

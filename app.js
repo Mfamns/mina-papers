@@ -10,7 +10,7 @@
     });
   };
 
-  if (window.pdfjsLib) { pdfjsLib.GlobalWorkerOptions.workerSrc = 'pdf.worker.min.js?v=149'; }
+  if (window.pdfjsLib) { pdfjsLib.GlobalWorkerOptions.workerSrc = 'pdf.worker.min.js?v=150'; }
 
   var DATA = { sections: [], issues: [] };
   var HOURLY_INDEX = 'docs/hourly/index.json';
@@ -210,6 +210,16 @@
     if (!e.target.closest) return;
     if (e.target.closest('#aiToggle')) { e.preventDefault(); aiOpen(); return; }
     if (e.target.closest('#aiBack')) { e.preventDefault(); aiClose(); return; }
+    if (e.target.closest('#tpFull')) {
+      if (CURPOST && CURPOST.full && String(CURPOST.full).length > String(CURPOST.text || '').length + 40) {
+        $('#tpTxt').textContent = CURPOST.full;
+        $('#tpFull').hidden = true;
+        toastApp('ده النص الكامل من المصدر');
+      } else if (CURPOST && CURPOST.url) {
+        window.open(CURPOST.url, '_blank', 'noopener');
+      }
+      return;
+    }
     if (e.target.closest('#aiCopy')) {
       var q = ($('#aiQ').value || '').trim();
       if (!q) { toastApp('اكتب سؤالك الأول'); return; }
@@ -1242,7 +1252,8 @@
             : '<div class="tlph" aria-hidden="true"></div>')) +
           '<div class="tlmeta">' + bd(postPlat(p)) + '<span class="tlch">' + esc(ch.name) + '</span><span class="tlat">' + tlWhen(p.at) + '</span>' +
           (tlSeen().indexOf(p.id) < 0 ? '<span class="newbadge">جديد</span>' : '') + '</div>' +
-          '<p>' + esc(p.text.slice(0, 160)) + '</p></article>';
+          '<p>' + esc(p.text.slice(0, 160)) + '</p>' +
+          '<button class="tlfull" type="button" data-fullbtn="' + esc(p.id) + '">النص الكامل من المصدر</button></article>';
       }).join('');
     }
     $('#tlList').innerHTML = html || ('<p class="empty">' + (tlDate ? 'مفيش بوستات في اليوم ده'
@@ -1337,6 +1348,8 @@
       if (p.image) { img.src = p.image; img.hidden = false; } else { img.hidden = true; img.removeAttribute('src'); }
     }
     $('#tpLink').href = p.url || '#';
+    var fb = $('#tpFull');
+    if (fb) fb.hidden = false;
     $('#tpMp3').hidden = !(vidKind(p) && /youtube|youtu\.be|tiktok|facebook|fb\.watch/.test(p.url || ''));
     var canDl = /tiktok\.com/.test(p.url || '');
     $('#tpDl').hidden = !canDl;
@@ -1660,6 +1673,15 @@
       im2.setAttribute('data-full', full);
       im2.setAttribute('data-shown', '1');
       th.replaceWith(im2);
+      return;
+    }
+    var fb = e.target.closest('[data-fullbtn]');
+    if (fb) {
+      e.preventDefault(); e.stopPropagation();
+      var id2 = fb.getAttribute('data-fullbtn');
+      var p2 = FEED.posts.filter(function (x) { return x.id === id2; })[0];
+      if (p2 && p2.full && String(p2.full).length > String(p2.text || '').length + 40) { tlPost(id2); }
+      else if (p2 && p2.url) { window.open(p2.url, '_blank', 'noopener'); }
       return;
     }
     var c = e.target.closest('[data-post]'); if (!c) return;
@@ -2064,7 +2086,7 @@
       location.reload();
     });
     window.addEventListener('load', function () {
-      navigator.serviceWorker.register('sw.js?v=149').then(function (reg) {
+      navigator.serviceWorker.register('sw.js?v=150').then(function (reg) {
         swReg = reg;
         if (reg.waiting && navigator.serviceWorker.controller) { $('#updateBar').hidden = false; }
         reg.addEventListener('updatefound', function () {
@@ -2084,7 +2106,7 @@
 
 
   /* ---------- كشف النسخة الجديدة بدون ما يقفل ويفتح ---------- */
-  var APP_CACHE = 'mina-papers-v149', UPD_BUSY = false, UPD_SEEN = '';
+  var APP_CACHE = 'mina-papers-v150', UPD_BUSY = false, UPD_SEEN = '';
   function readerOpen() { var r = document.getElementById('reader'); return !!(r && !r.hidden); }
   function idleNow() { return !readerOpen() && audio.paused && !document.querySelector('.dlprog:not([hidden])'); }
   function pollVersion(fromForeground) {

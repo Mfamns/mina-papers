@@ -921,3 +921,9 @@ button.ttrow{width:100%;font:inherit;color:inherit;text-align:start;background:n
 .vgthumb::before{content:attr(data-l);position:absolute;inset:0;display:grid;place-items:center;
   font-family:"Amiri",Georgia,serif;font-size:30px;color:rgba(216,178,106,.32)}
 .vgthumb img{position:relative;z-index:1}
+
+/* زرار «النص الكامل من المصدر» على كارت الخبر وفي صفحة البوست */
+.tlfull{align-self:flex-start;margin-top:8px;background:transparent;color:#F0D9A8;
+  border:1px solid rgba(216,178,106,.45);border-radius:999px;padding:5px 12px;
+  font-family:inherit;font-size:12px;font-weight:600;line-height:1.2}
+.tlfull:active{background:rgba(216,178,106,.14)}
