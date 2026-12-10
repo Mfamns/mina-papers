@@ -2,7 +2,7 @@ name: تحديث الموجز (فيسبوك + تيليجرام)
 
 on:
   schedule:
-    - cron: '7 * * * *'   # كل ساعة
+    - cron: '7,37 * * * *'   # كل ساعة
   workflow_dispatch:
 
 permissions:
