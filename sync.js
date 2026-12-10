@@ -1336,7 +1336,7 @@
     }
     secsEl.hidden = false;
     if (modeBtn) modeBtn.hidden = false;
-    fetch('sync/' + opt.sync + '.json?v=96')
+    fetch('sync/' + opt.sync + '.json?v=97')
       .then(function (r) { if (!r.ok) throw new Error('no sync'); return r.json(); })
       .then(function (d) {
         d.pdf = opt.pdf || '';
