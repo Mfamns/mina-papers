@@ -38,6 +38,8 @@
   var raf = null, opened = false, sel = null, pendingStart = null;
   var sections = [];            // أقسام العدد للتنقل
   var timed = false;            // النص ده متزامن مع الصوت كلمة بكلمة؟
+  /* وضع «صوت لكل عنوان»: كل قسم له ملفه وتوقيتاته الخاصة */
+  var secMode = false, secMan = null, secDir = '', curSec = -1, secWords = [], secCache = {}, playAll = true;
   var PREFS = 'mina-prefs-v1';
   function prefs() { try { return JSON.parse(localStorage.getItem(PREFS) || '{}'); } catch (e) { return {}; } }
   function setPref(k, v) { var p = prefs(); p[k] = v; try { localStorage.setItem(PREFS, JSON.stringify(p)); } catch (e) {} }
@@ -110,6 +112,7 @@
     if (jsel0) jsel0.addEventListener('change', function () {
       var s2 = sections[+this.value];
       if (!s2) return;
+      if (secMode) { playSection(+this.value); return; }
       if (audio && s2.t > 0) seekTo(s2.t + 0.05, true, s2.page);
       else renderPage(s2.page);
     });
@@ -117,6 +120,7 @@
       var b = e.target.closest('[data-sec]');
       if (!b) return;
       var i = +b.getAttribute('data-sec');
+      if (secMode) { playSection(i); return; }
       var pg = sections[i].page, tt = sections[i].t;
       if (audio && tt > 0) seekTo(tt + 0.05, true, pg);
       else renderPage(pg);
@@ -372,6 +376,14 @@
   function paintSecs() {
     if (!sections.length) return;
     var cur = -1;
+    if (secMode && curSec >= 0 && sections[curSec]) {
+      box.querySelectorAll('#rSecs .rchip').forEach(function (c, i) { c.classList.toggle('on', i === curSec); });
+      var onc = box.querySelector('#rSecs .rchip.on');
+      if (onc) onc.scrollIntoView({ block: 'nearest', inline: 'center' });
+      var js = box.querySelector('#rJump');
+      if (js) js.value = String(curSec);
+      return;
+    }
     var hasT = false;
     for (var k = 0; k < sections.length; k++) if (sections[k].t > 0) { hasT = true; break; }
     if (hasT && audio && audio.currentTime > 0.2) {
@@ -707,8 +719,25 @@
     if (audio && !audio.paused) {
       var secTick = Math.floor(audio.currentTime);
       if (secTick !== lastSecTick) { lastSecTick = secTick; paintSecs(); }
-      var t = audio.currentTime - (prefs().offset || 0), i = timed ? findIdx(t) : -1;
-      if (timed && i !== curIdx) {
+      if (secMode && curSec >= 0 && secWords.length) {
+        var st = audio.currentTime, lo2 = 0, hi2 = secWords.length - 1, best2 = 0;
+        while (lo2 <= hi2) { var mid2 = (lo2 + hi2) >> 1; if (secWords[mid2].t0 <= st) { best2 = mid2; lo2 = mid2 + 1; } else { hi2 = mid2 - 1; } }
+        var gi = secWords[best2] ? secWords[best2].gi : -1;
+        if (gi >= 0 && gi !== curIdx) {
+          var oldEl = pageEl.querySelector('.w.cur'); if (oldEl) oldEl.classList.remove('cur');
+          var gpage = (words[gi] && words[gi].page) || curPage;
+          if (gpage !== curPage) renderPage(gpage);
+          var gel = pageEl.querySelector('[data-i="' + gi + '"]');
+          if (gel) {
+            gel.classList.add('cur');
+            var gr = gel.getBoundingClientRect(), gb = bodyEl.getBoundingClientRect();
+            if (gr.top < gb.top + 70 || gr.bottom > gb.bottom - 90) bodyEl.scrollTop += (gr.top - gb.top) - gb.height * 0.38;
+          }
+          curIdx = gi;
+        }
+      }
+      var t = audio.currentTime - (prefs().offset || 0), i = (timed && !secMode) ? findIdx(t) : -1;
+      if (timed && !secMode && i !== curIdx) {
         var prev = words[curIdx] && pageEl.querySelector('[data-i="' + curIdx + '"]');
         if (prev) prev.classList.remove('cur');
         var w = words[i];
@@ -747,6 +776,7 @@
 
   function play() {
     if (!audio) return;
+    if (secMode && curSec < 0) { secForPage(); return; }
     /* التشغيل من أول القسم اللي في أول الصفحة اللي واقف عليها */
     if (timed && doc && doc.pages && doc.pages.length) {
       var t0 = pageStartTime(curPage), t1 = null;
@@ -1352,6 +1382,112 @@
       .catch(function () {});
   }
 
+  /* ---------- وضع «صوت لكل عنوان» ----------
+     كل قسم له ملف صوت لوحده وتوقيتات كلماته من أول ملفه.
+     الدوسة على العنوان بتشغّل مقطع القسم من الصفر، والتظليل بيمشي مع الكلمة. */
+  function secFind(man) {
+    sections = [];
+    var from = 0;
+    man.sections.forEach(function (s2, i) {
+      var sw = nwords(s2.title), gi = -1, page = 0;
+      for (var k = from; k < words.length && gi < 0; k++) {
+        var hit = 0;
+        for (var q = 0; q < sw.length && k + q < words.length; q++) { if (hasW(nwords(words[k + q].w), sw[q])) hit++; }
+        if (sw.length && hit / sw.length >= 0.6) { gi = k; page = words[k].page; }
+      }
+      if (gi < 0) { page = sections.length ? sections[sections.length - 1].page : 1; gi = pageStartIdx(page); }
+      else from = gi;
+      sections.push({ title: s2.title, page: page, t: 0, sec: i, gi: gi, est: !s2.audio });
+    });
+    paintSecsBar();
+    box.querySelector('#rSecs').hidden = sections.length < 2;
+  }
+  function pageStartIdx(n) {
+    for (var i = 0; i < words.length; i++) if (words[i].page >= n) return i;
+    return 0;
+  }
+  function secRange(i) {
+    var a = sections[i] ? sections[i].gi : 0;
+    var b = (sections[i + 1] && sections[i + 1].gi > a) ? sections[i + 1].gi : words.length;
+    return [a, b];
+  }
+  function secForPage() {
+    var i = 0;
+    for (var k = 0; k < sections.length; k++) if (sections[k].page <= curPage) i = k;
+    playSection(i);
+  }
+  function playSection(i) {
+    if (!secMan || !secMan.sections[i]) return;
+    var s2 = secMan.sections[i];
+    curSec = i;
+    if (sections[i] && sections[i].page && sections[i].page !== curPage) renderPage(sections[i].page);
+    if (!s2.audio) {
+      if (audio) { try { audio.pause(); } catch (e) {} }
+      secWords = []; curIdx = -1; playAll = false;
+      toast('القسم ده لسه من غير صوت — بتنقل بس');
+      paintSecs();
+      return;
+    }
+    playAll = true;
+    var src = secDir + '/' + s2.audio;
+    if (audio.getAttribute('src') !== src) {
+      audio.src = src;
+      try { audio.load(); } catch (e) {}
+      try { audio.currentTime = 0; } catch (e) {}
+    } else {
+      try { audio.currentTime = 0; } catch (e) {}
+    }
+    secWords = [];
+    curIdx = -1;
+    var go = function () { play(); };
+    if (secCache[i]) { secSetWords(i, secCache[i]); go(); return; }
+    var tf = s2.timings || ((s2.n < 10 ? '0' + s2.n : String(s2.n)) + '.json');
+    fetch(secDir + '/' + tf + '?v=' + Date.now(), { cache: 'no-store' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (j) { if (j) { secCache[i] = j; secSetWords(i, j); } go(); })
+      .catch(function () { go(); });
+  }
+  function secSetWords(i, j) {
+    var r = secRange(i);
+    var map = [];
+    for (var k = r[0]; k < r[1]; k++) map.push(k);
+    secWords = (j && j.words ? j.words : []).map(function (w, k) {
+      return { gi: (map[k] != null ? map[k] : -1), t0: +(w.t0 || 0), t1: +(w.t1 || 0) };
+    }).filter(function (x) { return x.gi >= 0; });
+  }
+  function openSecs(opt, startAt, startPage) {
+    secMode = true; secMan = null; curSec = -1; secWords = []; secCache = {};
+    secDir = String(opt.sections).replace(/\/+$/, '');
+    fetch(secDir + '/sections.json?v=' + Date.now(), { cache: 'no-store' })
+      .then(function (r) { if (!r.ok) throw new Error('no sections'); return r.json(); })
+      .then(function (man) {
+        secMan = man;
+        return fetch(opt.text + (opt.text.indexOf('?') < 0 ? '?v=' + Date.now() : ''), { cache: 'no-store' })
+          .then(function (r) { if (!r.ok) throw new Error('no text'); return r.text(); })
+          .then(function (raw) {
+            if (audio) audio.removeAttribute('src');
+            var d = blocksToDoc(htmlToTextBlocks(raw), opt);
+            if (!d) throw new Error('empty text');
+            build(d);
+            applyPrefs();
+            secFind(man);
+            renderPage(startPage || 1);
+            mode = 'text';
+            if (modeBtn) { modeBtn.hidden = !opt.pdf; modeBtn.textContent = 'PDF'; modeBtn.classList.remove('on'); }
+            pdfEl.hidden = true; pageEl.hidden = false;
+            if (btn) btn.hidden = false;
+            if (raf) cancelAnimationFrame(raf);
+            raf = requestAnimationFrame(tick);
+            swipeInit(bodyEl);
+            if (startAt) { var si = 0; for (var k = 0; k < sections.length; k++) if (sections[k].gi <= startAt) si = k; playSection(si); }
+          });
+      })
+      .catch(function () {
+        secMode = false;
+        if (opt.text) openText(opt, startAt, startPage); else openPdfOnly(opt, startAt);
+      });
+  }
+
   function openText(opt, startAt, startPage) {
     var isHtml = /\.html?($|[?#])/i.test(opt.text);
     var url = opt.text + (opt.text.indexOf('?') < 0 ? '?v=' + Date.now() : '');
@@ -1409,12 +1545,16 @@
       document.body.appendChild(audio);
       audio.addEventListener('play', function () { btn.textContent = '⏸'; });
       audio.addEventListener('pause', function () { btn.textContent = '▶'; });
-      audio.addEventListener('ended', function () { btn.textContent = '▶'; });
+      audio.addEventListener('ended', function () {
+        btn.textContent = '▶';
+        if (secMode && playAll && secMan && curSec >= 0 && curSec + 1 < secMan.sections.length) playSection(curSec + 1);
+      });
     }
     if (window.MinaApp) window.MinaApp.pauseAudio();
 
     var startAt = opt.t || 0, startPage = opt.page || 0;
     /* «اسمع واقرأ» = تزامن كلمة بكلمة. فتح العدد نفسه = النص الكامل. */
+    if (opt.sections && opt.text) { openSecs(opt, startAt, startPage); return; }
     if (opt.preferSync && opt.sync) { openSyncDoc(opt, startAt, startPage); return; }
     if (opt.text) { openText(opt, startAt, startPage); return; }
     if (!opt.sync) {

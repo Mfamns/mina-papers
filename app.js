@@ -151,14 +151,14 @@
     if (audio && !audio.paused) audio.pause();
     var s = sec(issue.section);
     if (window.MinaSync) window.MinaSync.open({
-      id: issue.id, sync: issue.sync || '', text: issue.text || '', audio: issue.audio || '', pdf: issue.pdf || '',
+      id: issue.id, sync: issue.sync || '', text: issue.text || '', sections: issue.sections || '', audio: issue.audio || '', pdf: issue.pdf || '',
       preferSync: !!(opts && opts.preferSync),
       title: (issue.title ? s.short + ' — ' + issue.title : s.short),
       sectionName: s.name, label: issue.label || issue.date, logo: s.logo || '',
       t: (opts && opts.t) || 0, page: (opts && opts.page) || 0,
       list: DATA.issues.filter(function (x) { return x.sync || x.text; }).map(function (x) {
         var sx = sec(x.section);
-        return { id: x.id, sync: x.sync || '', text: x.text || '', audio: x.audio || '', pdf: x.pdf || '',
+        return { id: x.id, sync: x.sync || '', text: x.text || '', sections: x.sections || '', audio: x.audio || '', pdf: x.pdf || '',
           title: (x.title ? sx.short + ' — ' + x.title : sx.short), sectionName: sx.name,
           label: x.label || x.date, list: null };
       })
