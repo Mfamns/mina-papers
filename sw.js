@@ -1,12 +1,13 @@
-const CACHE = 'mina-papers-v124';
+const CACHE = 'mina-papers-v125';
 const FEED_CACHE = 'mina-feed-v1';
-const SHELL = ['./', './index.html', './styles.css?v=124', './app.js?v=124', './sync.js?v=124', './manifest.webmanifest?v=124',
-  './pdf.min.js?v=124', './pdf.worker.min.js?v=124',
+const SHELL = ['./', './index.html', './styles.css?v=125', './app.js?v=125', './sync.js?v=125', './manifest.webmanifest?v=125',
+  './pdf.min.js?v=125', './pdf.worker.min.js?v=125',
   './icon-192.png', './mark-96.png', './icon-512.png', './favicon.svg', './apple-touch-icon.png',
   './logo-daily.png', './logo-church.png', './logo-science.png', './logo-economy.png', './logo-spiritual.png', './logo-hymn.png'];
 
 self.addEventListener('install', (e) => {
-  /* مفيش skipWaiting هنا: النسخة الجديدة بتستنى لحد ما مينا يدوس «تحديث» */
+  /* تحديث تلقائي: النسخة الجديدة بتاخد مكان القديمة على طول من غير ما نستنى دوسة من مينا */
+  self.skipWaiting();
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)));
 });
 
