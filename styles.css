@@ -501,3 +501,7 @@ html.ui-amiri body,html.ui-amiri button,html.ui-amiri input,html.ui-amiri select
 html.ui-sys body,html.ui-sys button,html.ui-sys input,html.ui-sys select{font-family:-apple-system,"Segoe UI","Noto Sans Arabic",sans-serif}
 .asseg{display:flex;gap:4px}.asseg button{background:rgba(255,255,255,.06);color:inherit;border:1px solid rgba(201,151,74,.35);border-radius:10px;padding:6px 12px;font:inherit;font-size:13px}
 .asseg button.on{background:linear-gradient(#E9C27A,#B8832F);color:#1b1104;font-weight:700}
+
+.rflip{position:fixed;z-index:81;perspective:1600px;pointer-events:none;overflow:visible}
+.rleafp{position:absolute;inset:0;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden;will-change:transform,opacity;box-shadow:0 0 40px rgba(0,0,0,.6);box-sizing:border-box}
+.rleafsh{position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.55),rgba(0,0,0,0) 60%);opacity:0;pointer-events:none}
