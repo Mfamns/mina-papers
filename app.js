@@ -40,7 +40,13 @@
         });
         render();
         var deep = decodeURIComponent((location.hash || '').replace(/^#\/?/, ''));
-        if (deep) { var it = findIssue(deep); if (it) setTimeout(function () { openIssue(it, false); }, 60); }
+        if (deep.indexOf('listen/') === 0) {
+          var li = findIssue(deep.slice(7));
+          if (li) setTimeout(function () { openSync(li); }, 60);
+        } else if (deep) {
+          var it = findIssue(deep);
+          if (it) setTimeout(function () { openIssue(it, false); }, 60);
+        }
       })
       .catch(function () {
         $('#cards').innerHTML = '<p class="empty">مقدرتش أجيب الأعداد دلوقتي. اتأكد من النت وجرّب تاني.</p>';
@@ -50,6 +56,17 @@
   function findIssue(id) {
     for (var i = 0; i < DATA.issues.length; i++) if (DATA.issues[i].id === id) return DATA.issues[i];
     return null;
+  }
+
+  function openSync(issue) {
+    if (!issue) return;
+    if (audio && !audio.paused) audio.pause();
+    var s = sec(issue.section);
+    if (window.MinaSync) window.MinaSync.open({
+      id: issue.id, sync: issue.sync, audio: issue.audio || '', pdf: issue.pdf || '',
+      title: (issue.title ? s.short + ' — ' + issue.title : s.short),
+      sectionName: s.name, label: issue.label || issue.date
+    });
   }
 
   /* ---------- render ---------- */
@@ -66,7 +83,8 @@
       '<p class="meta">' + esc(issue.label || issue.date) + (issue.title ? '، ' + esc(issue.title) : '') + '</p>' +
       '<div class="actions">' +
       '<button class="btn primary" data-open="' + esc(issue.id) + '">اقرأ</button>' +
-      (issue.audio ? '<button class="btn" data-listen="' + esc(issue.id) + '">' + (playing ? 'إيقاف' : 'اسمع') + '</button>' : '') +
+      (issue.sync ? '<button class="btn" data-sync="' + esc(issue.id) + '">اسمع واقرأ</button>' : '') +
+      (issue.audio && !issue.sync ? '<button class="btn" data-listen="' + esc(issue.id) + '">' + (playing ? 'إيقاف' : 'اسمع') + '</button>' : '') +
       '</div></article>';
   }
 
@@ -298,9 +316,10 @@
 
   /* ---------- events ---------- */
   document.addEventListener('click', function (e) {
-    var t = e.target.closest('[data-open],[data-listen],[data-f]');
+    var t = e.target.closest('[data-open],[data-listen],[data-sync],[data-f]');
     if (!t) return;
     if (t.hasAttribute('data-f')) { filter = t.getAttribute('data-f'); render(); window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
+    if (t.hasAttribute('data-sync')) { openSync(findIssue(t.getAttribute('data-sync'))); return; }
     if (t.hasAttribute('data-listen')) { playIssue(findIssue(t.getAttribute('data-listen'))); return; }
     openIssue(findIssue(t.getAttribute('data-open')));
   });
@@ -406,6 +425,10 @@
 
   /* ?reset=1: تنظيف كامل للكاش والـservice worker (لينك للطوارئ) */
   if (/[?&]reset=1/.test(location.search)) { clearAndReload(); return; }
+
+  window.MinaApp = {
+    pauseAudio: function () { if (!audio.paused) audio.pause(); }
+  };
 
   loadData();
 })();
