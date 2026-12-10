@@ -853,3 +853,15 @@ button.ttrow{width:100%;font:inherit;color:inherit;text-align:start;background:n
 .markwrap{overflow:hidden;border-radius:50%;
   box-shadow:0 0 10px 2px rgba(216,178,106,.42),0 0 22px 6px rgba(216,178,106,.20)}
 .markwrap::after{display:none!important}
+
+/* البلاير كامل ٩:١٦ — من غير قص ولا max-height (الجزء السفلي فيه مفتاح الصوت لازم يبان) */
+.tkbody{padding:8px 8px calc(20px + env(safe-area-inset-bottom))}
+.ttemb{width:100%!important;max-width:none!important;aspect-ratio:9 / 16!important;max-height:none!important;
+  border-radius:14px;overflow:hidden}
+.ttemb iframe{width:100%!important;height:100%!important;margin:0!important;display:block;border:0}
+@media (max-height:700px){.tkbody{padding-top:4px}.ttemb{max-height:calc(100vh - 120px)}}
+
+/* مقاس البلاير: ارتفاع محسوب من عرض الشاشة بنسبة ١٦:٩ (مفيش قص) */
+.ttemb{height:calc((100vw - 20px) * 16 / 9)!important;max-height:none!important}
+.ttemb iframe{height:100%!important;width:100%!important}
+.ttemb{flex:0 0 auto!important}
