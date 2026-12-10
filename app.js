@@ -10,7 +10,7 @@
     });
   };
 
-  if (window.pdfjsLib) { pdfjsLib.GlobalWorkerOptions.workerSrc = 'pdf.worker.min.js?v=113'; }
+  if (window.pdfjsLib) { pdfjsLib.GlobalWorkerOptions.workerSrc = 'pdf.worker.min.js?v=114'; }
 
   var DATA = { sections: [], issues: [] };
   var HOURLY_INDEX = 'docs/hourly/index.json';
@@ -1352,6 +1352,13 @@
       .then(function (d) { TIKTOK = (d && d.items) ? d.items.filter(function (x) { return x && x.url; }) : []; return TIKTOK; })
       .catch(function () { TIKTOK = []; return TIKTOK; });
   }
+  function ttDate(s) {
+    var m = String(s || '').match(/^(\d{4})-(\d{2})-(\d{2})/);
+    if (!m) return s || '';
+    var mon = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'][(+m[2]) - 1] || '';
+    var ar = function (x) { return String(+x).replace(/[0-9]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[+d]; }); };
+    return ar(m[3]) + ' ' + mon + ' ' + ar(m[1]);
+  }
   function ttStrip() {
     var host = $('#ttStrip');
     if (!host) return;
@@ -1362,7 +1369,7 @@
       items.forEach(function (it) {
         h += '<a class="vgrow ttrow" href="' + esc(it.url) + '" target="_blank" rel="noopener">' +
           (it.cover ? '<img src="' + esc(it.cover) + '" alt="" loading="lazy" onerror="this.style.visibility=\'hidden\'">' : '<span class="vgph"></span>') +
-          '<span class="vgmeta"><b>' + esc(it.caption || 'فيديو') + '</b><small>' + esc(it.date || '') + '</small></span>' +
+          '<span class="vgmeta"><b>' + esc(it.caption || 'فيديو') + '</b><small>' + esc(ttDate(it.date)) + '</small></span>' +
           '<span class="vgplay">▶</span></a>';
       });
       host.innerHTML = h;
@@ -1904,7 +1911,7 @@
       location.reload();
     });
     window.addEventListener('load', function () {
-      navigator.serviceWorker.register('sw.js?v=113').then(function (reg) {
+      navigator.serviceWorker.register('sw.js?v=114').then(function (reg) {
         swReg = reg;
         if (reg.waiting && navigator.serviceWorker.controller) { $('#updateBar').hidden = false; }
         reg.addEventListener('updatefound', function () {
@@ -1921,7 +1928,7 @@
 
 
   /* ---------- كشف النسخة الجديدة بدون ما يقفل ويفتح ---------- */
-  var APP_CACHE = 'mina-papers-v113', UPD_BUSY = false, UPD_SEEN = '';
+  var APP_CACHE = 'mina-papers-v114', UPD_BUSY = false, UPD_SEEN = '';
   function readerOpen() { var r = document.getElementById('reader'); return !!(r && !r.hidden); }
   function idleNow() { return !readerOpen() && audio.paused && !document.querySelector('.dlprog:not([hidden])'); }
   function pollVersion(fromForeground) {
