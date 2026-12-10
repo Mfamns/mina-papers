@@ -10,7 +10,7 @@
     });
   };
 
-  if (window.pdfjsLib) { pdfjsLib.GlobalWorkerOptions.workerSrc = 'pdf.worker.min.js?v=151'; }
+  if (window.pdfjsLib) { pdfjsLib.GlobalWorkerOptions.workerSrc = 'pdf.worker.min.js?v=152'; }
 
   var DATA = { sections: [], issues: [] };
   var HOURLY_INDEX = 'docs/hourly/index.json';
@@ -206,18 +206,54 @@
     page.hidden = false;
   }
   function aiClose() { var p = $('#aiPage'); if (p) p.hidden = true; }
+
+  /* ---------- معاينة الخبر جوه التطبيق (مفيش تاب جديد) ---------- */
+  var RDPOST = null, RDTO = null;
+  function readOpen(id) {
+    var p = ((FEED && FEED.posts) || []).filter(function (x) { return x.id === id; })[0];
+    if (!p) { toastApp('الخبر مش موجود'); return; }
+    RDPOST = p;
+    var ch = ((FEED.channels || []).filter(function (c) { return c.id === p.channel; })[0]) || {};
+    $('#rdTitle').textContent = ch.name || 'خبر';
+    $('#rdAt').textContent = tlWhen(p.at);
+    var img = $('#rdImg');
+    if (p.image) { img.src = p.image; img.hidden = false; } else { img.hidden = true; img.removeAttribute('src'); }
+    $('#rdTxt').textContent = p.full || p.text || '';
+    $('#rdOpen').href = p.url || '#';
+    var note = $('#rdNote');
+    if (p.full) { note.hidden = true; note.textContent = ''; }
+    else if (!p.url) { note.hidden = true; }
+    else {
+      note.hidden = false;
+      note.textContent = 'بنجيب النص الكامل من المصدر…';
+      if (RDTO) clearTimeout(RDTO);
+      RDTO = setTimeout(function () {
+        if (RDPOST !== p || p.full) return;
+        note.textContent = 'المصدر مابيسمحش بجلب النص الكامل من المتصفح (تسجيل دخول أو حجب). اللي تحت هو المتاح، وتقدر تفتح الخبر على مصدره من الزرار.';
+      }, 5000);
+      /* محاولة جلب من المتصفح — لو المصدر رافض CORS بترجع فورًا بالخطأ */
+      fetch(p.url, { mode: 'cors' }).then(function (r) { return r.text(); }).then(function (t) {
+        if (RDPOST !== p || p.full) return;
+        var m = t && t.match(/<meta[^>]+property=["']og:description["'][^>]+content=["']([^"']{80,})/i);
+        if (m) { note.textContent = ''; note.hidden = true; $('#rdTxt').textContent = p.text + '\n\n' + m[1]; }
+        else { note.textContent = 'المصدر مابيرجّعش نص كامل — اللي تحت هو المتاح، وتقدر تفتحه على مصدره من الزرار.'; }
+      }).catch(function () {
+        if (RDPOST !== p || p.full) return;
+        if (RDTO) clearTimeout(RDTO);
+        note.textContent = 'المصدر مابيسمحش بجلب النص الكامل من المتصفح (تسجيل دخول أو حجب). اللي تحت هو المتاح، وتقدر تفتح الخبر على مصدره من الزرار.';
+      });
+    }
+    $('#rdPage').hidden = false;
+    window.scrollTo(0, 0);
+  }
+  function readClose() { var p = $('#rdPage'); if (p) p.hidden = true; }
   document.addEventListener('click', function (e) {
     if (!e.target.closest) return;
     if (e.target.closest('#aiToggle')) { e.preventDefault(); aiOpen(); return; }
     if (e.target.closest('#aiBack')) { e.preventDefault(); aiClose(); return; }
+    if (e.target.closest('#rdBack')) { e.preventDefault(); readClose(); return; }
     if (e.target.closest('#tpFull')) {
-      if (CURPOST && CURPOST.full && String(CURPOST.full).length > String(CURPOST.text || '').length + 40) {
-        $('#tpTxt').textContent = CURPOST.full;
-        $('#tpFull').hidden = true;
-        toastApp('ده النص الكامل من المصدر');
-      } else if (CURPOST && CURPOST.url) {
-        window.open(CURPOST.url, '_blank', 'noopener');
-      }
+      if (CURPOST) readOpen(CURPOST.id);
       return;
     }
     if (e.target.closest('#aiCopy')) {
@@ -1697,8 +1733,7 @@
       e.preventDefault(); e.stopPropagation();
       var id2 = fb.getAttribute('data-fullbtn');
       var p2 = FEED.posts.filter(function (x) { return x.id === id2; })[0];
-      if (p2 && p2.full && String(p2.full).length > String(p2.text || '').length + 40) { tlPost(id2); }
-      else if (p2 && p2.url) { window.open(p2.url, '_blank', 'noopener'); }
+      if (p2) readOpen(id2);
       return;
     }
     var c = e.target.closest('[data-post]'); if (!c) return;
@@ -2103,7 +2138,7 @@
       location.reload();
     });
     window.addEventListener('load', function () {
-      navigator.serviceWorker.register('sw.js?v=151').then(function (reg) {
+      navigator.serviceWorker.register('sw.js?v=152').then(function (reg) {
         swReg = reg;
         if (reg.waiting && navigator.serviceWorker.controller) { $('#updateBar').hidden = false; }
         reg.addEventListener('updatefound', function () {
@@ -2123,7 +2158,7 @@
 
 
   /* ---------- كشف النسخة الجديدة بدون ما يقفل ويفتح ---------- */
-  var APP_CACHE = 'mina-papers-v151', UPD_BUSY = false, UPD_SEEN = '';
+  var APP_CACHE = 'mina-papers-v152', UPD_BUSY = false, UPD_SEEN = '';
   function readerOpen() { var r = document.getElementById('reader'); return !!(r && !r.hidden); }
   function idleNow() { return !readerOpen() && audio.paused && !document.querySelector('.dlprog:not([hidden])'); }
   function pollVersion(fromForeground) {
