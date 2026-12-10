@@ -436,3 +436,5 @@ body.theme-light .bglogos{opacity:.05}
 #dlInfo{display:block;margin-top:6px;font-size:12px;color:var(--muted)}
 .tpacts{flex-wrap:wrap}
 .tpacts button{min-width:45%}
+
+.tlprev{width:100%;display:block;border-radius:12px;max-height:240px;object-fit:cover;filter:saturate(.9)}

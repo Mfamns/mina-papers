@@ -10,7 +10,7 @@
     });
   };
 
-  if (window.pdfjsLib) { pdfjsLib.GlobalWorkerOptions.workerSrc = 'pdf.worker.min.js?v=42'; }
+  if (window.pdfjsLib) { pdfjsLib.GlobalWorkerOptions.workerSrc = 'pdf.worker.min.js?v=43'; }
 
   var DATA = { sections: [], issues: [] };
   var filter = 'all';
@@ -480,7 +480,7 @@
     var chans = FEED ? FEED.channels : [];
     box.innerHTML = '<div class="dlhead"><b>إعدادات</b><button id="asClose" type="button">✕</button></div>' +
       '<div class="asrow"><span>توفير البيانات</span><button id="asSaver" class="astog' + (saverOn() ? ' on' : '') + '" type="button">' + (saverOn() ? 'مفتوح' : 'مقفول') + '</button></div>' +
-      '<p class="ashint">لما يكون مفتوح: مفيش صور بتتحمّل لوحدها، والصور بجودة أقل. الصورة تتحمّل لما تدوس عليها.</p>' +
+      '<p class="ashint">لما يكون مفتوح: بتظهر معاينة صغيرة للصورة على طول (جودة أقل)، والصورة الكاملة بتتحمّل لما تدوس عليها. مفيش مربع فاضي مكان الصورة.</p>' +
       '<div class="asrow"><span>فيديو بأقل جودة</span><button id="asVid" class="astog' + (vidLow() ? ' on' : '') + '" type="button">' + (vidLow() ? 'مفتوح' : 'مقفول') + '</button></div>' +
       '<p class="ashint">مفيش فيديو بيتحمّل غير لما تدوس تشغيل. يوتيوب بيطلب أقل جودة، وتيك توك وفيسبوك بيفتحوا في برنامجهم عشان ميسحبوش داتا جوه التطبيق.</p>' +
       '<div class="asrow"><span>خلفية لوجوهات الجرايد</span><button id="asBg" class="astog' + (bgOn() ? ' on' : '') + '" type="button">' + (bgOn() ? 'مفتوح' : 'مقفول') + '</button></div>' +
@@ -600,7 +600,7 @@
         return '<article class="tlcard" data-post="' + esc(p.id) + '" style="--c:' + esc(ch.color || '#C8A86E') + '">' +
           (vidKind(p) ? vidFace(p)
             : (p.image ? (saverOn()
-              ? '<div class="tlph" data-thumb="' + esc(p.thumb || p.image) + '" data-full="' + esc(p.image) + '" role="button">اعرض الصورة</div>'
+              ? '<img class="tlprev" loading="lazy" src="' + esc(p.thumb || p.image) + '" data-thumb="' + esc(p.thumb || p.image) + '" data-full="' + esc(p.image) + '" data-shown="0" alt="">'
               : '<img loading="lazy" src="' + esc(p.image) + '" alt="">')
             : '<div class="tlph" aria-hidden="true"></div>')) +
           '<div class="tlmeta"><span class="tlch">' + esc(ch.name) + '</span><span class="tlat">' + tlWhen(p.at) + '</span>' +
@@ -867,6 +867,7 @@
         var im = document.createElement('img'); im.src = full; im.loading = 'lazy'; im.alt = '';
         th.replaceWith(im); return;
       }
+      if (th.tagName === 'IMG') { th.src = full; th.setAttribute('data-shown', '1'); th.classList.remove('tlprev'); return; }
       var im2 = document.createElement('img'); im2.src = th.getAttribute('data-thumb'); im2.loading = 'lazy'; im2.alt = '';
       im2.setAttribute('data-thumb', th.getAttribute('data-thumb'));
       im2.setAttribute('data-full', full);
@@ -1000,7 +1001,7 @@
       location.reload();
     });
     window.addEventListener('load', function () {
-      navigator.serviceWorker.register('sw.js?v=42').then(function (reg) {
+      navigator.serviceWorker.register('sw.js?v=43').then(function (reg) {
         swReg = reg;
         if (reg.waiting && navigator.serviceWorker.controller) { $('#updateBar').hidden = false; }
         reg.addEventListener('updatefound', function () {
