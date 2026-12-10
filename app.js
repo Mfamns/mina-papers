@@ -10,7 +10,7 @@
     });
   };
 
-  if (window.pdfjsLib) { pdfjsLib.GlobalWorkerOptions.workerSrc = 'pdf.worker.min.js?v=118'; }
+  if (window.pdfjsLib) { pdfjsLib.GlobalWorkerOptions.workerSrc = 'pdf.worker.min.js?v=119'; }
 
   var DATA = { sections: [], issues: [] };
   var HOURLY_INDEX = 'docs/hourly/index.json';
@@ -185,6 +185,52 @@
   }
   function refreshData() {
     return loadData().then(function () { stampCheck(); paintUpdated(); });
+  }
+  /* ---------- تحديث شامل من غير ما أسيب الشاشة اللي أنا فيها ---------- */
+  var GR = false;
+  function grSpin(on) { var el = $('#grSpin'); if (el) el.hidden = !on; }
+  function grWhere() {
+    var o = { y: window.pageYOffset || 0, vg: 0, tl: 0, vgOpen: false, tlOpen: false };
+    var vg = $('#vgView'), tl = $('#tlView');
+    if (vg) { o.vgOpen = !vg.hidden; o.vg = vg.scrollTop; }
+    if (tl) { o.tlOpen = !tl.hidden; o.tl = tl.scrollTop; }
+    return o;
+  }
+  function grRestore(o) {
+    var put = function () {
+      window.scrollTo(0, o.y);
+      var vg = $('#vgView'), tl = $('#tlView');
+      if (vg && o.vgOpen) vg.scrollTop = o.vg;
+      if (tl && o.tlOpen) tl.scrollTop = o.tl;
+    };
+    put(); requestAnimationFrame(put); setTimeout(put, 260);
+  }
+  function globalRefresh() {
+    if (GR) return Promise.resolve();
+    GR = true; grSpin(true);
+    var st = grWhere();
+    var j = function (u) { return fetch(u + '?v=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).catch(function () { return null; }); };
+    TIKTOK_TRIED = false;
+    return Promise.all([j('data.json'), j('feed.json'), ttLoad(), loadHourly()])
+      .then(function (res) {
+        var d = res[0];
+        if (d) {
+          DATA = { sections: d.sections || [], issues: (d.issues || []).slice() };
+          DATA.updatedLabel = d.updatedLabel;
+          mergeHourly(res[3]);
+          render();
+        }
+        var f = res[1];
+        if (f) { f.channels = f.channels || []; f.posts = f.posts || []; FEED = f; }
+        var vg = $('#vgView');
+        if (vg && st.vgOpen) { vgRender(); ttStrip(); }
+        if ($('#tlView') && st.tlOpen && FEED) { tlPaint(); }
+        if (typeof paintBg === 'function') { try { paintBg(); } catch (e) {} }
+        grRestore(st);
+        stampCheck(); paintUpdated();
+      })
+      .catch(function () { toastApp('مش قادر يحدّث دلوقتي — جرّب تاني'); })
+      .then(function () { GR = false; grSpin(false); });
   }
   function checkForNew() {
     var before = {};
@@ -1928,7 +1974,20 @@
     });
   }
 
-  $('#refreshBtn').addEventListener('click', function () { checkForNew().then(function () { toastApp('اتفحص: ' + hhmm(new Date())); }); });
+  $('#refreshBtn').addEventListener('click', function () { globalRefresh().then(function () { toastApp('اتحدّث: ' + hhmm(new Date())); }); });
+  /* سحب لتحت من أول الصفحة = نفس التحديث الشامل */
+  (function () {
+    var sy = 0, armed = false;
+    document.addEventListener('touchstart', function (e) {
+      if (e.touches.length !== 1) return;
+      sy = e.touches[0].clientY;
+      armed = (window.pageYOffset || 0) <= 0 && !document.querySelector('.reader:not([hidden]),.tlview:not([hidden]),.tlpost:not([hidden]),.tkpage,.viewer:not([hidden])');
+    }, { passive: true });
+    document.addEventListener('touchmove', function (e) {
+      if (!armed || e.touches.length !== 1) return;
+      if (e.touches[0].clientY - sy > 90) { armed = false; globalRefresh().then(function () { toastApp('اتحدّث: ' + hhmm(new Date())); }); }
+    }, { passive: true });
+  })();
   /* «تحديث» هو الطريق الوحيد لتغيير النسخة */
   $('#updateNow').addEventListener('click', function () {
     var w = swReg && swReg.waiting;
@@ -1945,7 +2004,7 @@
       location.reload();
     });
     window.addEventListener('load', function () {
-      navigator.serviceWorker.register('sw.js?v=118').then(function (reg) {
+      navigator.serviceWorker.register('sw.js?v=119').then(function (reg) {
         swReg = reg;
         if (reg.waiting && navigator.serviceWorker.controller) { $('#updateBar').hidden = false; }
         reg.addEventListener('updatefound', function () {
@@ -1962,7 +2021,7 @@
 
 
   /* ---------- كشف النسخة الجديدة بدون ما يقفل ويفتح ---------- */
-  var APP_CACHE = 'mina-papers-v118', UPD_BUSY = false, UPD_SEEN = '';
+  var APP_CACHE = 'mina-papers-v119', UPD_BUSY = false, UPD_SEEN = '';
   function readerOpen() { var r = document.getElementById('reader'); return !!(r && !r.hidden); }
   function idleNow() { return !readerOpen() && audio.paused && !document.querySelector('.dlprog:not([hidden])'); }
   function pollVersion(fromForeground) {

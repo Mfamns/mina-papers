@@ -708,3 +708,10 @@ button.ttrow{width:100%;font:inherit;color:inherit;text-align:start;background:n
 /* iOS notch + تقليم الهوامش البيضا اللي إمبيد تيك توك بيرسمها حوالين البلاير */
 .tkpage .tlbar{padding-top:calc(9px + env(safe-area-inset-top))}
 .ttemb iframe{width:114%;height:108%;margin:-4% -7%}
+
+/* سبينر صغير للتحديث الشامل — يبان ويختفي بهدوء */
+.grspin{width:12px;height:12px;border-radius:50%;display:inline-block;vertical-align:middle;margin-inline-start:6px;
+  border:1.6px solid rgba(216,178,106,.28);border-top-color:#E8C87E;animation:grspin .7s linear infinite}
+.grspin[hidden]{display:none}
+@keyframes grspin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.grspin{animation-duration:1.6s}}
