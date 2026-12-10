@@ -10,7 +10,7 @@
     });
   };
 
-  if (window.pdfjsLib) { pdfjsLib.GlobalWorkerOptions.workerSrc = 'pdf.worker.min.js?v=127'; }
+  if (window.pdfjsLib) { pdfjsLib.GlobalWorkerOptions.workerSrc = 'pdf.worker.min.js?v=128'; }
 
   var DATA = { sections: [], issues: [] };
   var HOURLY_INDEX = 'docs/hourly/index.json';
@@ -1111,7 +1111,7 @@
   /* بلاير تيك توك الرسمي: player/v1 (نفس اللي oEmbed بيرجّعه) — بيشتغل جوه البرنامج على iOS */
   function tkPlayer(id) {
     return 'https://www.tiktok.com/player/v1/' + id +
-      '?autoplay=1&muted=1&loop=1&controls=1&progress_bar=1&play_button=1&volume_control=1&fullscreen_button=1&timestamp=1&music_info=1&description=1&rel=0&native_context_menu=0&closed_caption=1';
+      '?autoplay=1&loop=1&controls=1&progress_bar=1&play_button=1&volume_control=1&fullscreen_button=1&timestamp=1&music_info=1&description=1&rel=0&native_context_menu=0&closed_caption=1';
   }
   function tiktokId(u) { var m = String(u || '').match(/\/video\/(\d+)/); return m ? m[1] : ''; }
   /* صفحة الفيديو جوه البرنامج: TikTok Embed الرسمي (embed/v2) بدل ما الدوسة تفتح تيك توك */
@@ -1120,11 +1120,20 @@
     var d = document.createElement('div'); d.id = 'tkPage'; d.className = 'tkpage';
     d.innerHTML = '<div class="tlbar"><button class="vbtn" type="button" id="tkBack" aria-label="رجوع">→</button><b>تيك توك</b><span>' + esc(date || '') + '</span></div>' +
       '<div class="tkbody"><div class="ttemb"><iframe src="' + tkPlayer(id) + '" allow="accelerometer;autoplay;clipboard-write;encrypted-media;fullscreen;gyroscope;picture-in-picture;web-share" allowfullscreen playsinline title="فيديو تيك توك"></iframe></div>' +
+      '<button class="tksound" type="button" id="tkSound">دوس للصوت 🔊</button>' +
       (cap ? '<div class="tkcap">' + esc(cap) + '</div>' : '') +
       (url ? '<a class="tpopen" href="' + esc(url) + '" target="_blank" rel="noopener">افتح في تيك توك</a>' : '') +
       '</div>';
     document.body.appendChild(d);
     d.querySelector('#tkBack').addEventListener('click', function () { d.remove(); });
+    /* لو المتصفح منع الصوت التلقائي: دوسة واحدة بتحمّل البلاير من غير كتم */
+    var snd = d.querySelector('#tkSound');
+    if (snd) snd.addEventListener('click', function () {
+      var fr = d.querySelector('.ttemb iframe');
+      if (fr) fr.src = tkPlayer(id) + '&muted=0';
+      snd.textContent = 'الصوت شغال 🔊';
+      snd.disabled = true;
+    });
     document.documentElement.style.overflow = 'hidden';
     var closer = function () { d.remove(); document.documentElement.style.overflow = ''; document.removeEventListener('keydown', esc2); };
     var esc2 = function (ev) { if (ev.key === 'Escape') closer(); };
@@ -2043,7 +2052,7 @@
       location.reload();
     });
     window.addEventListener('load', function () {
-      navigator.serviceWorker.register('sw.js?v=127').then(function (reg) {
+      navigator.serviceWorker.register('sw.js?v=128').then(function (reg) {
         swReg = reg;
         if (reg.waiting && navigator.serviceWorker.controller) { $('#updateBar').hidden = false; }
         reg.addEventListener('updatefound', function () {
@@ -2063,7 +2072,7 @@
 
 
   /* ---------- كشف النسخة الجديدة بدون ما يقفل ويفتح ---------- */
-  var APP_CACHE = 'mina-papers-v127', UPD_BUSY = false, UPD_SEEN = '';
+  var APP_CACHE = 'mina-papers-v128', UPD_BUSY = false, UPD_SEEN = '';
   function readerOpen() { var r = document.getElementById('reader'); return !!(r && !r.hidden); }
   function idleNow() { return !readerOpen() && audio.paused && !document.querySelector('.dlprog:not([hidden])'); }
   function pollVersion(fromForeground) {
