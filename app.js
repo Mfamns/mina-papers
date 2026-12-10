@@ -10,7 +10,7 @@
     });
   };
 
-  if (window.pdfjsLib) { pdfjsLib.GlobalWorkerOptions.workerSrc = 'pdf.worker.min.js?v=128'; }
+  if (window.pdfjsLib) { pdfjsLib.GlobalWorkerOptions.workerSrc = 'pdf.worker.min.js?v=129'; }
 
   var DATA = { sections: [], issues: [] };
   var HOURLY_INDEX = 'docs/hourly/index.json';
@@ -1111,7 +1111,7 @@
   /* بلاير تيك توك الرسمي: player/v1 (نفس اللي oEmbed بيرجّعه) — بيشتغل جوه البرنامج على iOS */
   function tkPlayer(id) {
     return 'https://www.tiktok.com/player/v1/' + id +
-      '?autoplay=1&loop=1&controls=1&progress_bar=1&play_button=1&volume_control=1&fullscreen_button=1&timestamp=1&music_info=1&description=1&rel=0&native_context_menu=0&closed_caption=1';
+      '?autoplay=1&muted=1&loop=1&controls=1&progress_bar=1&play_button=1&volume_control=1&fullscreen_button=1&timestamp=1&music_info=1&description=1&rel=0&native_context_menu=0&closed_caption=1';
   }
   function tiktokId(u) { var m = String(u || '').match(/\/video\/(\d+)/); return m ? m[1] : ''; }
   /* صفحة الفيديو جوه البرنامج: TikTok Embed الرسمي (embed/v2) بدل ما الدوسة تفتح تيك توك */
@@ -2052,7 +2052,7 @@
       location.reload();
     });
     window.addEventListener('load', function () {
-      navigator.serviceWorker.register('sw.js?v=128').then(function (reg) {
+      navigator.serviceWorker.register('sw.js?v=129').then(function (reg) {
         swReg = reg;
         if (reg.waiting && navigator.serviceWorker.controller) { $('#updateBar').hidden = false; }
         reg.addEventListener('updatefound', function () {
@@ -2072,7 +2072,7 @@
 
 
   /* ---------- كشف النسخة الجديدة بدون ما يقفل ويفتح ---------- */
-  var APP_CACHE = 'mina-papers-v128', UPD_BUSY = false, UPD_SEEN = '';
+  var APP_CACHE = 'mina-papers-v129', UPD_BUSY = false, UPD_SEEN = '';
   function readerOpen() { var r = document.getElementById('reader'); return !!(r && !r.hidden); }
   function idleNow() { return !readerOpen() && audio.paused && !document.querySelector('.dlprog:not([hidden])'); }
   function pollVersion(fromForeground) {
