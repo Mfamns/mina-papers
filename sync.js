@@ -370,14 +370,29 @@
   function play() {
     if (!audio) return;
     /* التشغيل من أول القسم اللي في أول الصفحة اللي واقف عليها */
-    var t0 = pageStartTime(curPage), t1 = null;
-    if (t0 != null) {
-      var p = doc.pages[curPage - 1];
-      t1 = p.blocks[p.blocks.length - 1].words.slice(-1)[0].t1;
-      if (audio.currentTime < t0 - 0.4 || audio.currentTime > t1 + 0.4) audio.currentTime = t0;
+    if (doc && doc.pages && doc.pages.length) {
+      var t0 = pageStartTime(curPage), t1 = null;
+      if (t0 != null) {
+        var p = doc.pages[curPage - 1];
+        t1 = p.blocks[p.blocks.length - 1].words.slice(-1)[0].t1;
+        if (audio.currentTime < t0 - 0.4 || audio.currentTime > t1 + 0.4) audio.currentTime = t0;
+      }
     }
-    audio.play().then(function () { btn.textContent = '⏸'; }).catch(function () { btn.textContent = '▶'; });
+    var go = function () {
+      audio.play().then(function () { btn.textContent = '⏸'; })
+        .catch(function () { btn.textContent = '▶'; });
+    };
+    if (audio.readyState < 2) {
+      btn.textContent = '…';
+      audio.addEventListener('canplay', function once() {
+        audio.removeEventListener('canplay', once);
+        go();
+      });
+    } else {
+      go();
+    }
   }
+
   function toggle() {
     if (!audio) return;
     if (audio.paused) play(); else { audio.pause(); btn.textContent = '▶'; }
@@ -755,7 +770,7 @@
     if (!opt.sync) { openPdfOnly(opt, startAt); return; }
     secsEl.hidden = false;
     if (modeBtn) modeBtn.hidden = false;
-    fetch('sync/' + opt.sync + '.json?v=17')
+    fetch('sync/' + opt.sync + '.json?v=18')
       .then(function (r) { if (!r.ok) throw new Error('no sync'); return r.json(); })
       .then(function (d) {
         d.pdf = opt.pdf || '';
