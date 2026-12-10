@@ -10,7 +10,7 @@
     });
   };
 
-  if (window.pdfjsLib) { pdfjsLib.GlobalWorkerOptions.workerSrc = 'pdf.worker.min.js?v=45'; }
+  if (window.pdfjsLib) { pdfjsLib.GlobalWorkerOptions.workerSrc = 'pdf.worker.min.js?v=46'; }
 
   var DATA = { sections: [], issues: [] };
   var filter = 'all';
@@ -1040,6 +1040,86 @@
   stampCheck(); paintUpdated();
   handleShare();
 
+/* ---------- خانة البحث / الإضافة ---------- */
+(function () {
+  var $s = function (i) { return document.getElementById(i); };
+  var res = $s('sRes');
+  function msg(t) { res.innerHTML = '<div class="smsg">' + esc(t) + '</div>'; }
+  function addSrc(src) {
+    var list = custList();
+    var f = list.filter(function (c) { return c.handle.toLowerCase() === src.handle.toLowerCase(); })[0];
+    if (f) { msg('المصدر ده مضاف قبل كده: ' + src.name); return f; }
+    f = { id: 'u' + Date.now(), name: src.name, handle: src.handle, custom: true, kind: src.kind };
+    list.push(f); custSave(list); tlPaint();
+    return f;
+  }
+  function addTg(name) {
+    msg('بتأكد إن القناة موجودة…');
+    var id = 'u' + Date.now();
+    return tgFetch(name, id).then(function (r) {
+      var f = addSrc({ kind: 'telegram', handle: name, name: '@' + name });
+      if (f.id !== id) { r.posts.forEach(function (p) { p.channel = f.id; }); }
+      var all = tgPosts().filter(function (p) { return p.channel !== f.id; }).concat(r.posts);
+      all.sort(function (x, y) { return String(y.at).localeCompare(String(x.at)); });
+      tgSave(all); tgSetAt(f.id, Date.now());
+      if (FEED) { FEED.posts = FEED.posts.filter(function (p) { return p.channel !== f.id; }).concat(r.posts); tlPaint(); }
+      msg('اتضافت @' + name + ' وجبت ' + ar(r.posts.length) + ' بوست ✓');
+    }).catch(function () { msg('مش لاقي قناة تيليجرام عامة باسم «' + name + '» (أو الجلب مش شغال دلوقتي). جرّب الاسم زي ما هو في اللينك t.me/…'); });
+  }
+  function tkSearch(q) {
+    return fetch('https://www.tikwm.com/api/user/search?keywords=' + encodeURIComponent(q) + '&count=6').then(function (r) { return r.json(); })
+      .then(function (d) { return (d && d.data && d.data.user_list || []).map(function (x) { return x.user; }); });
+  }
+  function localHits(q) {
+    var n = q.toLowerCase();
+    return (FEED ? FEED.posts : []).filter(function (p) { return (p.text || '').toLowerCase().indexOf(n) >= 0; }).slice(0, 5);
+  }
+  function show(users, posts, q) {
+    var h = '';
+    users.forEach(function (u, i) {
+      h += '<div class="sitem"><img src="' + esc(u.avatarThumb) + '" alt=""><div class="st"><b>' + esc(u.nickname || u.uniqueId) + '</b><small>تيك توك · @' + esc(u.uniqueId) + '</small></div><button data-tk="' + i + '">أضف</button></div>';
+    });
+    posts.forEach(function (p) {
+      h += '<div class="sitem"><div class="st"><b>' + esc((p.text || '').slice(0, 70)) + '</b><small>في التايم لاين</small></div><button data-po="' + esc(p.id) + '">افتح</button></div>';
+    });
+    res.innerHTML = h || '<div class="smsg">مفيش نتايج لـ «' + esc(q) + '». جرّب لينك القناة.</div>';
+    res.onclick = function (e) {
+      var b = e.target.closest('button'); if (!b) return;
+      if (b.hasAttribute('data-tk')) { var u = users[+b.getAttribute('data-tk')]; addSrc({ kind: 'tiktok', handle: u.uniqueId, name: '@' + u.uniqueId }); msg('اتضاف @' + u.uniqueId + ' (تيك توك) ✓'); }
+      if (b.hasAttribute('data-po')) { tlOpen(); setTimeout(function () { tlPost(b.getAttribute('data-po')); }, 200); }
+    };
+  }
+  function go() {
+    var q = $s('sIn').value.trim(), src = $s('sSrc').value;
+    if (!q) { msg('اكتب اسم القناة أو الصق اللينك'); return; }
+    var p = parseSource(q);
+    if (p) {
+      if (p.kind === 'telegram') return addTg(p.handle);
+      if (p.kind === 'facebook') { addSrc(p); return msg('فيسبوك: اتحفظ اللينك بس — المتصفح مبيقدرش يجيب بوستات فيسبوك.'); }
+      addSrc(p); return msg('اتضاف ' + p.name + ' ✓');
+    }
+    if (/youtu/.test(q)) { return msg('يوتيوب: الصق لينك قناة أو فيديو، البحث بالاسم مش شغال من المتصفح.'); }
+    if (src === 'youtube' || src === 'facebook') return msg((src === 'youtube' ? 'يوتيوب' : 'فيسبوك') + ': اللينك بس. الصق لينك القناة.');
+    var name = q.replace(/^@/, '');
+    msg('بدوّر…');
+    var jobs = [];
+    if (src === 'telegram') return addTg(name);
+    var tk = (src === 'all' || src === 'tiktok') ? tkSearch(name).catch(function () { return []; }) : Promise.resolve([]);
+    var posts = localHits(q);
+    tk.then(function (users) {
+      show(users, posts, q);
+      if (src === 'all' && /^[A-Za-z0-9_]{3,}$/.test(name)) {
+        var d = document.createElement('div'); d.className = 'sitem';
+        d.innerHTML = '<div class="st"><b>@' + esc(name) + '</b><small>تيليجرام · تأكّد وأضف</small></div><button>أضف</button>';
+        d.querySelector('button').onclick = function () { addTg(name); };
+        res.appendChild(d);
+      }
+    });
+  }
+  $s('sGo').addEventListener('click', go);
+  $s('sIn').addEventListener('keydown', function (e) { if (e.key === 'Enter') go(); });
+})();
+
   /* ---------- تحديث النسخة ---------- */
   function clearAndReload() {
     var jobs = [];
@@ -1073,7 +1153,7 @@
       location.reload();
     });
     window.addEventListener('load', function () {
-      navigator.serviceWorker.register('sw.js?v=45').then(function (reg) {
+      navigator.serviceWorker.register('sw.js?v=46').then(function (reg) {
         swReg = reg;
         if (reg.waiting && navigator.serviceWorker.controller) { $('#updateBar').hidden = false; }
         reg.addEventListener('updatefound', function () {
