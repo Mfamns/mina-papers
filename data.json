@@ -15,7 +15,7 @@
         "primary": "#D8B26A",
         "accent": "#8A6A33"
       },
-      "logo": "logo-daily.svg"
+      "logo": "logo-daily.png"
     },
     {
       "id": "church",
@@ -26,7 +26,7 @@
         "primary": "#B0675A",
         "accent": "#7A3F35"
       },
-      "logo": "logo-church.svg"
+      "logo": "logo-church.png"
     },
     {
       "id": "science",
@@ -37,7 +37,7 @@
         "primary": "#8C9A7B",
         "accent": "#5F6B52"
       },
-      "logo": "logo-science.svg"
+      "logo": "logo-science.png"
     },
     {
       "id": "economy",
@@ -48,7 +48,7 @@
         "primary": "#B98A5C",
         "accent": "#7E5A34"
       },
-      "logo": "logo-economy.svg"
+      "logo": "logo-economy.png"
     },
     {
       "id": "spiritual",
@@ -59,7 +59,7 @@
         "primary": "#C9B79A",
         "accent": "#8E7A5C"
       },
-      "logo": "logo-spiritual.svg"
+      "logo": "logo-spiritual.png"
     },
     {
       "id": "hymn",
@@ -70,7 +70,7 @@
         "primary": "#7E9A96",
         "accent": "#4F6B68"
       },
-      "logo": "logo-hymn.svg"
+      "logo": "logo-hymn.png"
     }
   ],
   "issues": [

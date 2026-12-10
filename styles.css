@@ -114,7 +114,8 @@ main{padding:6px 18px 0}
 .vrange{flex:1;accent-color:var(--gold);height:4px}
 
 /* logo badge */
-.logo{width:30px;height:30px;flex:0 0 auto;opacity:.95}
+.logo{height:34px;width:auto;max-width:66px;flex:0 0 auto;object-fit:contain;
+  background:var(--beige);border-radius:9px;padding:4px;box-shadow:0 1px 6px rgba(0,0,0,.35)}
 .card-top{gap:10px}
 .card-top .tag{margin-inline-start:0}
 .card-top .pages{margin-inline-start:auto}
