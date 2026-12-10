@@ -568,3 +568,4 @@ html.ui-sys body,html.ui-sys button,html.ui-sys input,html.ui-sys select{font-fa
 .rpage figcaption{font-size:.85em;color:var(--muted);margin-top:6px}
 .rpage.rframepage{padding:0;overflow:hidden}
 .rpage.rframepage iframe{background:#fff}
+.rpage .tk{color:#E8C98A;font-style:normal;font-weight:inherit}

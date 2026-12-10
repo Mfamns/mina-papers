@@ -287,7 +287,8 @@
         var ms = marksFor(w._i);
         if (ms.length) cls += ' hl' + ms[ms.length - 1].color + (ms[ms.length - 1].note ? ' hasn' : '');
         var isRef = /^[\(]?[^()]*\d+\s*[:：]\s*\d+[\)]?$/.test(w.w) || /^(المصدر|مرجع)[:：]?$/.test(w.w);
-        var span = '<span class="' + cls + '" data-i="' + w._i + '">' + esc(w.w) + '</span>';
+        var wtxt = esc(w.w).replace(/[\u064B-\u0655\u0670\u06D6-\u06ED]/g, function (ch) { return '<i class="tk">' + ch + '</i>'; });
+      var span = '<span class="' + cls + '" data-i="' + w._i + '">' + wtxt + '</span>';
         if (isRef) span = '<span class="ref">' + span + '</span>';
         return span;
       }).join(' ');
@@ -387,6 +388,50 @@
     if (!pages.length) return null;
     return { htmlPages: pages, pages: [], textOnly: true, pdf: opt.pdf || '', id: opt.id || '' };
   }
+  function htmlToTextBlocks(html) {
+    var d = document.implementation.createHTMLDocument('');
+    d.body.innerHTML = html;
+    DROP.forEach(function (tag) {
+      var els = d.body.querySelectorAll(tag.toLowerCase());
+      for (var i = 0; i < els.length; i++) { if (els[i].parentNode) els[i].parentNode.removeChild(els[i]); }
+    });
+    var out = [];
+    (function walk(node) {
+      var kids = Array.prototype.slice.call(node.children);
+      if (!kids.length) return;
+      kids.forEach(function (k) {
+        if (/^(H1|H2|H3|H4|H5|H6)$/.test(k.tagName)) {
+          var t = (k.textContent || '').replace(/[|\u2502\uFF5C]/g, ' ').replace(/\s+/g, ' ').trim();
+          if (t) out.push({ type: 'h2', text: t });
+          return;
+        }
+        if (/^(P|LI|BLOCKQUOTE|TD|TH|FIGCAPTION|PRE)$/.test(k.tagName)) {
+          var t2 = (k.textContent || '').replace(/\s+/g, ' ').trim();
+          if (t2) out.push({ type: 'p', text: t2 });
+          return;
+        }
+        if (/^(UL|OL|TABLE|FIGURE|IMG|HR)$/.test(k.tagName)) {
+          var t3 = (k.textContent || '').replace(/\s+/g, ' ').trim();
+          if (t3) out.push({ type: 'p', text: t3 });
+          return;
+        }
+        walk(k);
+      });
+    })(d.body);
+    return out;
+  }
+  function blocksToDoc(blocks, opt) {
+    if (!blocks.length) return null;
+    var pages = [], cur = [], size = 0;
+    blocks.forEach(function (b) {
+      if (cur.length && ((b.type === 'h2' && size > 300) || size + b.text.length > 1100)) { pages.push(cur); cur = []; size = 0; }
+      cur.push({ type: b.type, words: b.text.split(' ').map(function (w) { return { w: w, t0: 0, t1: 0 }; }) });
+      size += b.text.length;
+    });
+    if (cur.length) pages.push(cur);
+    return { pages: pages.map(function (b, i) { return { n: i + 1, blocks: b }; }), textOnly: true, pdf: opt.pdf || '', id: opt.id || '' };
+  }
+
   function textToDoc(txt, opt) {
     var blocks = [], buf = '';
     var push = function (t, type) {
@@ -1022,16 +1067,59 @@
   }
   var frameScale = 1, frameW = 1;
   /* يظبط عرض الصفحة على عرض الشاشة — العدد اللي عرضه ثابت (mm) بيتصغّر عشان ما يتقصّش */
+  function hasOwnText(el) {
+    for (var n = el.firstChild; n; n = n.nextSibling) {
+      if (n.nodeType === 3 && n.nodeValue && n.nodeValue.trim()) return true;
+    }
+    return false;
+  }
+  /* اتحاد العناصر اللي فيها كلام فعلي (أو صور) — العناصر الزخرفية مابتوسّعش القياس */
   function frameUnion() {
     var d = frameEl.contentDocument;
     var minL = 0, maxR = 0, els = d.body.querySelectorAll('*'), i;
     for (i = 0; i < els.length; i++) {
-      var r = els[i].getBoundingClientRect();
+      var el = els[i];
+      if (!hasOwnText(el) && el.tagName !== 'IMG') continue;
+      var r = el.getBoundingClientRect();
       if (!r.width && !r.height) continue;
       if (r.left < minL) minL = r.left;
       if (r.right > maxR) maxR = r.right;
     }
+    if (!maxR) { /* مفيش نص؟ ارجع لكل حاجة */
+      for (i = 0; i < els.length; i++) {
+        var r2 = els[i].getBoundingClientRect();
+        if (!r2.width && !r2.height) continue;
+        if (r2.left < minL) minL = r2.left;
+        if (r2.right > maxR) maxR = r2.right;
+      }
+    }
     return { minL: minL, maxR: maxR, w: Math.max(maxR - minL, 1) };
+  }
+  /* إخفاء شرائط/شارات الموقع الملتقطة — عناصر ثابتة صغيرة بس، ومفيش أي حاجة من نص العدد */
+  function hideSiteChrome() {
+    try {
+      var d = frameEl.contentDocument, hidden = [];
+      var els = d.body.querySelectorAll('*');
+      for (var i = 0; i < els.length; i++) {
+        var el = els[i];
+        var cs = el.ownerDocument.defaultView.getComputedStyle(el);
+        if (cs.position !== 'fixed' && cs.position !== 'sticky') continue;
+        if (hasOwnText(el) && (el.textContent || '').trim().length > 12) continue; /* كلام حقيقي؟ سيبها */
+        var r = el.getBoundingClientRect();
+        if (r.width > 240 || r.height > 120) continue; /* كبيرة = مش شارة */
+        el.setAttribute('data-hid-chrome', '1');
+        el.style.display = 'none';
+        hidden.push((el.tagName || '') + ':' + (el.className || '') + ':' + Math.round(r.width) + 'x' + Math.round(r.height));
+      }
+      if (hidden.length) {
+        try {
+          var k = 'mina-hidden-chrome', m = JSON.parse(localStorage.getItem(k) || '{}');
+          m[issue && issue.id || 'issue'] = hidden;
+          localStorage.setItem(k, JSON.stringify(m));
+        } catch (e2) {}
+        if (window.console) console.info('hidden chrome:', hidden.join(' | '));
+      }
+    } catch (e) {}
   }
   function frameApply(f, minL) {
     var b = frameEl.contentDocument.body;
@@ -1051,6 +1139,7 @@
       b.style.overflow = 'hidden';
       b.style.margin = '0';
       /* بنقيس الاتحاد المرسوم فعلاً (مش صندوق الـbody ومش scrollWidth) */
+      hideSiteChrome();
       var u = frameUnion();
       var f = Math.min(1, fw / u.w);
       frameApply(f, u.minL);
@@ -1098,14 +1187,7 @@
         if (raf) cancelAnimationFrame(raf);
         raf = requestAnimationFrame(tick);
         swipeInit(bodyEl);
-        if (isHtml) {
-          doc = { frame: true, pages: [], textOnly: true, pdf: opt.pdf || '', id: opt.id || '' };
-          applyPrefs();
-          frameMount(raw).then(function () { frameShow(startPage || 1); });
-          if ((localStorage.getItem('mina-read-mode') || '') === 'pdf' && opt.pdf) setMode('pdf');
-          return;
-        }
-        var d = textToDoc(raw, opt);
+        var d = isHtml ? blocksToDoc(htmlToTextBlocks(raw), opt) : textToDoc(raw, opt);
         if (!d) throw new Error('empty text');
         build(d);
         applyPrefs();
@@ -1159,7 +1241,7 @@
     }
     secsEl.hidden = false;
     if (modeBtn) modeBtn.hidden = false;
-    fetch('sync/' + opt.sync + '.json?v=75')
+    fetch('sync/' + opt.sync + '.json?v=76')
       .then(function (r) { if (!r.ok) throw new Error('no sync'); return r.json(); })
       .then(function (d) {
         d.pdf = opt.pdf || '';
