@@ -927,3 +927,11 @@ button.ttrow{width:100%;font:inherit;color:inherit;text-align:start;background:n
   border:1px solid rgba(216,178,106,.45);border-radius:999px;padding:5px 12px;
   font-family:inherit;font-size:12px;font-weight:600;line-height:1.2}
 .tlfull:active{background:rgba(216,178,106,.14)}
+
+/* عدّاد الأخبار الجديدة: على زرار الموجز وعلى التاب بتاعه */
+#vgBtn,#tabVg{position:relative}
+.nbadge{position:absolute;top:-7px;inset-inline-end:-9px;min-width:18px;height:18px;border-radius:999px;
+  background:linear-gradient(180deg,#F0D9A8,#D8B26A);color:#0C0B0A;font-size:11px;font-weight:700;
+  line-height:18px;text-align:center;padding:0 5px;font-style:normal;letter-spacing:0;
+  box-shadow:0 0 0 2px #0b0a09,0 2px 8px rgba(0,0,0,.5);pointer-events:none;z-index:3}
+#tabVg .nbadge{top:1px;inset-inline-end:calc(50% - 30px)}

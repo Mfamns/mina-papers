@@ -10,7 +10,7 @@
     });
   };
 
-  if (window.pdfjsLib) { pdfjsLib.GlobalWorkerOptions.workerSrc = 'pdf.worker.min.js?v=150'; }
+  if (window.pdfjsLib) { pdfjsLib.GlobalWorkerOptions.workerSrc = 'pdf.worker.min.js?v=151'; }
 
   var DATA = { sections: [], issues: [] };
   var HOURLY_INDEX = 'docs/hourly/index.json';
@@ -271,6 +271,7 @@
         }
         var f = res[1];
         if (f) { f.channels = f.channels || []; f.posts = f.posts || []; FEED = f; }
+        badgePaint();
         var vg = $('#vgView');
         if (vg && st.vgOpen) { vgRender(); ttStrip(); }
         if ($('#tlView') && st.tlOpen && FEED) { tlPaint(); }
@@ -1483,7 +1484,7 @@
     ]).then(function (a) {
       if (a[0] && a[0].issues) { DATA.issues = a[0].issues; if (a[0].sections) DATA.sections = a[0].sections; }
       if (a[1]) { FEED = a[1]; FEED.channels = FEED.channels || []; FEED.posts = FEED.posts || []; }
-      vgRender(); ttStrip(); if (FEED) tlPaint(); msg('اتحدّث ✓');
+      vgRender(); ttStrip(); badgePaint(); if (FEED) tlPaint(); msg('اتحدّث ✓');
     }).catch(function () { msg('مش قادر يحدّث — جرّب تاني'); })
       .then(function () { if (btn) { btn.disabled = false; btn.textContent = btn.dataset.t || 'تحديث'; } });
   }
@@ -1565,7 +1566,23 @@
     box2.innerHTML = html;
     markSeen();
   }
-  function vgOpen() { var v = $('#vgView'); if (!v) return; vgRender(); ttStrip(); v.hidden = false; window.scrollTo(0, 0); }
+  /* ---------- عدّاد الأخبار الجديدة على الموجز ---------- */
+  var VG_LAST = 'mina-vg-lastopen';
+  function vgLastOpen() { try { var v = localStorage.getItem(VG_LAST); return v ? Date.parse(v) || 0 : 0; } catch (e) { return 0; } }
+  function vgTouch() { try { localStorage.setItem(VG_LAST, new Date().toISOString()); } catch (e) {} }
+  function vgNewCount() {
+    var t = vgLastOpen(); if (!t) return 0;
+    return ((FEED && FEED.posts) || []).filter(function (p) { var d = Date.parse(p.at || ''); return d && d > t; }).length;
+  }
+  function badgePaint() {
+    var n = vgNewCount();
+    var txt = n > 99 ? '+٩٩' : (n ? ar(n) : '');
+    ['vgBadge', 'tabVgBadge'].forEach(function (id) {
+      var el = document.getElementById(id); if (!el) return;
+      if (n > 0) { el.textContent = txt; el.hidden = false; } else { el.hidden = true; el.textContent = ''; }
+    });
+  }
+  function vgOpen() { var v = $('#vgView'); if (!v) return; vgTouch(); badgePaint(); vgRender(); ttStrip(); v.hidden = false; window.scrollTo(0, 0); }
   var vgBtn = $('#vgBtn');
   if (vgBtn) vgBtn.addEventListener('click', vgOpen);
   var vgRef = $('#vgRefresh');
@@ -2086,7 +2103,7 @@
       location.reload();
     });
     window.addEventListener('load', function () {
-      navigator.serviceWorker.register('sw.js?v=150').then(function (reg) {
+      navigator.serviceWorker.register('sw.js?v=151').then(function (reg) {
         swReg = reg;
         if (reg.waiting && navigator.serviceWorker.controller) { $('#updateBar').hidden = false; }
         reg.addEventListener('updatefound', function () {
@@ -2106,7 +2123,7 @@
 
 
   /* ---------- كشف النسخة الجديدة بدون ما يقفل ويفتح ---------- */
-  var APP_CACHE = 'mina-papers-v150', UPD_BUSY = false, UPD_SEEN = '';
+  var APP_CACHE = 'mina-papers-v151', UPD_BUSY = false, UPD_SEEN = '';
   function readerOpen() { var r = document.getElementById('reader'); return !!(r && !r.hidden); }
   function idleNow() { return !readerOpen() && audio.paused && !document.querySelector('.dlprog:not([hidden])'); }
   function pollVersion(fromForeground) {
@@ -2127,6 +2144,28 @@
   window.addEventListener('online', function () { pollVersion(false); });
   setInterval(function () { if (!document.hidden) pollVersion(false); }, 60000);
   setTimeout(function () { pollVersion(false); }, 4000);
+
+  /* الموجز: نجيب feed.json كل ٥ دقايق من غير reload، والعدّاد يتحدّث لوحده */
+  try { if (!localStorage.getItem(VG_LAST)) vgTouch(); } catch (e) {}
+  fetch('feed.json?v=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (f) {
+    if (!f) return;
+    f.channels = f.channels || []; f.posts = f.posts || [];
+    if (!FEED) FEED = f;
+    badgePaint();
+  }).catch(function () {});
+  badgePaint();
+  setInterval(function () {
+    if (document.hidden) return;
+    fetch('feed.json?v=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (f) {
+      if (!f) return;
+      f.channels = f.channels || []; f.posts = f.posts || [];
+      FEED = f; badgePaint();
+      var vgv = $('#vgView');
+      if (vgv && !vgv.hidden) { vgRender(); ttStrip(); }
+      var tlv = $('#tlView');
+      if (tlv && !tlv.hidden) tlPaint();
+    }).catch(function () {});
+  }, 5 * 60 * 1000);
 
   /* ?reset=1: تنظيف كامل للكاش والـservice worker (لينك للطوارئ) */
   if (/[?&]reset=1/.test(location.search)) { clearAndReload(); return; }
