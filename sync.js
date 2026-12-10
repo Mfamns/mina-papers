@@ -60,10 +60,10 @@
       '<div class="rprog"><div class="rfill" id="rFill"></div></div>' +
       '<div class="rsecs" id="rSecs"></div>' +
       '<div class="rbody" id="rBody">' +
-      '<div class="rpdf" id="rPdf" hidden><canvas id="rCanvas"></canvas><div class="rpdl" id="rPdfMsg"></div>' +
-      '<button class="rnav prev" id="rPrev" aria-label="اللي فات"></button><button class="rnav next" id="rNext" aria-label="اللي بعده"></button>' +
-      '</div>' +
-      '<div class="rpage" id="rPage"></div></div>' +
+      '<div class="rpdf" id="rPdf" hidden><canvas id="rCanvas"></canvas><div class="rpdl" id="rPdfMsg"></div></div>' +
+      '<div class="rpage" id="rPage"></div>' +
+      '<button class="rnav prev" id="rPrev" aria-label="الصفحة اللي فاتت"><em>&#8250;</em></button>' +
+      '<button class="rnav next" id="rNext" aria-label="الصفحة اللي بعدها"><em>&#8249;</em></button></div>' +
       '<div class="rfoot">' +
       '<span id="rPageNo"></span>' +
       '<button class="rlink" id="rMark">احفظ المكان</button>' +
@@ -118,8 +118,8 @@
       speedBtn.textContent = (r === 1 ? '١' : r === 1.25 ? '١٫٢٥' : '١٫٥') + '×';
     });
     modeBtn.addEventListener('click', function () { setMode(mode === 'text' ? 'pdf' : 'text'); });
-    box.querySelector('#rPrev').addEventListener('click', function (e) { e.stopPropagation(); pdfStep(-1); });
-    box.querySelector('#rNext').addEventListener('click', function (e) { e.stopPropagation(); pdfStep(1); });
+    box.querySelector('#rPrev').addEventListener('click', function (e) { e.stopPropagation(); turn(-1); });
+    box.querySelector('#rNext').addEventListener('click', function (e) { e.stopPropagation(); turn(1); });
     box.querySelector('#rMark').addEventListener('click', saveBookmark);
     box.querySelector('#rSaved').addEventListener('click', openSheet);
 
@@ -161,7 +161,16 @@
   function endFlip() { if (flipCur) { try { flipCur.wrap.remove(); } catch (e) {} flipCur = null; } }
   function flipBegin(dir) {
     endFlip();
-    if (REDUCE || !bodyEl) return null;
+    if (!bodyEl) return null;
+    if (REDUCE) {
+      var r2 = bodyEl.getBoundingClientRect();
+      if (!r2.width || !r2.height) return null;
+      var w2 = document.createElement('div'); w2.className = 'rflip rflipfade';
+      w2.style.cssText = 'left:' + r2.left + 'px;top:' + r2.top + 'px;width:' + r2.width + 'px;height:' + r2.height + 'px;background:#080807;opacity:.85';
+      document.body.appendChild(w2);
+      flipCur = { wrap: w2, leaf: w2, dir: dir };
+      return flipCur;
+    }
     var r = bodyEl.getBoundingClientRect();
     if (!r.width || !r.height) return null;
     var cs = getComputedStyle(bodyEl);
@@ -188,6 +197,12 @@
   }
   function flipGo(f) {
     if (!f || f !== flipCur) return;
+    if (f.wrap && f.wrap.classList.contains('rflipfade')) {
+      var fa = f.wrap.animate([{ opacity: .85 }, { opacity: 0 }], { duration: 260, fill: 'forwards' });
+      var fd = function () { if (flipCur === f) endFlip(); };
+      fa.onfinish = fd; setTimeout(fd, 500);
+      return;
+    }
     var next = f.dir > 0;
     f.leaf.style.transformOrigin = next ? 'left center' : 'right center';
     var to = next ? -118 : 118;
@@ -202,6 +217,8 @@
     an.onfinish = done; setTimeout(done, 1000);
   }
   function swipeInit(el) {
+    if (!el || el.__swInit) return;
+    el.__swInit = 1;
     var x0 = 0, y0 = 0, t0 = 0, ok = false;
     el.addEventListener('touchstart', function (e) {
       ok = e.touches.length === 1 && !(window.visualViewport && window.visualViewport.scale > 1.05);
@@ -212,7 +229,7 @@
       var t = e.changedTouches[0], dx = t.clientX - x0, dy = t.clientY - y0;
       var sel = window.getSelection && window.getSelection();
       if (sel && !sel.isCollapsed) return;
-      if (Math.abs(dx) < 70 || Math.abs(dx) < Math.abs(dy) * 2 || Date.now() - t0 > 700) return;
+      if (Math.abs(dx) < 50 || Math.abs(dx) < Math.abs(dy) * 1.6 || Date.now() - t0 > 900) return;
       turn(dx < 0 ? 1 : -1);
     }, { passive: true });
   }
@@ -896,7 +913,7 @@
     if (!opt.sync) { openPdfOnly(opt, startAt); return; }
     secsEl.hidden = false;
     if (modeBtn) modeBtn.hidden = false;
-    fetch('sync/' + opt.sync + '.json?v=61')
+    fetch('sync/' + opt.sync + '.json?v=62')
       .then(function (r) { if (!r.ok) throw new Error('no sync'); return r.json(); })
       .then(function (d) {
         d.pdf = opt.pdf || '';
@@ -914,6 +931,7 @@
         if (raf) cancelAnimationFrame(raf);
         raf = requestAnimationFrame(tick);
         if (startAt) { audio.currentTime = startAt; }
+        if ((localStorage.getItem('mina-read-mode') || '') === 'pdf' && opt.pdf) setMode('pdf');
         else if (startPage) { /* صفحة محددة */ }
       })
       .catch(function () { openPdfOnly(opt, startAt); });

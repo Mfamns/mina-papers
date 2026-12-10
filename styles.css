@@ -532,3 +532,9 @@ html.ui-sys body,html.ui-sys button,html.ui-sys input,html.ui-sys select{font-fa
 /* v60: مجموعات */
 .gin{width:100%;box-sizing:border-box;background:#17120d;color:#EDE6D6;border:1px solid rgba(201,151,74,.45);border-radius:12px;padding:11px 13px;font:inherit;font-size:14px;margin:4px 0 8px}
 .tlcard .pbadge{font-size:10px;padding:0 6px 0 2px;margin-inline-end:6px}
+/* v62: أسهم القلب شغالة في وضع النص كمان + إشارة خفيفة */
+.rnav{z-index:2}
+.rnav em{position:absolute;top:50%;transform:translateY(-50%);font-style:normal;font-size:22px;color:rgba(233,194,122,.35);pointer-events:none}
+.rnav.prev em{left:6px}
+.rnav.next em{right:6px}
+.rnav:active{background:rgba(200,168,110,.08)}

@@ -10,7 +10,7 @@
     });
   };
 
-  if (window.pdfjsLib) { pdfjsLib.GlobalWorkerOptions.workerSrc = 'pdf.worker.min.js?v=61'; }
+  if (window.pdfjsLib) { pdfjsLib.GlobalWorkerOptions.workerSrc = 'pdf.worker.min.js?v=62'; }
 
   var DATA = { sections: [], issues: [] };
   var filter = 'all';
@@ -714,6 +714,12 @@
       '<p class="ashint">مفيش فيديو بيتحمّل غير لما تدوس تشغيل. يوتيوب بيطلب أقل جودة، وتيك توك وفيسبوك بيفتحوا في برنامجهم عشان ميسحبوش داتا جوه التطبيق.</p>' +
       '<div class="asrow"><span>تأثير الكريسماس</span><button id="asXmas" class="astog' + (xmasOn() ? ' on' : '') + '" type="button">' + (xmasOn() ? 'مفتوح' : 'مقفول') + '</button></div>' +
       '<div class="asrow"><span>خلفية لوجوهات الجرايد</span><button id="asBg" class="astog' + (bgOn() ? ' on' : '') + '" type="button">' + (bgOn() ? 'مفتوح' : 'مقفول') + '</button></div>' +
+      '<h4 class="ash">فتح الأعداد</h4>' +
+      '<div class="asrow"><span>يفتح على</span><div class="asseg">' + [['text', 'نص'], ['pdf', 'PDF']].map(function (o) {
+        var cur = localStorage.getItem('mina-read-mode') || 'text';
+        return '<button type="button" class="' + (cur === o[0] ? 'on' : '') + '" data-rm="' + o[0] + '">' + o[1] + '</button>';
+      }).join('') + '</div></div>' +
+      '<p class="ashint">تقدر تغيّر الوضع من جوه العدد برضه بزرار PDF/نص اللي فوق.</p>' +
       '<h4 class="ash">شكل النص</h4>' +
       '<div class="asrow"><span>اللون</span>' + seg('color', [['beige', 'بيج'], ['gold', 'ذهبي']]) + '</div>' +
       '<div class="asrow"><span>الحجم</span>' + seg('size', [['normal', 'عادي'], ['big', 'كبير']]) + '</div>' +
@@ -724,6 +730,12 @@
         var off = offSet().indexOf(c.id) >= 0;
         return '<div class="asrow"><span>' + esc(c.name) + '</span><button class="astog' + (off ? '' : ' on') + '" data-chon="' + esc(c.id) + '" type="button">' + (off ? 'مقفول' : 'مفتوح') + '</button></div>';
       }).join('') : '<p class="ashint">بيجيب قايمة القنوات…</p>');
+    box.querySelectorAll('[data-rm]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        try { localStorage.setItem('mina-read-mode', b.getAttribute('data-rm')); } catch (e) {}
+        openAppSettings();
+      });
+    });
     box.querySelectorAll('[data-ui]').forEach(function (b) {
       b.addEventListener('click', function () { uiSet(b.getAttribute('data-ui'), b.getAttribute('data-v')); openAppSettings(); });
     });
@@ -1653,7 +1665,7 @@
       location.reload();
     });
     window.addEventListener('load', function () {
-      navigator.serviceWorker.register('sw.js?v=61').then(function (reg) {
+      navigator.serviceWorker.register('sw.js?v=62').then(function (reg) {
         swReg = reg;
         if (reg.waiting && navigator.serviceWorker.controller) { $('#updateBar').hidden = false; }
         reg.addEventListener('updatefound', function () {
@@ -1670,7 +1682,7 @@
 
 
   /* ---------- كشف النسخة الجديدة بدون ما يقفل ويفتح ---------- */
-  var APP_CACHE = 'mina-papers-v61', UPD_BUSY = false, UPD_SEEN = '';
+  var APP_CACHE = 'mina-papers-v62', UPD_BUSY = false, UPD_SEEN = '';
   function readerOpen() { var r = document.getElementById('reader'); return !!(r && !r.hidden); }
   function idleNow() { return !readerOpen() && audio.paused && !document.querySelector('.dlprog:not([hidden])'); }
   function pollVersion(fromForeground) {
