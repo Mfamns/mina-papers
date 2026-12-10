@@ -1345,7 +1345,7 @@
   }
   function applySyncSecs(opt) {
     var id = opt.id;
-    fetch('sync/' + opt.sync + '.json?v=100')
+    fetch('sync/' + opt.sync + '.json?v=101')
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (sd) {
         if (!sd || !sd.sections || !sd.sections.length) return;
@@ -1528,6 +1528,7 @@
       .then(function (r) { if (!r.ok) throw new Error('no text'); return r.text(); })
       .then(function (raw) {
         if (opt.audio) setAudio(opt.audio); else if (audio) audio.removeAttribute('src');
+        if (btn) btn.hidden = !opt.audio;
         pdfDoc = null; pdfLoading = null; pdfPage = 0;
         mode = 'text';
         if (modeBtn) { modeBtn.hidden = !opt.pdf; modeBtn.textContent = 'PDF'; modeBtn.classList.remove('on'); }
@@ -1560,6 +1561,8 @@
     ensureUI();
     issue = opt;
     opened = true;
+    /* تصفير وضع الأقسام: عدد مقفول الصوت مينفعش يورّث مسار الأقسام من العدد اللي قبله */
+    secMode = false; secMan = null; curSec = -1; secWords = []; secCache = {};
     box.hidden = false;
     document.body.classList.add('locked');
     subEl.textContent = opt.sectionName || '';
@@ -1602,7 +1605,7 @@
     var secsEl = box.querySelector('#rSecs');
     secsEl.hidden = false;
     if (modeBtn) modeBtn.hidden = false;
-    fetch('sync/' + opt.sync + '.json?v=100')
+    fetch('sync/' + opt.sync + '.json?v=101')
       .then(function (r) { if (!r.ok) throw new Error('no sync'); return r.json(); })
       .then(function (d) {
         d.pdf = opt.pdf || '';
