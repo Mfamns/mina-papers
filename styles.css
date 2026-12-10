@@ -873,3 +873,28 @@ button.ttrow{width:100%;font:inherit;color:inherit;text-align:start;background:n
   animation:mp-spin 7s cubic-bezier(.42,0,.28,1) infinite!important;-webkit-animation:mp-spin 7s cubic-bezier(.42,0,.28,1) infinite!important;
   transform-origin:50% 50%;backface-visibility:visible!important;-webkit-backface-visibility:visible!important;will-change:transform}
 @media (prefers-reduced-motion:reduce){.top .mark{animation:mp-spin 11s cubic-bezier(.42,0,.28,1) infinite!important}}
+
+/* الموجز: شبكة مصغّرات بدل صف لكل جريدة */
+.vggrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:6px 0 14px}
+@media(min-width:560px){.vggrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(min-width:900px){.vggrid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.vgcard{display:flex;flex-direction:column;gap:6px;padding:0;background:none;border:0;cursor:pointer;font:inherit;color:inherit;text-align:start}
+.vgthumb{position:relative;display:block;width:100%;aspect-ratio:3 / 4;border-radius:12px;overflow:hidden;
+  background:linear-gradient(165deg,var(--panel-2),var(--panel));border:1px solid var(--line-2);
+  box-shadow:0 6px 16px rgba(0,0,0,.35)}
+.vgthumb img{width:100%;height:100%;object-fit:cover;object-position:top center;display:block}
+.vgcard .vgcap{display:flex;flex-direction:column;gap:2px;padding:0 2px}
+.vgcard .vgcap b{font-size:12.5px;color:var(--c,#F3E9D8);line-height:1.4;font-weight:600}
+.vgcard .vgcap small{font-size:11px;color:var(--muted)}
+
+/* شكل واحد بوشّين: الوش الخلفي نسخة معكوسة أفقيًا عشان الحروف تتقرا صح عند ١٨٠° */
+.markwrap{display:inline-block!important;position:relative;width:64px!important;height:64px!important;flex:0 0 auto;
+  border-radius:22%;box-shadow:0 0 10px 2px rgba(216,178,106,.42),0 0 22px 6px rgba(216,178,106,.20)}
+.mark3d{display:block!important;position:relative;width:64px;height:64px;transform-style:preserve-3d;-webkit-transform-style:preserve-3d;
+  animation:mp-spin 7s cubic-bezier(.42,0,.28,1) infinite!important;-webkit-animation:mp-spin 7s cubic-bezier(.42,0,.28,1) infinite!important;will-change:transform}
+.mk-face{display:block!important;position:absolute;inset:0;width:64px!important;height:64px!important;border-radius:22%;
+  backface-visibility:hidden!important;-webkit-backface-visibility:hidden!important;transform:none!important;clip-path:none!important}
+.mk-back{transform:rotateY(180deg) scaleX(-1)!important}
+.top .mark{animation:none!important;box-shadow:none!important;border-radius:22%}
+@media (prefers-reduced-motion:reduce){.mark3d{animation:mp-spin 11s cubic-bezier(.42,0,.28,1) infinite!important}}
+.mk-back{transform:rotateY(180deg)!important}
