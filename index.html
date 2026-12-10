@@ -10,13 +10,13 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="جرايد مينا">
-<link rel="manifest" href="manifest.webmanifest?v=29">
+<link rel="manifest" href="manifest.webmanifest?v=31">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=29">
+<link rel="stylesheet" href="styles.css?v=31">
 </head>
 <body>
 <header class="top">
@@ -27,6 +27,7 @@
       <p>كل أعدادك اليومية في مكان واحد</p>
     </div>
   </div>
+  <button id="setBtn" class="install" type="button">إعدادات</button>
   <button id="tlBtn" class="install" type="button">تايم لاين</button>
   <button id="dlBtn" class="install" type="button">المحمّلة</button>
   <button id="installBtn" class="install" hidden>ثبّت التطبيق</button>
@@ -61,7 +62,7 @@
   <span id="updated"></span>
   <span class="dotsep">·</span>
   <span id="netState">متصل</span>
-  <span class="ver" id="verStamp">نسخة 29</span>
+  <span class="ver" id="verStamp">نسخة 31</span>
   <button id="refreshBtn" class="refresh" type="button">تحديث</button>
 </footer>
 
@@ -99,6 +100,7 @@
 </div>
 
 <div id="dlSheet" class="dlsheet" hidden><div class="dlbox"><div class="dlhead"><b>الأعداد المحمّلة</b><button id="dlClose" type="button">✕</button></div><div class="dltotal" id="dlTotal"></div><div class="dllist" id="dlList"></div></div></div>
+<div id="appSheet" class="dlsheet" hidden><div class="dlbox" id="appSheetBox"></div></div>
 <div id="tlView" class="tlview" hidden>
   <div class="tlbar"><button id="tlClose" class="vbtn" type="button">✕</button><b>تايم لاين</b><span id="tlUpd"></span></div>
   <div class="tladdrow"><button id="tlAdd" class="tladdbtn" type="button">+ أضف قناة</button>
@@ -112,8 +114,8 @@
   <div class="tlbar"><button id="tpBack" class="vbtn" type="button">→</button><b id="tpCh"></b><span id="tpAt"></span></div>
   <div class="tpbody"><img id="tpImg" alt="" hidden><div id="tpTxt"></div><a id="tpLink" class="tpopen" target="_blank" rel="noopener">افتح في تيليجرام</a></div>
 </div>
-<script src="pdf.min.js?v=29"></script>
-<script src="sync.js?v=29"></script>
-<script src="app.js?v=29"></script>
+<script src="pdf.min.js?v=31"></script>
+<script src="sync.js?v=31"></script>
+<script src="app.js?v=31"></script>
 </body>
 </html>

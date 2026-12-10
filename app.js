@@ -10,7 +10,7 @@
     });
   };
 
-  if (window.pdfjsLib) { pdfjsLib.GlobalWorkerOptions.workerSrc = 'pdf.worker.min.js?v=29'; }
+  if (window.pdfjsLib) { pdfjsLib.GlobalWorkerOptions.workerSrc = 'pdf.worker.min.js?v=31'; }
 
   var DATA = { sections: [], issues: [] };
   var filter = 'all';
@@ -441,6 +441,37 @@
   });
 
 
+  /* ---------- إعدادات التطبيق: توفير البيانات + إدارة القنوات ---------- */
+  var SAVER = 'mina-saver', CHOFF = 'mina-tl-off';
+  function saverOn() { return localStorage.getItem(SAVER) === '1'; }
+  function offSet() { try { return JSON.parse(localStorage.getItem(CHOFF) || '[]'); } catch (e) { return []; } }
+  function offSave(l) { try { localStorage.setItem(CHOFF, JSON.stringify(l)); } catch (e) {} }
+  function openAppSettings() {
+    var box = $('#appSheetBox') || $('#appSheet');
+    var chans = FEED ? FEED.channels : [];
+    box.innerHTML = '<div class="dlhead"><b>إعدادات</b><button id="asClose" type="button">✕</button></div>' +
+      '<div class="asrow"><span>توفير البيانات</span><button id="asSaver" class="astog' + (saverOn() ? ' on' : '') + '" type="button">' + (saverOn() ? 'مفتوح' : 'مقفول') + '</button></div>' +
+      '<p class="ashint">لما يكون مفتوح: مفيش صور بتتحمّل لوحدها، والصور بجودة أقل. الصورة تتحمّل لما تدوس عليها.</p>' +
+      '<h4 class="ash">إدارة القنوات</h4>' +
+      (chans.length ? chans.map(function (c) {
+        var off = offSet().indexOf(c.id) >= 0;
+        return '<div class="asrow"><span>' + esc(c.name) + '</span><button class="astog' + (off ? '' : ' on') + '" data-chon="' + esc(c.id) + '" type="button">' + (off ? 'مقفول' : 'مفتوح') + '</button></div>';
+      }).join('') : '<p class="ashint">افتح تايم لاين مرة واحدة الأول عشان القنوات تتحمّل.</p>');
+    box.hidden = false;
+    $('#asClose').addEventListener('click', function () { box.hidden = true; });
+    $('#asSaver').addEventListener('click', function () {
+      localStorage.setItem(SAVER, saverOn() ? '0' : '1');
+      openAppSettings(); render(); if (FEED) tlPaint();
+    });
+    box.querySelectorAll('[data-chon]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var id = b.getAttribute('data-chon'), l = offSet();
+        l = l.indexOf(id) >= 0 ? l.filter(function (x) { return x !== id; }) : l.concat([id]);
+        offSave(l); openAppSettings(); if (FEED) tlPaint();
+      });
+    });
+  }
+
   /* ---------- تايم لاين ---------- */
   var FEED = null, tlFilter = 'all', tlDate = '', TLSEEN = 'mina-tl-seen';
   function tlSeen() { try { return JSON.parse(localStorage.getItem(TLSEEN) || '[]'); } catch (e) { return []; } }
@@ -454,7 +485,8 @@
   }
   function tlPaint() {
     if (!FEED) return;
-    var withPosts = FEED.channels.filter(function (c) { return FEED.posts.some(function (p) { return p.channel === c.id; }); });
+    var offs = offSet();
+    var withPosts = FEED.channels.filter(function (c) { return offs.indexOf(c.id) < 0 && FEED.posts.some(function (p) { return p.channel === c.id; }); });
     var chips = [{ id: 'all', name: 'الكل' }].concat(withPosts).concat(custList());
     var seen = tlSeen();
     $('#tlChips').innerHTML = chips.map(function (c) {
@@ -486,8 +518,10 @@
       html += buckets[bi].map(function (p) {
         var ch = FEED.channels.filter(function (c) { return c.id === p.channel; })[0] || { name: '' };
         return '<article class="tlcard" data-post="' + esc(p.id) + '" style="--c:' + esc(ch.color || '#C8A86E') + '">' +
-          (p.image ? '<img loading="lazy" src="' + esc(p.image) + '" alt="">'
-                   : '<div class="tlph" aria-hidden="true"></div>') +
+          (p.image ? (saverOn()
+              ? '<div class="tlph" data-thumb="' + esc(p.thumb || p.image) + '" data-full="' + esc(p.image) + '" role="button">اعرض الصورة</div>'
+              : '<img loading="lazy" src="' + esc(p.image) + '" alt="">')
+            : '<div class="tlph" aria-hidden="true"></div>') +
           '<div class="tlmeta"><span class="tlch">' + esc(ch.name) + '</span><span class="tlat">' + tlWhen(p.at) + '</span>' +
           (tlSeen().indexOf(p.id) < 0 ? '<span class="newbadge">جديد</span>' : '') + '</div>' +
           '<p>' + esc(p.text.slice(0, 160)) + '</p></article>';
@@ -544,6 +578,7 @@
     $('#tlAddMsg').textContent = 'اتضافت على الموبايل ✓';
     $('#tlAddInput').value = '';
   });
+  $('#setBtn').addEventListener('click', openAppSettings);
   $('#tlBtn').addEventListener('click', tlOpen);
   $('#tlClose').addEventListener('click', function () { $('#tlView').hidden = true; });
   $('#tpBack').addEventListener('click', function () { $('#tlPost').hidden = true; });
@@ -562,6 +597,21 @@
     tlFilter = b.getAttribute('data-ch'); tlPaint();
   });
   $('#tlList').addEventListener('click', function (e) {
+    var th = e.target.closest('[data-thumb]');
+    if (th) {
+      e.stopPropagation();
+      var full = th.getAttribute('data-full');
+      if (th.getAttribute('data-shown') === '1') {
+        var im = document.createElement('img'); im.src = full; im.loading = 'lazy'; im.alt = '';
+        th.replaceWith(im); return;
+      }
+      var im2 = document.createElement('img'); im2.src = th.getAttribute('data-thumb'); im2.loading = 'lazy'; im2.alt = '';
+      im2.setAttribute('data-thumb', th.getAttribute('data-thumb'));
+      im2.setAttribute('data-full', full);
+      im2.setAttribute('data-shown', '1');
+      th.replaceWith(im2);
+      return;
+    }
     var c = e.target.closest('[data-post]'); if (!c) return;
     tlPost(c.getAttribute('data-post'));
   });
@@ -655,7 +705,7 @@
       location.reload();
     });
     window.addEventListener('load', function () {
-      navigator.serviceWorker.register('sw.js?v=29').then(function (reg) {
+      navigator.serviceWorker.register('sw.js?v=31').then(function (reg) {
         swReg = reg;
         if (reg.waiting && navigator.serviceWorker.controller) { $('#updateBar').hidden = false; }
         reg.addEventListener('updatefound', function () {

@@ -365,3 +365,9 @@ header.top,nav.filters,main,footer.foot{position:relative;z-index:1}
 .tldaterow input{flex:1;background:#14120F;border:1px solid #332D24;color:#CFC6B4;border-radius:10px;padding:7px 10px;font-size:12px}
 .tldaterow button{background:#171410;border:1px solid #332D24;color:#9b9384;border-radius:10px;padding:0 12px;font-size:12px}
 .tlph{height:76px;border-radius:8px;margin-bottom:8px;background:linear-gradient(135deg,var(--c) 0%,#1a1712 90%);opacity:.55}
+.asrow{display:flex;justify-content:space-between;align-items:center;padding:9px 2px;border-bottom:1px solid #26221B;color:#DCD4C4;font-size:13px}
+.astog{background:#1B1712;border:1px solid #4A4232;color:#9b9384;border-radius:999px;padding:4px 12px;font-size:11px}
+.astog.on{background:#C8A86E;border-color:#C8A86E;color:#14110D}
+.ashint{color:#8d8676;font-size:11px;line-height:1.7;margin:8px 0 14px}
+.ash{color:#C8A86E;font-size:13px;margin:6px 0 4px}
+.tlph[data-thumb]{display:flex;align-items:center;justify-content:center;color:#14110D;font-size:12px;font-weight:600}
