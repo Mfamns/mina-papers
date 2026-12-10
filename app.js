@@ -10,7 +10,7 @@
     });
   };
 
-  if (window.pdfjsLib) { pdfjsLib.GlobalWorkerOptions.workerSrc = 'pdf.worker.min.js?v=129'; }
+  if (window.pdfjsLib) { pdfjsLib.GlobalWorkerOptions.workerSrc = 'pdf.worker.min.js?v=130'; }
 
   var DATA = { sections: [], issues: [] };
   var HOURLY_INDEX = 'docs/hourly/index.json';
@@ -573,6 +573,8 @@
     if (t.hasAttribute('data-listen')) { playIssue(findIssue(t.getAttribute('data-listen'))); return; }
     var it = findIssue(t.getAttribute('data-open'));
     if (it) { markSeen(it.id); render(); }
+    /* أعداد اللحن بتفتح على صفحات الـPDF المرسومة (canvas) عشان التشكيل يبان بلونين زي الأصل */
+    if (it && it.section === 'hymn' && it.pdf) { openIssue(it); return; }
     if (it && window.MinaSync && it.pdf) { openSync(it); return; }
     openIssue(it);
   });
@@ -2052,7 +2054,7 @@
       location.reload();
     });
     window.addEventListener('load', function () {
-      navigator.serviceWorker.register('sw.js?v=129').then(function (reg) {
+      navigator.serviceWorker.register('sw.js?v=130').then(function (reg) {
         swReg = reg;
         if (reg.waiting && navigator.serviceWorker.controller) { $('#updateBar').hidden = false; }
         reg.addEventListener('updatefound', function () {
@@ -2072,7 +2074,7 @@
 
 
   /* ---------- كشف النسخة الجديدة بدون ما يقفل ويفتح ---------- */
-  var APP_CACHE = 'mina-papers-v129', UPD_BUSY = false, UPD_SEEN = '';
+  var APP_CACHE = 'mina-papers-v130', UPD_BUSY = false, UPD_SEEN = '';
   function readerOpen() { var r = document.getElementById('reader'); return !!(r && !r.hidden); }
   function idleNow() { return !readerOpen() && audio.paused && !document.querySelector('.dlprog:not([hidden])'); }
   function pollVersion(fromForeground) {
