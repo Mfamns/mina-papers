@@ -10,7 +10,7 @@
     });
   };
 
-  if (window.pdfjsLib) { pdfjsLib.GlobalWorkerOptions.workerSrc = 'pdf.worker.min.js?v=40'; }
+  if (window.pdfjsLib) { pdfjsLib.GlobalWorkerOptions.workerSrc = 'pdf.worker.min.js?v=41'; }
 
   var DATA = { sections: [], issues: [] };
   var filter = 'all';
@@ -627,8 +627,62 @@
       tlPaint();
     }).catch(function () { $('#tlList').innerHTML = '<p class="empty">مفيش فيد لسه</p>'; });
   }
-  var CURPOST = null;
+  var CURPOST = null, LASTFILE = null;
   var WA = 'https://wa.me/201066166112?text=';
+  var SAFE_HOSTS = ['tikwm.com', 'tiktokcdn-us.com', 'tiktokcdn.com', 'tiktok.com', 't.me', 'telegram.org'];
+  function mb(n) { return (n / 1048576).toFixed(1); }
+  function hostOk(u) {
+    try { var h = new URL(u).hostname.toLowerCase();
+      return SAFE_HOSTS.some(function (d) { return h === d || h.endsWith('.' + d); });
+    } catch (e) { return false; }
+  }
+  function saveBlob(blob, name) {
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob); a.download = name;
+    document.body.appendChild(a); a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 5000);
+  }
+  function fetchProgress(url, name) {
+    var t0 = Date.now(), got = 0, total = 0;
+    return fetch(url).then(function (r) {
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      if (!hostOk(r.url)) throw new Error('الرابط اتحوّل لدومين تاني: ' + new URL(r.url).hostname);
+      total = +(r.headers.get('content-length') || 0);
+      var reader = r.body.getReader(), chunks = [];
+      function pump() {
+        return reader.read().then(function (x) {
+          if (x.done) return;
+          chunks.push(x.value); got += x.value.length;
+          var sp = got / Math.max(0.2, (Date.now() - t0) / 1000);
+          $('#dlInfo').textContent = mb(got) + ' من ' + (total ? mb(total) : '؟') + ' ميجا · ' + (sp / 1048576).toFixed(2) + ' ميجا/ث';
+          $('#dlProg .dlbar i').style.width = total ? Math.round(got / total * 100) + '%' : '65%';
+          return pump();
+        });
+      }
+      return pump().then(function () {
+        var blob = new Blob(chunks, { type: 'audio/mpeg' });
+        saveBlob(blob, name + '.mp3');
+        LASTFILE = { blob: blob, name: name + '.mp3' };
+        $('#tpShareFile').hidden = false;
+        $('#dlInfo').textContent = 'اتحمّل ' + name + '.mp3 · ' + mb(blob.size) + ' ميجا — تقدر تحطه نغمة من التحميلات';
+        $('#dlProg .dlbar i').style.width = '100%';
+      });
+    });
+  }
+  function dlTikTok(p) {
+    $('#dlProg').hidden = false;
+    $('#dlInfo').textContent = 'بجيب لينك الصوت…';
+    $('#dlProg .dlbar i').style.width = '5%';
+    return fetch('https://www.tikwm.com/api/?url=' + encodeURIComponent(p.url))
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        if (!j || j.code !== 0 || !j.data || !j.data.music) throw new Error('مفيش صوت في البوست ده');
+        if (!hostOk(j.data.music)) throw new Error('رابط الصوت من دومين غير متوقع');
+        var name = 'mina-' + (j.data.id || Date.now());
+        return fetchProgress(j.data.music, name);
+      })
+      .catch(function (e) { $('#dlInfo').textContent = 'التحميل مشي: ' + e.message; });
+  }
   function tlPost(id) {
     var p = FEED.posts.filter(function (x) { return x.id === id; })[0]; if (!p) return;
     CURPOST = p;
@@ -649,6 +703,10 @@
     }
     $('#tpLink').href = p.url || '#';
     $('#tpMp3').hidden = !(vidKind(p) && /youtube|youtu\.be|tiktok|facebook|fb\.watch/.test(p.url || ''));
+    $('#tpDl').hidden = !(/tiktok\.com/.test(p.url || ''));
+    $('#tpShareFile').hidden = true;
+    $('#dlProg').hidden = true;
+    LASTFILE = null;
     $('#tlPost').hidden = false;
     tlPaint();
   }
@@ -751,6 +809,19 @@
     var txt = (CURPOST.text || '').slice(0, 120);
     if (navigator.share) { navigator.share({ title: 'جرايد مينا', text: txt, url: url }).catch(function () {}); return; }
     try { navigator.clipboard.writeText(url); toastApp('اتنسخ اللينك'); } catch (e) { window.open(url, '_blank', 'noopener'); }
+  });
+  $('#tpDl').addEventListener('click', function () {
+    if (CURPOST) dlTikTok(CURPOST);
+  });
+  $('#tpShareFile').addEventListener('click', function () {
+    if (!LASTFILE) return;
+    var f = new File([LASTFILE.blob], LASTFILE.name, { type: 'audio/mpeg' });
+    if (navigator.canShare && navigator.canShare({ files: [f] })) {
+      navigator.share({ files: [f], title: LASTFILE.name }).catch(function () {});
+      return;
+    }
+    saveBlob(LASTFILE.blob, LASTFILE.name);
+    toastApp('الشير بالملفات مش مدعوم — الملف اتحمّل تاني');
   });
   $('#tpMp3').addEventListener('click', function () {
     if (!CURPOST) return;
@@ -927,7 +998,7 @@
       location.reload();
     });
     window.addEventListener('load', function () {
-      navigator.serviceWorker.register('sw.js?v=40').then(function (reg) {
+      navigator.serviceWorker.register('sw.js?v=41').then(function (reg) {
         swReg = reg;
         if (reg.waiting && navigator.serviceWorker.controller) { $('#updateBar').hidden = false; }
         reg.addEventListener('updatefound', function () {

@@ -429,3 +429,10 @@ body.theme-light .bglogos{opacity:.05}
 .tpacts{display:flex;gap:8px;margin-top:16px}
 .tpacts button{flex:1;background:transparent;color:var(--gold);border:1px solid var(--line-2);border-radius:10px;padding:11px 8px;font-size:13px;font-weight:600}
 .tpacts button[hidden]{display:none}
+
+.dlprog{margin-top:10px}
+.dlbar{height:6px;border-radius:99px;background:rgba(216,178,106,.18);overflow:hidden}
+.dlbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--gold),#8a6b33);transition:width .2s}
+#dlInfo{display:block;margin-top:6px;font-size:12px;color:var(--muted)}
+.tpacts{flex-wrap:wrap}
+.tpacts button{min-width:45%}
