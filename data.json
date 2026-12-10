@@ -89,6 +89,17 @@
       "name": "الثقافية",
       "color": "#B07A5A",
       "color2": "#7A4E33"
+    },
+    {
+      "id": "hourly",
+      "name": "أخبار صفحات الفيسبوك - مينا ساعة",
+      "short": "مينا ساعة",
+      "color": "#6F86A6",
+      "colors": {
+        "primary": "#6F86A6",
+        "accent": "#42566F"
+      },
+      "alwaysShow": true
     }
   ],
   "issues": [

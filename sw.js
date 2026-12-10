@@ -1,7 +1,7 @@
-const CACHE = 'mina-papers-v65';
+const CACHE = 'mina-papers-v66';
 const FEED_CACHE = 'mina-feed-v1';
-const SHELL = ['./', './index.html', './styles.css?v=65', './app.js?v=65', './sync.js?v=65', './manifest.webmanifest?v=65',
-  './pdf.min.js?v=65', './pdf.worker.min.js?v=65',
+const SHELL = ['./', './index.html', './styles.css?v=66', './app.js?v=66', './sync.js?v=66', './manifest.webmanifest?v=66',
+  './pdf.min.js?v=66', './pdf.worker.min.js?v=66',
   './icon-192.png', './mark-96.png', './icon-512.png', './favicon.svg', './apple-touch-icon.png',
   './logo-daily.png', './logo-church.png', './logo-science.png', './logo-economy.png', './logo-spiritual.png', './logo-hymn.png'];
 
@@ -66,6 +66,19 @@ self.addEventListener('fetch', (e) => {
         }).catch(() => hit);
         return hit || net;
       }))
+    );
+    return;
+  }
+
+  if (url.pathname.endsWith('/docs/hourly/index.json')) {
+    e.respondWith(
+      fetch(req, { cache: 'no-store' })
+        .then((res) => {
+          const copy = res.clone();
+          caches.open(FEED_CACHE).then((c) => c.put(req, copy));
+          return res;
+        })
+        .catch(() => caches.match(req).then((hit) => hit || new Response('[]', { headers: { 'content-type': 'application/json; charset=utf-8' } })))
     );
     return;
   }

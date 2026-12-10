@@ -10,9 +10,12 @@
     });
   };
 
-  if (window.pdfjsLib) { pdfjsLib.GlobalWorkerOptions.workerSrc = 'pdf.worker.min.js?v=65'; }
+  if (window.pdfjsLib) { pdfjsLib.GlobalWorkerOptions.workerSrc = 'pdf.worker.min.js?v=66'; }
 
   var DATA = { sections: [], issues: [] };
+  var HOURLY_INDEX = 'docs/hourly/index.json';
+  var HOURLY_SEC = 'hourly';
+  var hourlyCheckAt = 0;
   var filter = 'all';
   var pdfDoc = null, pageNum = 1, currentIssue = null, loadingIssue = null, playingId = null;
   var audio = $('#audio');
@@ -28,16 +31,94 @@
     return s.name + (issue.title ? ' — ' + issue.title : '');
   }
 
+  /* ---------- القسم التاسع: أخبار صفحات الفيسبوك — مينا الساعة ---------- */
+  var AR_MONTH = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
+  var AR_DAY = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
+  function cairoOf(iso) {
+    var d = new Date(iso);
+    if (isNaN(d.getTime())) return null;
+    var p = {};
+    new Intl.DateTimeFormat('en-GB', {
+      timeZone: 'Africa/Cairo', year: 'numeric', month: '2-digit', day: '2-digit',
+      hour: '2-digit', minute: '2-digit', hour12: false
+    }).formatToParts(d).forEach(function (x) { p[x.type] = x.value; });
+    var y = +p.year, mo = +p.month, da = +p.day, hh = (+p.hour) % 24, mi = +p.minute;
+    if (!y || !mo || !da) return null;
+    var wd = new Date(Date.UTC(y, mo - 1, da)).getUTCDay();
+    return {
+      date: p.year + '-' + p.month + '-' + p.day,
+      label: AR_DAY[wd] + ' ' + ar(da) + ' ' + AR_MONTH[mo - 1] + ' ' + ar(y),
+      time: hhmm(new Date(2000, 0, 1, hh, mi))
+    };
+  }
+  function loadHourly() {
+    return fetch(HOURLY_INDEX + '?x=' + Date.now(), { cache: 'no-store' })
+      .then(function (r) { return r.ok ? r.json() : []; })
+      .then(function (list) {
+        if (!Array.isArray(list)) list = [];
+        var out = [];
+        list.forEach(function (e) {
+          if (!e || !e.pdf) return;
+          var c = cairoOf(e.published_at || '');
+          if (!c) return;
+          out.push({
+            id: String(e.id || e.pdf),
+            section: HOURLY_SEC,
+            date: c.date,
+            at: e.published_at || '',
+            label: c.label,
+            title: 'الساعة ' + c.time,
+            srcUpd: c.time,
+            pdf: e.pdf,
+            pages: e.pages || 0,
+            hourly: true
+          });
+        });
+        out.sort(function (a, b) { return Date.parse(b.at || 0) - Date.parse(a.at || 0); });
+        return out;
+      })
+      .catch(function () { return []; });
+  }
+  function mergeHourly(list) {
+    DATA.issues = (DATA.issues || []).filter(function (i) { return i.section !== HOURLY_SEC; }).concat(list || []);
+    sortIssues();
+  }
+  function sortIssues() {
+    DATA.issues.sort(function (a, b) {
+      var d = String(b.date || '').localeCompare(String(a.date || ''));
+      if (d) return d;
+      return Date.parse(b.at || 0) - Date.parse(a.at || 0);
+    });
+  }
+  function hourlyIds() {
+    return DATA.issues.filter(function (i) { return i.section === HOURLY_SEC; })
+      .map(function (i) { return i.id; }).join(',');
+  }
+  function hourlyRefresh() {
+    if (Date.now() - hourlyCheckAt < 60000) return;
+    hourlyCheckAt = Date.now();
+    var before = hourlyIds();
+    loadHourly().then(function (list) {
+      mergeHourly(list);
+      var after = hourlyIds();
+      if (after === before) return;
+      render();
+      if (after) toastApp('عدد مينا الساعة الجديد نزل');
+    });
+  }
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) hourlyRefresh(); });
+
   /* ---------- data ---------- */
   function loadData() {
-    return fetch('data.json?v=' + Date.now(), { cache: 'no-store' })
-      .then(function (r) { return r.json(); })
-      .then(function (d) {
-        DATA = d || { sections: [], issues: [] };
-        DATA.sections = DATA.sections || [];
-        DATA.issues = (DATA.issues || []).slice().sort(function (a, b) {
-          return String(b.date || '').localeCompare(String(a.date || ''));
-        });
+    return Promise.all([
+      fetch('data.json?v=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }),
+      loadHourly()
+    ])
+      .then(function (res) {
+        var d = res[0] || {};
+        DATA = { sections: d.sections || [], issues: (d.issues || []).slice() };
+        DATA.updatedLabel = d.updatedLabel;
+        mergeHourly(res[1]);
         render();
         var deep = decodeURIComponent((location.hash || '').replace(/^#\/?/, ''));
         if (deep.indexOf('listen/') === 0) {
@@ -124,6 +205,13 @@
   /* ---------- render ---------- */
   function card(issue) {
     var s = sec(issue.section);
+    if (issue.placeholder) {
+      return '<article class="card" style="--c:' + esc(col(s)) + ';--c2:' + esc(col2(s)) + '">' +
+        '<div class="card-top"><span class="tag">' + esc(s.short) + '</span></div>' +
+        '<h3>' + esc(s.name) + '</h3>' +
+        '<p class="meta">مفيش أعداد لسه</p>' +
+        '<p class="meta upd">العدد بينزل كل ساعة، وأول ما يوصل هيظهر هنا على طول</p></article>';
+    }
     var playing = playingId === issue.id && !audio.paused;
     return '<article class="card" role="button" tabindex="0" data-open="' + esc(issue.id) + '" style="--c:' + esc(col(s)) + ';--c2:' + esc(col2(s)) + '">' +
       '<div class="card-top">' +
@@ -135,6 +223,7 @@
       '<h3>' + esc(s.name) + '</h3>' +
       '<p class="meta">' + esc(issue.label || issue.date) + (issue.title ? '، ' + esc(issue.title) : '') + '</p>' +
       (issue.updatedAt ? '<p class="meta upd">آخر تحديث ' + esc(issue.updatedAt) + '</p>' : '') +
+      (issue.srcUpd ? '<p class="meta upd">آخر تحديث للمصدر ' + esc(issue.srcUpd) + '</p>' : '') +
       '<div class="actions">' +
       '<button class="btn primary" data-open="' + esc(issue.id) + '">اقرأ' + (isDownloaded(issue) ? ' ✓' : '') + '</button>' +
       (issue.sync ? '<button class="btn" data-sync="' + esc(issue.id) + '">اسمع واقرأ</button>' : '') +
@@ -170,7 +259,7 @@
 
     var chips = ['<button class="chip' + (filter === 'all' ? ' on' : '') + '" data-f="all">الكل <b>' + ar(DATA.issues.length) + '</b></button>'];
     DATA.sections.forEach(function (s) {
-      if (!counts[s.id] && DATA.issues.length) return;
+      if (!counts[s.id] && DATA.issues.length && !s.alwaysShow) return;
       chips.push('<button class="chip' + (filter === s.id ? ' on' : '') + '" data-f="' + esc(s.id) + '" style="--c:' + esc(col(s)) + '">' +
         esc(s.short) + ' <b>' + ar(counts[s.id] || 0) + '</b></button>');
     });
@@ -190,6 +279,12 @@
       latestBySec[i.section] = i; order.push(i.section);
     });
     var homeIssues = order.map(function (id) { return latestBySec[id]; });
+    var hasHourly = homeIssues.some(function (i) { return i && i.section === HOURLY_SEC; });
+    if (!hasHourly) {
+      for (var hi = 0; hi < DATA.sections.length; hi++) {
+        if (DATA.sections[hi].id === HOURLY_SEC) { homeIssues.push({ id: 'hourly-empty', section: HOURLY_SEC, placeholder: true }); break; }
+      }
+    }
     $('#cards').innerHTML = homeIssues.length ? homeIssues.map(card).join('') : emptyState();
     $('#latestLabel').textContent = homeIssues.length ? (homeIssues[0].label || '') : '';
 
@@ -199,7 +294,9 @@
       var items = list.filter(function (i) { return i.date === d; });
       return '<div class="day"><div class="day-head"><span class="day-date">' + esc(items[0].label || d) + '</span>' +
         '<span class="day-count">' + ar(items.length) + ' عدد</span></div>' + items.map(row).join('') + '</div>';
-    }).join('') : '<p class="empty">مفيش أعداد في الأرشيف</p>';
+    }).join('') : '<p class="empty">' + (filter === HOURLY_SEC
+      ? 'مفيش أعداد نزلت لسه — العدد بينزل كل ساعة وهيظهر هنا على طول'
+      : 'مفيش أعداد في الأرشيف') + '</p>';
 
     paintBg();
     xStart();
@@ -1675,7 +1772,7 @@
       location.reload();
     });
     window.addEventListener('load', function () {
-      navigator.serviceWorker.register('sw.js?v=65').then(function (reg) {
+      navigator.serviceWorker.register('sw.js?v=66').then(function (reg) {
         swReg = reg;
         if (reg.waiting && navigator.serviceWorker.controller) { $('#updateBar').hidden = false; }
         reg.addEventListener('updatefound', function () {
@@ -1692,7 +1789,7 @@
 
 
   /* ---------- كشف النسخة الجديدة بدون ما يقفل ويفتح ---------- */
-  var APP_CACHE = 'mina-papers-v65', UPD_BUSY = false, UPD_SEEN = '';
+  var APP_CACHE = 'mina-papers-v66', UPD_BUSY = false, UPD_SEEN = '';
   function readerOpen() { var r = document.getElementById('reader'); return !!(r && !r.hidden); }
   function idleNow() { return !readerOpen() && audio.paused && !document.querySelector('.dlprog:not([hidden])'); }
   function pollVersion(fromForeground) {

@@ -84,6 +84,7 @@
     document.body.appendChild(box);
 
     bodyEl = box.querySelector('#rBody');
+    swipeInit(bodyEl);   /* السحب لازم يتفعّل من أول لحظة — مش من حلقة النص بس */
     pageEl = box.querySelector('#rPage');
     titleEl = box.querySelector('#rTitle');
     subEl = box.querySelector('#rSection');
@@ -897,6 +898,7 @@
     if (btn) btn.hidden = !opt.audio;
     applyPrefs();
     setMode('pdf');
+    swipeInit(bodyEl);
     if (startAt && audio) audio.currentTime = startAt;
   }
 
@@ -931,7 +933,7 @@
     }
     secsEl.hidden = false;
     if (modeBtn) modeBtn.hidden = false;
-    fetch('sync/' + opt.sync + '.json?v=65')
+    fetch('sync/' + opt.sync + '.json?v=66')
       .then(function (r) { if (!r.ok) throw new Error('no sync'); return r.json(); })
       .then(function (d) {
         d.pdf = opt.pdf || '';
