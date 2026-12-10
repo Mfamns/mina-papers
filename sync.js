@@ -281,17 +281,34 @@
     var ff = fdir ? flipBegin(fdir) : null;
     curPage = n;
     var page = doc.pages[n - 1];
-    pageEl.innerHTML = page.blocks.map(function (b) {
-      var inner = b.words.map(function (w) {
-        var cls = 'w';
-        var ms = marksFor(w._i);
-        if (ms.length) cls += ' hl' + ms[ms.length - 1].color + (ms[ms.length - 1].note ? ' hasn' : '');
-        var isRef = /^[\(]?[^()]*\d+\s*[:：]\s*\d+[\)]?$/.test(w.w) || /^(المصدر|مرجع)[:：]?$/.test(w.w);
-        var wtxt = esc(w.w).replace(/[\u064B-\u0655\u0670\u06D6-\u06ED]/g, function (ch) { return '<i class="tk">' + ch + '</i>'; });
+    var LATW = /^[A-Za-z0-9'\u2019.,:;()\/&%+\-]+$/;
+    function wordHtml(w) {
+      var cls = 'w';
+      var ms = marksFor(w._i);
+      if (ms.length) cls += ' hl' + ms[ms.length - 1].color + (ms[ms.length - 1].note ? ' hasn' : '');
+      var isRef = /^[\(]?[^()]*\d+\s*[:\uFF1A]\s*\d+[\)]?$/.test(w.w) || /^(\u0627\u0644\u0645\u0635\u062f\u0631|\u0645\u0631\u062c\u0639)[:\uFF1A]?$/.test(w.w);
+      var wtxt = esc(w.w).replace(/[\u064B-\u0655\u0670\u06D6-\u06ED]/g, function (ch) { return '<i class="tk">' + ch + '</i>'; });
       var span = '<span class="' + cls + '" data-i="' + w._i + '">' + wtxt + '</span>';
-        if (isRef) span = '<span class="ref">' + span + '</span>';
-        return span;
-      }).join(' ');
+      if (isRef) span = '<span class="ref">' + span + '</span>';
+      return span;
+    }
+    pageEl.innerHTML = page.blocks.map(function (b) {
+      var parts = [], i = 0, ws = b.words;
+      while (i < ws.length) {
+        var w = ws[i], lat = /^[A-Za-z]/.test(w.w) && LATW.test(w.w);
+        if (lat) {
+          var run = [w], j = i + 1;
+          while (j < ws.length && run.length < 5) {
+            var nx = ws[j];
+            if (!(/^[A-Za-z]/.test(nx.w) && LATW.test(nx.w))) break;
+            run.push(nx); j++;
+          }
+          if (run.length > 1) { parts.push('<span class="lat">' + run.map(wordHtml).join(' ') + '</span>'); i = j; continue; }
+        }
+        parts.push(wordHtml(w));
+        i++;
+      }
+      var inner = parts.join(' ');
       return b.type === 'h2' ? '<h3 class="rh">' + inner + '</h3>' : '<p class="rp">' + inner + '</p>';
     }).join('');
     pageEl2.textContent = 'صفحة ' + ar(n) + ' من ' + ar(doc.pages.length);
@@ -354,6 +371,15 @@
 
   /* ---------- نص العدد: HTML أو نص عادي (من غير استخراج من الـPDF) ---------- */
   var DROP = ['SCRIPT', 'STYLE', 'LINK', 'IFRAME', 'OBJECT', 'EMBED', 'VIDEO', 'AUDIO', 'FORM', 'INPUT', 'BUTTON', 'NAV', 'FOOTER'];
+  /* تنظيف علامات التصميم اللي ملهاش معنى في النص */
+  var PIPES = /[|\u00A6\u2016\uFF5C\u2502\u2503\u2758]/g;
+  var LEADGLYPH = /^[\s\u2022\u00B7\u25C6\u25C7\u25AA\u25AB\u25CF\u25CB\u25A0\u25A1\u25BA\u25B6\u25C4\u2605\u2606\u2713\u2714\u2715\u2716\u2013\u2014\u2015\u2043\u2219\u00BB\u00AB\-*~]+/;
+  function cleanTxt(t) {
+    t = String(t || '').replace(PIPES, ' ').replace(/[\u200B-\u200F\u202A-\u202E\u2066-\u2069]/g, '');
+    t = t.replace(/\s+/g, ' ').trim();
+    t = t.replace(LEADGLYPH, '').trim();
+    return t;
+  }
   var BLOCKTAGS = /^(H1|H2|H3|H4|H5|H6|P|LI|UL|OL|TABLE|FIGURE|IMG|BLOCKQUOTE|HR|PRE|DIV)$/;
   function flattenBlocks(node, out) {
     var kids = Array.prototype.slice.call(node.children);
@@ -401,17 +427,17 @@
       if (!kids.length) return;
       kids.forEach(function (k) {
         if (/^(H1|H2|H3|H4|H5|H6)$/.test(k.tagName)) {
-          var t = (k.textContent || '').replace(/[|\u2502\uFF5C]/g, ' ').replace(/\s+/g, ' ').trim();
+          var t = cleanTxt(k.textContent);
           if (t) out.push({ type: 'h2', text: t });
           return;
         }
         if (/^(P|LI|BLOCKQUOTE|TD|TH|FIGCAPTION|PRE)$/.test(k.tagName)) {
-          var t2 = (k.textContent || '').replace(/\s+/g, ' ').trim();
+          var t2 = cleanTxt(k.textContent);
           if (t2) out.push({ type: 'p', text: t2 });
           return;
         }
         if (/^(UL|OL|TABLE|FIGURE|IMG|HR)$/.test(k.tagName)) {
-          var t3 = (k.textContent || '').replace(/\s+/g, ' ').trim();
+          var t3 = cleanTxt(k.textContent);
           if (t3) out.push({ type: 'p', text: t3 });
           return;
         }
@@ -435,7 +461,7 @@
   function textToDoc(txt, opt) {
     var blocks = [], buf = '';
     var push = function (t, type) {
-      t = String(t || '').replace(/\s+/g, ' ').trim();
+      t = cleanTxt(t);
       if (!t) return;
       blocks.push({ type: type || 'p', words: t.split(' ').map(function (w) { return { w: w, t0: 0, t1: 0 }; }) });
     };
@@ -1241,7 +1267,7 @@
     }
     secsEl.hidden = false;
     if (modeBtn) modeBtn.hidden = false;
-    fetch('sync/' + opt.sync + '.json?v=76')
+    fetch('sync/' + opt.sync + '.json?v=79')
       .then(function (r) { if (!r.ok) throw new Error('no sync'); return r.json(); })
       .then(function (d) {
         d.pdf = opt.pdf || '';
@@ -1295,7 +1321,7 @@
         paused: audio ? audio.paused : null, curPage: curPage };
     },
     probe: function (t) { return { pdfPage: pdfPageForTime(t), textPage: (words[findIdx(t)] || {}).page || null }; },
-    go: function (n) { showPdfPage(n); return n; },
+    go: function (n) { if (mode === 'pdf') showPdfPage(n); else renderPage(n); return n; },
     mode: function (m) { setMode(m); return mode; }
   };
 })();

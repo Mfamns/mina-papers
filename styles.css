@@ -177,11 +177,12 @@ body.has-audio .vfoot{padding-bottom:calc(58px + var(--safe-b))}
 .rbody{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:18px 18px 40px}
 .rpage{max-width:660px;margin:0 auto}
 .rp{font-family:"Amiri",Georgia,serif;font-size:19px;line-height:2.02;color:#EFE3CE;
-  text-align:justify;margin:0 0 16px;letter-spacing:0}
+  text-align:right;margin:0 0 16px;letter-spacing:0;word-spacing:normal;text-align-last:right;hyphens:none}
 .rh{font-family:"Amiri",Georgia,serif;font-size:20px;color:var(--gold);margin:22px 0 12px;
-  padding-inline-start:12px;border-inline-start:3px solid var(--gold);line-height:1.7}
+  padding-inline-start:0;border-inline-start:0;line-height:1.7}
 .rh:first-child{margin-top:0}
 .w{border-radius:5px;padding:1px 1px;transition:background .18s ease,color .18s ease}
+.lat{direction:ltr;unicode-bidi:isolate;white-space:nowrap}
 .w.cur{background:rgba(216,178,106,.24);color:#FFF8EA}
 .rloading{color:var(--muted);font-size:15px;text-align:center;padding:40px 10px}
 .rfoot{display:flex;align-items:center;justify-content:space-between;gap:10px;position:relative;z-index:5;
@@ -286,6 +287,11 @@ header.top,nav.filters,main,footer.foot{position:relative;z-index:1}
 .rpage.haslogo::after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:16px;
   background:linear-gradient(180deg,rgba(16,14,11,.62) 0%,rgba(16,14,11,.90) 22%,var(--paper,#100E0B) 40%)}
 .rpage>*{position:relative;z-index:1}
+/* لوجو البرنامج كعلامة مائية ورا النص */
+.rpage::before{content:"";position:fixed;left:50%;top:50%;width:min(72vw,340px);height:min(72vw,340px);
+  transform:translate(-50%,-50%);background:url("icon-512.png") center center/contain no-repeat;
+  opacity:.075;pointer-events:none;z-index:0}
+.reader.theme-day .rpage::before,.reader.theme-sepia .rpage::before{opacity:.11}
 .reader.theme-sepia{--paper:#FFFBF2}
 .reader.theme-night{--paper:#0E1A27}
 .reader.theme-day{--paper:#FFFFFF}
@@ -568,4 +574,4 @@ html.ui-sys body,html.ui-sys button,html.ui-sys input,html.ui-sys select{font-fa
 .rpage figcaption{font-size:.85em;color:var(--muted);margin-top:6px}
 .rpage.rframepage{padding:0;overflow:hidden}
 .rpage.rframepage iframe{background:#fff}
-.rpage .tk{color:#E8C98A;font-style:normal;font-weight:inherit}
+.rpage .tk{color:#B0675A;font-style:normal;font-weight:inherit}
