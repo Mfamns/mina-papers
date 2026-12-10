@@ -10,13 +10,13 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="جرايد مينا">
-<link rel="manifest" href="manifest.webmanifest?v=131">
+<link rel="manifest" href="manifest.webmanifest?v=135">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=131">
+<link rel="stylesheet" href="styles.css?v=135">
 </head>
 <body>
 <header class="top">
@@ -28,7 +28,6 @@
     </div>
   </div>
   <div class="top-actions">
-    <button class="install" type="button" data-ai="1">نماذج الذكاء</button>
     <button id="setBtn" class="install" type="button">إعدادات</button>
     <button id="tlBtn" class="install" type="button">تايم لاين</button>
     <button id="vgBtn" class="install" type="button">موجز الأخبار</button>
@@ -75,21 +74,11 @@
   <span id="updated"></span>
   <span class="dotsep">·</span>
   <span id="netState">متصل</span>
-  <span class="ver" id="verStamp">نسخة 131</span>
+  <span class="ver" id="verStamp">نسخة 135</span>
   <button id="refreshBtn" class="refresh" type="button">تحديث</button>
   <span id="grSpin" class="grspin" hidden aria-hidden="true"></span>
 </footer>
 
-<div id="aiPage" class="aipage" hidden>
-  <div class="tlbar"><button class="vbtn" type="button" id="aiBack" aria-label="رجوع">→</button><b>نماذج الذكاء الاصطناعي</b><span></span></div>
-  <div class="aibody">
-    <p class="aihint">اكتب سؤالك مرة واحدة، انسخه، وافتح أي نموذج — والصقه هناك. المواقع دي مجانية وبتفتح من غير تسجيل دخول.</p>
-    <textarea id="aiQ" class="aiq" rows="4" placeholder="اكتب سؤالك هنا…"></textarea>
-    <button id="aiCopy" class="btn primary aicopy" type="button">انسخ السؤال</button>
-    <div id="aiGrid" class="aigrid"></div>
-    <p class="aifoot">المواقع بتتفتح في تاب جديد لأنها بتمنع العرض جوه تطبيقات تانية.</p>
-  </div>
-</div>
 <div class="viewer" id="viewer" hidden>
   <div class="vbar">
     <button id="vClose" class="vbtn" aria-label="إغلاق">✕</button>
@@ -127,7 +116,13 @@
 <div id="appSheet" class="dlsheet" hidden><div class="dlbox" id="appSheetBox"></div></div>
 <div id="srcSheet" class="dlsheet" hidden><div class="dlbox" id="srcBox"></div></div>
 <div id="vgView" class="tlview" hidden>
-  <div class="tlbar"><b>موجز الأخبار</b><button id="vgClose" type="button" class="vbtn">✕</button></div>
+  <div class="tlbar"><b>موجز الأخبار</b><button id="aiToggle" type="button" class="vbtn aibtn">نماذج الذكاء</button><button id="vgClose" type="button" class="vbtn">✕</button></div>
+  <div id="aiBox" class="aibox" hidden>
+    <textarea id="aiQ" class="aiq" rows="3" placeholder="اكتب سؤالك هنا…"></textarea>
+    <button id="aiCopy" class="btn primary aicopy" type="button">انسخ السؤال</button>
+    <div id="aiGrid" class="aigrid"></div>
+    <p class="aifoot">المواقع بتتفتح في تاب جديد لأنها بتمنع العرض جوه تطبيقات تانية.</p>
+  </div>
   <div class="vgrefbar"><button id="vgRefresh" type="button" class="vbtn">تحديث</button></div>
   <div class="vghint">فيديوهات النشرات والجرايد — الدوسة بتفتح الفيديو على تيك توك.</div>
   <div id="ttStrip" hidden></div>
@@ -166,8 +161,8 @@
   <button id="tabTl" class="tab" type="button"><i>&#9672;</i><span>التايم لاين</span></button>
   <button id="tabVg" class="tab" type="button"><i>&#9654;</i><span>موجز الأخبار</span></button>
 </nav>
-<script src="pdf.min.js?v=131"></script>
-<script src="sync.js?v=131"></script>
-<script src="app.js?v=131"></script>
+<script src="pdf.min.js?v=135"></script>
+<script src="sync.js?v=135"></script>
+<script src="app.js?v=135"></script>
 </body>
 </html>

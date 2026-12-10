@@ -816,3 +816,12 @@ button.ttrow{width:100%;font:inherit;color:inherit;text-align:start;background:n
 
 .aipage[hidden]{display:none!important}
 .aicopy{max-height:56px}
+
+/* ترتيب شريط الموجز مع زر نماذج الذكاء (ميحصلش تداخل) */
+.tlbar{gap:8px;align-items:center}
+.tlbar b{flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tlbar .vbtn,.tlbar .aibtn{flex:0 0 auto}
+.aibtn{margin:0;white-space:nowrap;font-size:11.5px;padding:5px 9px;line-height:1.2}
+.aibox{margin-top:8px}
+/* زر نصّي لازم width:auto (الـ.vbtn ٣٨×٣٨ بتحشر النص) */
+.aibtn{width:auto!important;height:auto!important;display:inline-block!important;padding:7px 12px!important;font-size:12px!important}

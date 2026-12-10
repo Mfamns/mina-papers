@@ -10,7 +10,7 @@
     });
   };
 
-  if (window.pdfjsLib) { pdfjsLib.GlobalWorkerOptions.workerSrc = 'pdf.worker.min.js?v=131'; }
+  if (window.pdfjsLib) { pdfjsLib.GlobalWorkerOptions.workerSrc = 'pdf.worker.min.js?v=135'; }
 
   var DATA = { sections: [], issues: [] };
   var HOURLY_INDEX = 'docs/hourly/index.json';
@@ -194,8 +194,8 @@
     { n: 'Perplexity', u: 'https://www.perplexity.ai/', d: 'بيدوّر في الويب وبيجيب مصادر مع الإجابة', tag: 'بحث' },
     { n: 'Copilot', u: 'https://copilot.microsoft.com/', d: 'نموذج مايكروسوفت، بيفتح للاستخدام الأساسي', tag: '' }
   ];
-  function aiOpen() {
-    var p = $('#aiPage'); if (!p) return;
+  function aiToggle() {
+    var box = $('#aiBox'); if (!box) return;
     if (!$('#aiGrid').children.length) {
       $('#aiGrid').innerHTML = AISITES.map(function (s) {
         return '<a class="aicard" href="' + s.u + '" target="_blank" rel="noopener">' +
@@ -203,13 +203,12 @@
           '<small>' + s.d + '</small><span class="aigo">افتح</span></a>';
       }).join('');
     }
-    p.hidden = false; document.documentElement.style.overflow = 'hidden';
+    box.hidden = !box.hidden;
+    var t = $('#aiToggle'); if (t) t.classList.toggle('on', !box.hidden);
   }
-  function aiClose() { var p = $('#aiPage'); if (p) p.hidden = true; document.documentElement.style.overflow = ''; }
   document.addEventListener('click', function (e) {
     if (!e.target.closest) return;
-    if (e.target.closest('[data-ai]')) { e.preventDefault(); aiOpen(); return; }
-    if (e.target.closest('#aiBack')) { e.preventDefault(); aiClose(); return; }
+    if (e.target.closest('#aiToggle')) { e.preventDefault(); aiToggle(); return; }
     if (e.target.closest('#aiCopy')) {
       var q = ($('#aiQ').value || '').trim();
       if (!q) { toastApp('اكتب سؤالك الأول'); return; }
@@ -2054,7 +2053,7 @@
       location.reload();
     });
     window.addEventListener('load', function () {
-      navigator.serviceWorker.register('sw.js?v=131').then(function (reg) {
+      navigator.serviceWorker.register('sw.js?v=135').then(function (reg) {
         swReg = reg;
         if (reg.waiting && navigator.serviceWorker.controller) { $('#updateBar').hidden = false; }
         reg.addEventListener('updatefound', function () {
@@ -2074,7 +2073,7 @@
 
 
   /* ---------- كشف النسخة الجديدة بدون ما يقفل ويفتح ---------- */
-  var APP_CACHE = 'mina-papers-v131', UPD_BUSY = false, UPD_SEEN = '';
+  var APP_CACHE = 'mina-papers-v135', UPD_BUSY = false, UPD_SEEN = '';
   function readerOpen() { var r = document.getElementById('reader'); return !!(r && !r.hidden); }
   function idleNow() { return !readerOpen() && audio.paused && !document.querySelector('.dlprog:not([hidden])'); }
   function pollVersion(fromForeground) {
