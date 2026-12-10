@@ -732,7 +732,7 @@
     var done = false;
     var once = function () {
       if (done) return; done = true;
-      audio.removeEventListener('playing', once);
+      audio.removeEventListener('pause', once); audio.removeEventListener('ended', once);
       if (!netCheap()) return;                 /* على بيانات الموبايل منكاشش خالص */
       caches.open('mina-audio').then(function (c) {
         c.match(url).then(function (hit) {
@@ -741,7 +741,7 @@
         });
       }).catch(function () {});
     };
-    audio.addEventListener('playing', once);
+    audio.addEventListener('pause', once); audio.addEventListener('ended', once);
   }
   function setAudio(url) {
     audio.src = url;
@@ -1287,7 +1287,7 @@
     }
     secsEl.hidden = false;
     if (modeBtn) modeBtn.hidden = false;
-    fetch('sync/' + opt.sync + '.json?v=81')
+    fetch('sync/' + opt.sync + '.json?v=82')
       .then(function (r) { if (!r.ok) throw new Error('no sync'); return r.json(); })
       .then(function (d) {
         d.pdf = opt.pdf || '';
