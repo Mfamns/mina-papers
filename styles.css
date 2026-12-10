@@ -639,15 +639,21 @@ a.vgrow .vgmeta{flex:1;min-width:0}
 a.vgrow .vgmeta b{display:block;font-size:13px;line-height:1.5;white-space:normal;word-break:break-word}
 
 /* ===== اللوجو المتحرك (١١ ديسمبر ٠٠:٣٠) — CSS بس، transform/filter يعني GPU ومش بيسخّن ===== */
-@keyframes mp-spin{0%,100%{transform:perspective(700px) rotateY(0deg) rotateX(0deg)}
+@-webkit-keyframes mp-spin{0%,100%{transform:perspective(700px) rotateY(0deg) rotateX(0deg)}
   35%{transform:perspective(700px) rotateY(-15deg) rotateX(4deg)}
   70%{transform:perspective(700px) rotateY(13deg) rotateX(-3deg)}}
-@keyframes mp-halo{0%,100%{filter:drop-shadow(0 0 4px rgba(216,178,106,.35)) drop-shadow(0 0 12px rgba(216,178,106,.16))}
+@-webkit-keyframes mp-halo{0%,100%{filter:drop-shadow(0 0 4px rgba(216,178,106,.35)) drop-shadow(0 0 12px rgba(216,178,106,.16))}
   50%{filter:drop-shadow(0 0 10px rgba(240,217,168,.62)) drop-shadow(0 0 26px rgba(216,178,106,.34))}}
 .top .mark{animation:mp-spin 9s ease-in-out infinite,mp-halo 4.5s ease-in-out infinite;
   transform-origin:50% 50%;will-change:transform,filter;backface-visibility:hidden}
 .wmkbg img{animation:mp-halo 7s ease-in-out infinite;will-change:filter}
-@media (prefers-reduced-motion:reduce){.top .mark,.wmkbg img{animation:none}}
+/* تقليل الحركة: منوقفش اللفة (مينا طلبها صريح) — نخليها أبطأ وأهدى */
+@media (prefers-reduced-motion:reduce){
+  .top .mark{animation:mp-spin 14s ease-in-out infinite,mp-halo 9s ease-in-out infinite;
+    -webkit-animation:mp-spin 14s ease-in-out infinite,mp-halo 9s ease-in-out infinite;will-change:auto}
+  .wmkbg img{animation:mp-halo 12s ease-in-out infinite;-webkit-animation:mp-halo 12s ease-in-out infinite;will-change:auto}
+  .rp-ripple{display:none}
+}
 
 /* ===== لمسة: فقاعة ذهبية من نقطة اللمس + تصغير بسيط ===== */
 .rp-host{position:relative;overflow:hidden}
@@ -726,3 +732,20 @@ button.ttrow{width:100%;font:inherit;color:inherit;text-align:start;background:n
 /* قاعدة القراية: كل سطح فيه نص معتم بما يكفي على ٣٦٠ */
 .card,.row,.seccard{background-color:var(--panel)}
 .card{background-color:transparent}
+
+/* نسخ قياسية + بادئة سفاري لنفس الفريمات */
+@keyframes mp-spin{0%,100%{transform:perspective(700px) rotateY(0deg) rotateX(0deg)}
+  35%{transform:perspective(700px) rotateY(-15deg) rotateX(4deg)}
+  70%{transform:perspective(700px) rotateY(13deg) rotateX(-3deg)}}
+@keyframes mp-halo{0%,100%{filter:drop-shadow(0 0 4px rgba(216,178,106,.35)) drop-shadow(0 0 12px rgba(216,178,106,.16))}
+  50%{filter:drop-shadow(0 0 10px rgba(240,217,168,.62)) drop-shadow(0 0 26px rgba(216,178,106,.34))}}
+.top .mark{-webkit-animation:mp-spin 9s ease-in-out infinite,mp-halo 4.5s ease-in-out infinite;
+  -webkit-backface-visibility:hidden;-webkit-transform-origin:50% 50%}
+.wmkbg img{-webkit-animation:mp-halo 7s ease-in-out infinite}
+
+/* آخر القاعدة: تحت «تقليل الحركة» اللفة تفضل شغالة أبطأ (١٢-١٦ ثانية) — طلب مينا صريح */
+@media (prefers-reduced-motion:reduce){
+  .top .mark{animation:mp-spin 14s ease-in-out infinite,mp-halo 9s ease-in-out infinite;
+    -webkit-animation:mp-spin 14s ease-in-out infinite,mp-halo 9s ease-in-out infinite}
+  .wmkbg img{animation:mp-halo 12s ease-in-out infinite;-webkit-animation:mp-halo 12s ease-in-out infinite}
+}
