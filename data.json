@@ -3,8 +3,8 @@
     "name": "جرايد مينا",
     "tagline": "كل أعدادك اليومية في مكان واحد"
   },
-  "updated": "2026-12-10T11:37:19",
-  "updatedLabel": "١٠ ديسمبر ٢٠٢٦ · ١١:٣٧ ص",
+  "updated": "2026-12-10T11:45:07",
+  "updatedLabel": "١٠ ديسمبر ٢٠٢٦ · ١١:٤٥ ص",
   "sections": [
     {
       "id": "daily",
@@ -73,5 +73,26 @@
       "logo": "logo-hymn.png"
     }
   ],
-  "issues": []
+  "issues": [
+    {
+      "id": "spiritual-2026-12-12",
+      "section": "spiritual",
+      "date": "2026-12-12",
+      "label": "السبت ١٢ ديسمبر ٢٠٢٦",
+      "title": "العدد الخامس",
+      "pdf": "spiritual-2026-12-12.pdf",
+      "audio": "spiritual-2026-12-12.mp3",
+      "pages": 17
+    },
+    {
+      "id": "spiritual-2026-12-11",
+      "section": "spiritual",
+      "date": "2026-12-11",
+      "label": "الجمعة ١١ ديسمبر ٢٠٢٦",
+      "title": "العدد الرابع",
+      "pdf": "spiritual-2026-12-11.pdf",
+      "audio": "spiritual-2026-12-11.mp3",
+      "pages": 16
+    }
+  ]
 }

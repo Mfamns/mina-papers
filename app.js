@@ -220,7 +220,7 @@
     if (pdfDoc) { try { pdfDoc.destroy(); } catch (e) {} pdfDoc = null; }
     var want = issue.id;
     loadingIssue = want;
-    pdfjsLib.getDocument({ url: issue.pdf }).promise.then(function (doc) {
+    pdfjsLib.getDocument({ url: issue.pdf, disableFontFace: true }).promise.then(function (doc) {
       if (loadingIssue !== want) { doc.destroy(); return; }
       pdfDoc = doc;
       $('#vRange').max = doc.numPages;
