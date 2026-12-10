@@ -1,12 +1,13 @@
-const CACHE = 'mina-papers-v71';
+const CACHE = 'mina-papers-v73';
 const FEED_CACHE = 'mina-feed-v1';
-const SHELL = ['./', './index.html', './styles.css?v=71', './app.js?v=71', './sync.js?v=71', './manifest.webmanifest?v=71',
-  './pdf.min.js?v=71', './pdf.worker.min.js?v=71',
+const SHELL = ['./', './index.html', './styles.css?v=73', './app.js?v=73', './sync.js?v=73', './manifest.webmanifest?v=73',
+  './pdf.min.js?v=73', './pdf.worker.min.js?v=73',
   './icon-192.png', './mark-96.png', './icon-512.png', './favicon.svg', './apple-touch-icon.png',
   './logo-daily.png', './logo-church.png', './logo-science.png', './logo-economy.png', './logo-spiritual.png', './logo-hymn.png'];
 
 self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));
+  /* مفيش skipWaiting هنا: النسخة الجديدة بتستنى لحد ما مينا يدوس «تحديث» */
+  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)));
 });
 
 self.addEventListener('activate', (e) => {

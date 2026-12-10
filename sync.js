@@ -1020,25 +1020,33 @@
       setTimeout(fin, 2500);
     });
   }
-  var frameScale = 1;
+  var frameScale = 1, frameW = 1;
   /* يظبط عرض الصفحة على عرض الشاشة — العدد اللي عرضه ثابت (mm) بيتصغّر عشان ما يتقصّش */
   function frameFit() {
     try {
-      var d = frameEl.contentDocument, w = frameEl.contentWindow;
+      var d = frameEl.contentDocument;
       if (!d || !d.body) return;
-      var W = Math.max(d.documentElement.scrollWidth || 0, d.body.scrollWidth || 0, 1);
+      var de = d.documentElement, b = d.body;
+      de.style.zoom = '';
+      b.style.transform = '';
       var fw = frameEl.clientWidth || pageEl.clientWidth || 360;
+      /* بنقيس اتحاد كل العناصر — مش scrollWidth — عشان الأعمدة اللي بره الصندوق */
+      var minL = 0, maxR = 0, i = 0, els = b.querySelectorAll('*');
+      for (i = 0; i < els.length; i++) {
+        var r = els[i].getBoundingClientRect();
+        if (!r.width && !r.height) continue;
+        if (r.left < minL) minL = r.left;
+        if (r.right > maxR) maxR = r.right;
+      }
+      var W = Math.max(maxR - minL, b.scrollWidth || 0, 1);
       var f = Math.min(1, fw / W);
       frameScale = f > 0 ? f : 1;
-      d.documentElement.style.overflow = 'hidden';
-      d.body.style.overflow = 'hidden';
-      d.body.style.margin = '0';
-      if (f < 0.999) {
-        /* zoom بيصغّر التخطيط نفسه — مش transform — فمفيش أي جزء بيطلع بره الشاشة */
-        d.documentElement.style.zoom = String(f);
-        d.documentElement.style.transform = '';
-        d.body.style.transform = '';
-      }
+      de.style.overflow = 'hidden';
+      b.style.overflow = 'hidden';
+      b.style.margin = '0';
+      b.style.transformOrigin = '0 0';
+      b.style.transform = 'translate(' + (-minL) + 'px,0) scale(' + frameScale + ')';
+      frameW = W;
     } catch (e) { frameScale = 1; }
   }
   function frameCount() {
@@ -1136,7 +1144,7 @@
     }
     secsEl.hidden = false;
     if (modeBtn) modeBtn.hidden = false;
-    fetch('sync/' + opt.sync + '.json?v=71')
+    fetch('sync/' + opt.sync + '.json?v=73')
       .then(function (r) { if (!r.ok) throw new Error('no sync'); return r.json(); })
       .then(function (d) {
         d.pdf = opt.pdf || '';

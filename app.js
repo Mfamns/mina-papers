@@ -10,7 +10,7 @@
     });
   };
 
-  if (window.pdfjsLib) { pdfjsLib.GlobalWorkerOptions.workerSrc = 'pdf.worker.min.js?v=71'; }
+  if (window.pdfjsLib) { pdfjsLib.GlobalWorkerOptions.workerSrc = 'pdf.worker.min.js?v=73'; }
 
   var DATA = { sections: [], issues: [] };
   var HOURLY_INDEX = 'docs/hourly/index.json';
@@ -1760,9 +1760,11 @@
   }
 
   $('#refreshBtn').addEventListener('click', function () { checkForNew().then(function () { toastApp('اتفحص: ' + hhmm(new Date())); }); });
+  /* «تحديث» هو الطريق الوحيد لتغيير النسخة */
   $('#updateNow').addEventListener('click', function () {
     var w = swReg && swReg.waiting;
-    if (w) { w.postMessage({ type: 'SKIP_WAITING' }); }
+    $('#updateBar').hidden = true;
+    if (w) { w.postMessage({ type: 'SKIP_WAITING' }); setTimeout(function () { location.reload(); }, 1500); }
     else { clearAndReload(); }
   });
 
@@ -1774,7 +1776,7 @@
       location.reload();
     });
     window.addEventListener('load', function () {
-      navigator.serviceWorker.register('sw.js?v=71').then(function (reg) {
+      navigator.serviceWorker.register('sw.js?v=73').then(function (reg) {
         swReg = reg;
         if (reg.waiting && navigator.serviceWorker.controller) { $('#updateBar').hidden = false; }
         reg.addEventListener('updatefound', function () {
@@ -1791,7 +1793,7 @@
 
 
   /* ---------- كشف النسخة الجديدة بدون ما يقفل ويفتح ---------- */
-  var APP_CACHE = 'mina-papers-v71', UPD_BUSY = false, UPD_SEEN = '';
+  var APP_CACHE = 'mina-papers-v73', UPD_BUSY = false, UPD_SEEN = '';
   function readerOpen() { var r = document.getElementById('reader'); return !!(r && !r.hidden); }
   function idleNow() { return !readerOpen() && audio.paused && !document.querySelector('.dlprog:not([hidden])'); }
   function pollVersion(fromForeground) {
@@ -1804,10 +1806,11 @@
       var bar = $('#updateBar');
       bar.querySelector('span').textContent = 'فيه نسخة جديدة (' + ar(m[1]) + ') من التطبيق';
       bar.hidden = false;
-      if (fromForeground && idleNow()) { toastApp('بيتحدّث للنسخة ' + ar(m[1]) + '…'); setTimeout(clearAndReload, 700); }
+      /* مفيش تحديث تلقائي: النسخة الجديدة بتستنى لحد ما يدوس «تحديث» بنفسه */
+      void fromForeground;
     }).catch(function () {}).then(function () { UPD_BUSY = false; });
   }
-  document.addEventListener('visibilitychange', function () { if (!document.hidden) pollVersion(true); });
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) pollVersion(false); });
   window.addEventListener('online', function () { pollVersion(false); });
   setInterval(function () { if (!document.hidden) pollVersion(false); }, 60000);
   setTimeout(function () { pollVersion(false); }, 4000);
