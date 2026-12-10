@@ -82,6 +82,13 @@
         "accent": "#4F6B68"
       },
       "logo": "logo-hymn.png"
+    },
+    {
+      "id": "culture",
+      "short": "الثقافية",
+      "name": "الثقافية",
+      "color": "#B07A5A",
+      "color2": "#7A4E33"
     }
   ],
   "issues": [
@@ -106,6 +113,16 @@
       "pdf": "spiritual-2026-12-12.pdf",
       "audio": "spiritual-2026-12-12.mp3",
       "pages": 17
+    },
+    {
+      "id": "hymn-2026-12-12",
+      "section": "hymn",
+      "date": "2026-12-12",
+      "label": "السبت ١٢ ديسمبر ٢٠٢٦",
+      "title": "العدد الرابع",
+      "pdf": "hymn-2026-12-12.pdf",
+      "pages": 14,
+      "publishAt": "2026-12-12T05:00:00+02:00"
     },
     {
       "id": "spiritual-2026-12-11",
@@ -144,7 +161,7 @@
       "date": "2026-12-10",
       "label": "الخميس ١٠ ديسمبر ٢٠٢٦",
       "title": "العدد الثالث",
-      "pdf": "church-2026-12-10-v2.pdf",
+      "pdf": "church-2026-12-10-v3.pdf",
       "audio": "church-2026-12-10.mp3",
       "pages": 7
     },
@@ -177,6 +194,24 @@
       "pdf": "tech-2026-12-10.pdf",
       "audio": "tech-2026-12-10.mp3",
       "pages": 7
+    },
+    {
+      "id": "hymn-2026-12-10",
+      "section": "hymn",
+      "date": "2026-12-10",
+      "label": "الخميس ١٠ ديسمبر ٢٠٢٦",
+      "title": "العدد الثاني",
+      "pdf": "hymn-2026-12-10.pdf",
+      "pages": 14
+    },
+    {
+      "id": "culture-2026-12-09",
+      "section": "culture",
+      "date": "2026-12-09",
+      "label": "الأربعاء ٩ ديسمبر ٢٠٢٦",
+      "title": "العدد الثاني",
+      "pdf": "culture-2026-12-09.pdf",
+      "pages": 3
     }
   ]
 }
