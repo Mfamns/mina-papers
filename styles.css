@@ -681,7 +681,7 @@ a.vgrow .vgmeta b{display:block;font-size:13px;line-height:1.5;white-space:norma
     -webkit-backdrop-filter:blur(14px) saturate(1.15);backdrop-filter:blur(14px) saturate(1.15)}
   .vgrow,.sitem,.dlrow{background:linear-gradient(180deg,rgba(255,255,255,.045),rgba(255,255,255,.015));
     -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
-  .card{background-image:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,0))}
+  .card{background-image:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,0)),linear-gradient(165deg,var(--panel-2),var(--panel))}
 }
 /* موبايل قديم/توفير طاقة: شيل البلور ورجّع الحدود بس */
 @media (prefers-reduced-motion:reduce){.card,.row,.vbtn,.install{transition:none}}
@@ -715,3 +715,14 @@ button.ttrow{width:100%;font:inherit;color:inherit;text-align:start;background:n
 .grspin[hidden]{display:none}
 @keyframes grspin{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){.grspin{animation-duration:1.6s}}
+
+/* العلامة الكبيرة: في منطقة الهيدر بس وبتختفي قبل الكروت — مفيش نص فوقها (١١ ديسمبر) */
+.wmkbg{justify-content:flex-start;padding-top:calc(6px + env(safe-area-inset-top));padding-bottom:0;
+  -webkit-mask-image:linear-gradient(180deg,#000 0,#000 86px,rgba(0,0,0,.28) 150px,transparent 205px);
+  mask-image:linear-gradient(180deg,#000 0,#000 86px,rgba(0,0,0,.28) 150px,transparent 205px)}
+.wmkbg img{width:min(34vw,132px);opacity:.15}
+.wmkbg span{font-size:min(5.4vw,20px);opacity:.20;letter-spacing:4px}
+@media(max-width:360px){.wmkbg img{width:min(34vw,120px);opacity:.15}}
+/* قاعدة القراية: كل سطح فيه نص معتم بما يكفي على ٣٦٠ */
+.card,.row,.seccard{background-color:var(--panel)}
+.card{background-color:transparent}
