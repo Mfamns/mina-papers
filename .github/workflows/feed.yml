@@ -2,7 +2,8 @@ name: تحديث الموجز (فيسبوك + تيليجرام)
 
 on:
   schedule:
-    - cron: '7,37 * * * *'   # كل ساعة
+    - cron: '*/5 * * * *'   # كل ساعة
+    - cron: '2,12,22,32,42,52 * * * *'
   workflow_dispatch:
 
 permissions:
@@ -19,7 +20,7 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: تجهيز ffmpeg
-        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+        run: which ffmpeg || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
 
       - name: تحويل مخرجات متابع الصفحات لـ feed.json
         run: python3 scripts/ingest_pages.py
