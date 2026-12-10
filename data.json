@@ -1,248 +1,268 @@
 {
-  "site": {
-    "name": "جرايد مينا",
-    "tagline": "كل أعدادك اليومية في مكان واحد"
+ "site": {
+  "name": "جرايد مينا",
+  "tagline": "كل أعدادك اليومية في مكان واحد"
+ },
+ "updated": "2026-12-10T21:13:30",
+ "updatedLabel": "١٠ ديسمبر ٢٠٢٦ · ٩:١٣ م",
+ "sections": [
+  {
+   "id": "daily",
+   "name": "أخبار مينا اليومية",
+   "short": "اليومية",
+   "color": "#D8B26A",
+   "colors": {
+    "primary": "#D8B26A",
+    "accent": "#8A6A33"
+   },
+   "logo": "logo-daily.png"
   },
-  "updated": "2026-12-10T21:13:30",
-  "updatedLabel": "١٠ ديسمبر ٢٠٢٦ · ٩:١٣ م",
-  "sections": [
-    {
-      "id": "daily",
-      "name": "أخبار مينا اليومية",
-      "short": "اليومية",
-      "color": "#D8B26A",
-      "colors": {
-        "primary": "#D8B26A",
-        "accent": "#8A6A33"
-      },
-      "logo": "logo-daily.png"
-    },
-    {
-      "id": "church",
-      "name": "أخبار الكنيسة اليومية",
-      "short": "الكنيسة",
-      "color": "#B0675A",
-      "colors": {
-        "primary": "#B0675A",
-        "accent": "#7A3F35"
-      },
-      "logo": "logo-church.png"
-    },
-    {
-      "id": "science",
-      "name": "نشرة مينا العلمية",
-      "short": "العلوم",
-      "color": "#8C9A7B",
-      "colors": {
-        "primary": "#8C9A7B",
-        "accent": "#5F6B52"
-      },
-      "logo": "logo-science.png"
-    },
-    {
-      "id": "tech",
-      "name": "أخبار العلوم والتكنولوجيا",
-      "short": "تكنولوجيا",
-      "color": "#8E3B3B",
-      "colors": {
-        "primary": "#8E3B3B",
-        "accent": "#5E2222"
-      },
-      "logo": "logo-tech.png"
-    },
-    {
-      "id": "economy",
-      "name": "ملخص الاقتصاد",
-      "short": "الاقتصاد",
-      "color": "#B98A5C",
-      "colors": {
-        "primary": "#B98A5C",
-        "accent": "#7E5A34"
-      },
-      "logo": "logo-economy.png"
-    },
-    {
-      "id": "spiritual",
-      "name": "النشرة الروحية من القراءات",
-      "short": "الروحية",
-      "color": "#C9B79A",
-      "colors": {
-        "primary": "#C9B79A",
-        "accent": "#8E7A5C"
-      },
-      "logo": "logo-spiritual.png"
-    },
-    {
-      "id": "hymn",
-      "name": "نشرة لحن اليوم",
-      "short": "اللحن",
-      "color": "#7E9A96",
-      "colors": {
-        "primary": "#7E9A96",
-        "accent": "#4F6B68"
-      },
-      "logo": "logo-hymn.png"
-    },
-    {
-      "id": "culture",
-      "short": "الثقافية",
-      "name": "الثقافية",
-      "color": "#B07A5A",
-      "color2": "#7A4E33"
-    },
-    {
-      "id": "hourly",
-      "name": "أخبار صفحات الفيسبوك - مينا ساعة",
-      "short": "مينا ساعة",
-      "color": "#6F86A6",
-      "colors": {
-        "primary": "#6F86A6",
-        "accent": "#42566F"
-      },
-      "alwaysShow": true
-    }
-  ],
-  "issues": [
-    {
-      "id": "spiritual-2026-12-13",
-      "section": "spiritual",
-      "date": "2026-12-13",
-      "label": "الأحد ١٣ ديسمبر ٢٠٢٦",
-      "title": "العدد السادس",
-      "pdf": "spiritual-2026-12-13.pdf",
-      "audio": "spiritual-2026-12-13.mp3",
-      "pages": 16,
-      "sync": "spiritual-2026-12-13",
-      "publishAt": "2026-12-13T05:00:00+02:00",
-      "text": "text/spiritual-2026-12-13.html"
-    },
-    {
-      "id": "spiritual-2026-12-12",
-      "section": "spiritual",
-      "date": "2026-12-12",
-      "label": "السبت ١٢ ديسمبر ٢٠٢٦",
-      "title": "العدد الخامس",
-      "pdf": "spiritual-2026-12-12.pdf",
-      "audio": "spiritual-2026-12-12.mp3",
-      "pages": 17,
-      "text": "text/spiritual-2026-12-12.html"
-    },
-    {
-      "id": "hymn-2026-12-12",
-      "section": "hymn",
-      "date": "2026-12-12",
-      "label": "السبت ١٢ ديسمبر ٢٠٢٦",
-      "title": "العدد الرابع",
-      "pdf": "hymn-2026-12-12.pdf",
-      "pages": 14,
-      "publishAt": "2026-12-12T05:00:00+02:00",
-      "text": "text/hymn-2026-12-12.html"
-    },
-    {
-      "id": "spiritual-2026-12-11",
-      "section": "spiritual",
-      "date": "2026-12-11",
-      "label": "الجمعة ١١ ديسمبر ٢٠٢٦",
-      "title": "العدد الرابع",
-      "pdf": "spiritual-2026-12-11.pdf",
-      "audio": "spiritual-2026-12-11.mp3",
-      "pages": 16,
-      "text": "text/spiritual-2026-12-11.html"
-    },
-    {
-      "id": "hymn-2026-12-11",
-      "section": "hymn",
-      "date": "2026-12-11",
-      "label": "الجمعة ١١ ديسمبر ٢٠٢٦",
-      "title": "العدد الثالث",
-      "pdf": "hymn-2026-12-11.pdf",
-      "audio": "",
-      "pages": 12,
-      "publishAt": "2026-12-11T18:00:00+02:00",
-      "text": "text/hymn-2026-12-11.html"
-    },
-    {
-      "id": "daily-2026-12-10",
-      "section": "daily",
-      "date": "2026-12-10",
-      "label": "الخميس ١٠ ديسمبر ٢٠٢٦",
-      "title": "العدد الرابع",
-      "pdf": "daily-2026-12-10.pdf",
-      "audio": "daily-2026-12-10.mp3",
-      "pages": 15,
-      "text": "text/daily-2026-12-10.html"
-    },
-    {
-      "id": "church-2026-12-10",
-      "section": "church",
-      "date": "2026-12-10",
-      "label": "الخميس ١٠ ديسمبر ٢٠٢٦",
-      "title": "العدد الثالث",
-      "pdf": "church-2026-12-10-v3.pdf",
-      "audio": "church-2026-12-10.mp3",
-      "pages": 7,
-      "text": "text/church-2026-12-10.html"
-    },
-    {
-      "id": "economy-2026-12-10",
-      "section": "economy",
-      "date": "2026-12-10",
-      "label": "الخميس ١٠ ديسمبر ٢٠٢٦",
-      "title": "العدد الثالث",
-      "pdf": "economy-2026-12-10.pdf",
-      "audio": "economy-2026-12-10.mp3",
-      "pages": 5
-    },
-    {
-      "id": "science-2026-12-10",
-      "section": "science",
-      "date": "2026-12-10",
-      "label": "الخميس ١٠ ديسمبر ٢٠٢٦",
-      "title": "العدد الثالث",
-      "pdf": "science-2026-12-10.pdf",
-      "audio": "science-2026-12-10.mp3",
-      "pages": 12,
-      "text": "text/science-2026-12-10.html"
-    },
-    {
-      "id": "tech-2026-12-10",
-      "section": "tech",
-      "date": "2026-12-10",
-      "label": "الخميس ١٠ ديسمبر ٢٠٢٦",
-      "title": "العدد الثالث",
-      "pdf": "tech-2026-12-10.pdf",
-      "audio": "tech-2026-12-10.mp3",
-      "pages": 7,
-      "text": "text/tech-2026-12-10.html"
-    },
-    {
-      "id": "hymn-2026-12-10",
-      "section": "hymn",
-      "date": "2026-12-10",
-      "label": "الخميس ١٠ ديسمبر ٢٠٢٦",
-      "title": "العدد الثاني",
-      "pdf": "hymn-2026-12-10.pdf",
-      "pages": 14,
-      "text": "text/hymn-2026-12-10.html"
-    },
-    {
-      "id": "culture-2026-12-10",
-      "section": "culture",
-      "date": "2026-12-10",
-      "label": "الخميس ١٠ ديسمبر ٢٠٢٦",
-      "title": "العدد ٣",
-      "pdf": "culture-2026-12-10.pdf",
-      "audio": "",
-      "pages": 3
-    },
-    {
-      "id": "culture-2026-12-09",
-      "section": "culture",
-      "date": "2026-12-09",
-      "label": "الأربعاء ٩ ديسمبر ٢٠٢٦",
-      "title": "العدد الثاني",
-      "pdf": "culture-2026-12-09.pdf",
-      "pages": 3
-    }
-  ]
+  {
+   "id": "church",
+   "name": "أخبار الكنيسة اليومية",
+   "short": "الكنيسة",
+   "color": "#B0675A",
+   "colors": {
+    "primary": "#B0675A",
+    "accent": "#7A3F35"
+   },
+   "logo": "logo-church.png"
+  },
+  {
+   "id": "science",
+   "name": "نشرة مينا العلمية",
+   "short": "العلوم",
+   "color": "#8C9A7B",
+   "colors": {
+    "primary": "#8C9A7B",
+    "accent": "#5F6B52"
+   },
+   "logo": "logo-science.png"
+  },
+  {
+   "id": "tech",
+   "name": "أخبار العلوم والتكنولوجيا",
+   "short": "تكنولوجيا",
+   "color": "#8E3B3B",
+   "colors": {
+    "primary": "#8E3B3B",
+    "accent": "#5E2222"
+   },
+   "logo": "logo-tech.png"
+  },
+  {
+   "id": "economy",
+   "name": "ملخص الاقتصاد",
+   "short": "الاقتصاد",
+   "color": "#B98A5C",
+   "colors": {
+    "primary": "#B98A5C",
+    "accent": "#7E5A34"
+   },
+   "logo": "logo-economy.png"
+  },
+  {
+   "id": "spiritual",
+   "name": "النشرة الروحية من القراءات",
+   "short": "الروحية",
+   "color": "#C9B79A",
+   "colors": {
+    "primary": "#C9B79A",
+    "accent": "#8E7A5C"
+   },
+   "logo": "logo-spiritual.png"
+  },
+  {
+   "id": "hymn",
+   "name": "نشرة لحن اليوم",
+   "short": "اللحن",
+   "color": "#7E9A96",
+   "colors": {
+    "primary": "#7E9A96",
+    "accent": "#4F6B68"
+   },
+   "logo": "logo-hymn.png"
+  },
+  {
+   "id": "culture",
+   "short": "الثقافية",
+   "name": "الثقافية",
+   "color": "#B07A5A",
+   "color2": "#7A4E33"
+  },
+  {
+   "id": "hourly",
+   "name": "أخبار صفحات الفيسبوك - مينا ساعة",
+   "short": "مينا ساعة",
+   "color": "#6F86A6",
+   "colors": {
+    "primary": "#6F86A6",
+    "accent": "#42566F"
+   },
+   "alwaysShow": true
+  }
+ ],
+ "issues": [
+  {
+   "id": "hymn-2026-12-13",
+   "section": "hymn",
+   "date": "2026-12-13",
+   "label": "الأحد ١٣ ديسمبر ٢٠٢٦",
+   "title": "العدد الخامس",
+   "pdf": "hymn-2026-12-13.pdf",
+   "audio": "",
+   "pages": 33
+  },
+  {
+   "id": "spiritual-2026-12-14",
+   "section": "spiritual",
+   "date": "2026-12-14",
+   "label": "الأحد ١٤ ديسمبر ٢٠٢٦",
+   "title": "العدد السابع",
+   "pdf": "spiritual-2026-12-14.pdf",
+   "audio": "",
+   "pages": 16
+  },
+  {
+   "id": "spiritual-2026-12-13",
+   "section": "spiritual",
+   "date": "2026-12-13",
+   "label": "الأحد ١٣ ديسمبر ٢٠٢٦",
+   "title": "العدد السادس",
+   "pdf": "spiritual-2026-12-13.pdf",
+   "audio": "spiritual-2026-12-13.mp3",
+   "pages": 16,
+   "sync": "spiritual-2026-12-13",
+   "publishAt": "2026-12-13T05:00:00+02:00",
+   "text": "text/spiritual-2026-12-13.html"
+  },
+  {
+   "id": "spiritual-2026-12-12",
+   "section": "spiritual",
+   "date": "2026-12-12",
+   "label": "السبت ١٢ ديسمبر ٢٠٢٦",
+   "title": "العدد الخامس",
+   "pdf": "spiritual-2026-12-12.pdf",
+   "audio": "spiritual-2026-12-12.mp3",
+   "pages": 17,
+   "text": "text/spiritual-2026-12-12.html"
+  },
+  {
+   "id": "hymn-2026-12-12",
+   "section": "hymn",
+   "date": "2026-12-12",
+   "label": "السبت ١٢ ديسمبر ٢٠٢٦",
+   "title": "العدد الرابع",
+   "pdf": "hymn-2026-12-12.pdf",
+   "pages": 14,
+   "publishAt": "2026-12-12T05:00:00+02:00",
+   "text": "text/hymn-2026-12-12.html"
+  },
+  {
+   "id": "spiritual-2026-12-11",
+   "section": "spiritual",
+   "date": "2026-12-11",
+   "label": "الجمعة ١١ ديسمبر ٢٠٢٦",
+   "title": "العدد الرابع",
+   "pdf": "spiritual-2026-12-11.pdf",
+   "audio": "spiritual-2026-12-11.mp3",
+   "pages": 16,
+   "text": "text/spiritual-2026-12-11.html"
+  },
+  {
+   "id": "hymn-2026-12-11",
+   "section": "hymn",
+   "date": "2026-12-11",
+   "label": "الجمعة ١١ ديسمبر ٢٠٢٦",
+   "title": "العدد الثالث",
+   "pdf": "hymn-2026-12-11.pdf",
+   "audio": "",
+   "pages": 12,
+   "publishAt": "2026-12-11T18:00:00+02:00",
+   "text": "text/hymn-2026-12-11.html"
+  },
+  {
+   "id": "daily-2026-12-10",
+   "section": "daily",
+   "date": "2026-12-10",
+   "label": "الخميس ١٠ ديسمبر ٢٠٢٦",
+   "title": "العدد الرابع",
+   "pdf": "daily-2026-12-10.pdf",
+   "audio": "daily-2026-12-10.mp3",
+   "pages": 15,
+   "text": "text/daily-2026-12-10.html"
+  },
+  {
+   "id": "church-2026-12-10",
+   "section": "church",
+   "date": "2026-12-10",
+   "label": "الخميس ١٠ ديسمبر ٢٠٢٦",
+   "title": "العدد الثالث",
+   "pdf": "church-2026-12-10-v3.pdf",
+   "audio": "church-2026-12-10.mp3",
+   "pages": 7,
+   "text": "text/church-2026-12-10.html"
+  },
+  {
+   "id": "economy-2026-12-10",
+   "section": "economy",
+   "date": "2026-12-10",
+   "label": "الخميس ١٠ ديسمبر ٢٠٢٦",
+   "title": "العدد الثالث",
+   "pdf": "economy-2026-12-10.pdf",
+   "audio": "economy-2026-12-10.mp3",
+   "pages": 5
+  },
+  {
+   "id": "science-2026-12-10",
+   "section": "science",
+   "date": "2026-12-10",
+   "label": "الخميس ١٠ ديسمبر ٢٠٢٦",
+   "title": "العدد الثالث",
+   "pdf": "science-2026-12-10.pdf",
+   "audio": "science-2026-12-10.mp3",
+   "pages": 12,
+   "text": "text/science-2026-12-10.html"
+  },
+  {
+   "id": "tech-2026-12-10",
+   "section": "tech",
+   "date": "2026-12-10",
+   "label": "الخميس ١٠ ديسمبر ٢٠٢٦",
+   "title": "العدد الثالث",
+   "pdf": "tech-2026-12-10.pdf",
+   "audio": "tech-2026-12-10.mp3",
+   "pages": 7,
+   "text": "text/tech-2026-12-10.html"
+  },
+  {
+   "id": "hymn-2026-12-10",
+   "section": "hymn",
+   "date": "2026-12-10",
+   "label": "الخميس ١٠ ديسمبر ٢٠٢٦",
+   "title": "العدد الثاني",
+   "pdf": "hymn-2026-12-10.pdf",
+   "pages": 14,
+   "text": "text/hymn-2026-12-10.html"
+  },
+  {
+   "id": "culture-2026-12-10",
+   "section": "culture",
+   "date": "2026-12-10",
+   "label": "الخميس ١٠ ديسمبر ٢٠٢٦",
+   "title": "العدد ٣",
+   "pdf": "culture-2026-12-10.pdf",
+   "audio": "",
+   "pages": 3
+  },
+  {
+   "id": "culture-2026-12-09",
+   "section": "culture",
+   "date": "2026-12-09",
+   "label": "الأربعاء ٩ ديسمبر ٢٠٢٦",
+   "title": "العدد الثاني",
+   "pdf": "culture-2026-12-09.pdf",
+   "pages": 3
+  }
+ ]
 }
