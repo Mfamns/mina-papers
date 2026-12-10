@@ -802,7 +802,7 @@
     if (!opt.sync) { openPdfOnly(opt, startAt); return; }
     secsEl.hidden = false;
     if (modeBtn) modeBtn.hidden = false;
-    fetch('sync/' + opt.sync + '.json?v=47')
+    fetch('sync/' + opt.sync + '.json?v=49')
       .then(function (r) { if (!r.ok) throw new Error('no sync'); return r.json(); })
       .then(function (d) {
         d.pdf = opt.pdf || '';

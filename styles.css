@@ -455,3 +455,12 @@ body.theme-light .bglogos{opacity:.05}
 .sitem button{background:rgba(201,151,74,.2);color:#E9C27A;border:1px solid rgba(201,151,74,.5);border-radius:10px;padding:6px 12px;font:inherit;font-size:13px}
 .smsg{font-size:13px;padding:6px;opacity:.85}
 .sspin{width:16px;height:16px;border:2px solid rgba(233,194,122,.3);border-top-color:#E9C27A;border-radius:50%;display:inline-block;vertical-align:middle;animation:sspin .7s linear infinite;margin:0 6px}@keyframes sspin{to{transform:rotate(360deg)}}
+.sitem button.sdone{background:rgba(80,160,100,.18);color:#9fd8ae;border-color:rgba(120,200,140,.5);opacity:.9}
+.phead{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:700;padding:8px 4px 2px}.phead small{opacity:.6;font-weight:400}
+.phead i,.pbadge i{font-style:normal;display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:50%;font-size:10px;color:#fff}
+.pbadge{display:inline-flex;align-items:center;gap:4px;font-size:11px;padding:1px 8px 1px 3px;border-radius:99px;margin-inline-end:4px}
+.ptg{color:#6cc3ff}.ptg i{background:#229ED9}.pbadge.ptg{background:rgba(34,158,217,.18)}
+.ptk{color:#ff7ba8}.ptk i{background:linear-gradient(135deg,#25F4EE,#FE2C55)}.pbadge.ptk{background:rgba(254,44,85,.16)}
+.pyt{color:#ff6b6b}.pyt i{background:#f00}.pfb{color:#7fa6ff}.pfb i{background:#1877F2}
+.ploc{color:#E9C27A}.ploc i{background:#B8832F}.pbadge.ploc{background:rgba(233,194,122,.15)}
+.ptgb{border-inline-start:3px solid #229ED9}.ptkb{border-inline-start:3px solid #FE2C55}.plocb{border-inline-start:3px solid #B8832F}

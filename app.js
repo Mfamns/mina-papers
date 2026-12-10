@@ -10,7 +10,7 @@
     });
   };
 
-  if (window.pdfjsLib) { pdfjsLib.GlobalWorkerOptions.workerSrc = 'pdf.worker.min.js?v=47'; }
+  if (window.pdfjsLib) { pdfjsLib.GlobalWorkerOptions.workerSrc = 'pdf.worker.min.js?v=49'; }
 
   var DATA = { sections: [], issues: [] };
   var filter = 'all';
@@ -1048,13 +1048,13 @@
   function addSrc(src) {
     var list = custList();
     var f = list.filter(function (c) { return c.handle.toLowerCase() === src.handle.toLowerCase(); })[0];
-    if (f) { msg('المصدر ده مضاف قبل كده: ' + src.name); return f; }
+    if (f) { return f; }
     f = { id: 'u' + Date.now(), name: src.name, handle: src.handle, custom: true, kind: src.kind };
     list.push(f); custSave(list); tlPaint();
     return f;
   }
-  function addTg(name) {
-    msg('بتأكد إن القناة موجودة…');
+  function addTg(name, quiet) {
+    if (!quiet) msg('بتأكد إن القناة موجودة…');
     var id = 'u' + Date.now();
     return tgFetch(name, id).then(function (r) {
       var f = addSrc({ kind: 'telegram', handle: name, name: '@' + name });
@@ -1063,8 +1063,8 @@
       all.sort(function (x, y) { return String(y.at).localeCompare(String(x.at)); });
       tgSave(all); tgSetAt(f.id, Date.now());
       if (FEED) { FEED.posts = FEED.posts.filter(function (p) { return p.channel !== f.id; }).concat(r.posts); tlPaint(); }
-      msg('اتضافت @' + name + ' وجبت ' + ar(r.posts.length) + ' بوست ✓');
-    }).catch(function () { msg('مش لاقي قناة تيليجرام عامة باسم «' + name + '» (أو الجلب مش شغال دلوقتي). جرّب الاسم زي ما هو في اللينك t.me/…'); });
+      if (!quiet) msg('اتضافت @' + name + ' وجبت ' + ar(r.posts.length) + ' بوست ✓');
+    }).catch(function () { if (quiet) return; msg('مش لاقي قناة تيليجرام عامة باسم «' + name + '» (أو الجلب مش شغال دلوقتي). جرّب الاسم زي ما هو في اللينك t.me/…'); });
   }
   function tkSearch(q) {
     return fetch('https://www.tikwm.com/api/user/search?keywords=' + encodeURIComponent(q) + '&count=6').then(function (r) { return r.json(); })
@@ -1116,31 +1116,41 @@
       }
     });
   }
+  function isAdded(h) { return custList().some(function (c) { return c.handle.toLowerCase() === String(h).toLowerCase(); }); }
+  var DONE = '<button disabled class="sdone">تمت الإضافة ✓</button>';
   /* بحث لحظي أثناء الكتابة */
   var st = { q: '', local: [], tk: [], tkBusy: false, tg: null }, seq = 0, tmr = null, ctl = null;
+  var PLAT = { telegram: ['تيليجرام', '\u2708', 'ptg'], tiktok: ['تيك توك', '\u266A', 'ptk'], youtube: ['يوتيوب', '\u25B6', 'pyt'], facebook: ['فيسبوك', 'f', 'pfb'], local: ['التايم لاين', '\u2605', 'ploc'] };
+  function badge(k) { var p = PLAT[k]; return '<span class="pbadge ' + p[2] + '"><i>' + p[1] + '</i>' + p[0] + '</span>'; }
+  function head(k, n) { var p = PLAT[k]; return '<div class="phead ' + p[2] + '"><i>' + p[1] + '</i>' + p[0] + (n ? ' <small>' + ar(n) + '</small>' : '') + '</div>'; }
   function paintLive() {
     var h = '';
-    if (st.local.length) h += '<div class="smsg">في التايم لاين</div>';
-    st.local.forEach(function (p) {
-      h += '<div class="sitem"><div class="st"><b>' + esc((p.text || '').slice(0, 70)) + '</b><small>بوست محفوظ</small></div><button data-po="' + esc(p.id) + '">افتح</button></div>';
-    });
-    var src = $s('sSrc').value;
     if (st.tg) {
-      h += '<div class="sitem"><div class="st"><b>@' + esc(st.tg.name) + '</b><small>تيليجرام · ' + (st.tg.state === 'busy' ? 'بيتأكد…' : st.tg.state === 'ok' ? 'قناة موجودة (' + ar(st.tg.n) + ' بوست)' : 'مش لاقيها') + '</small></div>' +
-        (st.tg.state === 'ok' ? '<button data-tg="1">أضف</button>' : st.tg.state === 'busy' ? '<span class="sspin"></span>' : '') + '</div>';
+      h += head('telegram');
+      h += '<div class="sitem ' + PLAT.telegram[2] + 'b"><div class="st"><b>@' + esc(st.tg.name) + '</b><small>' + badge('telegram') + ' ' + (st.tg.state === 'busy' ? 'بيتأكد…' : st.tg.state === 'ok' ? 'قناة موجودة (' + ar(st.tg.n) + ' بوست)' : 'مش لاقيها') + '</small></div>' +
+        (st.tg.state === 'ok' ? (isAdded(st.tg.name) ? DONE : st.tg.adding ? '<span class="sspin"></span>' : '<button data-tg="1">أضف</button>') : st.tg.state === 'busy' ? '<span class="sspin"></span>' : '') + '</div>';
     }
-    st.tk.forEach(function (u, i) {
-      h += '<div class="sitem"><img src="' + esc(u.avatarThumb) + '" alt=""><div class="st"><b>' + esc(u.nickname || u.uniqueId) + '</b><small>تيك توك · @' + esc(u.uniqueId) + '</small></div><button data-tk="' + i + '">أضف</button></div>';
-    });
-    if (st.tkBusy) h += '<div class="smsg"><span class="sspin"></span> بيدوّر في تيك توك…</div>';
+    if (st.tk.length || st.tkBusy) {
+      h += head('tiktok', st.tk.length);
+      st.tk.forEach(function (u, i) {
+        h += '<div class="sitem ptkb"><img src="' + esc(u.avatarThumb) + '" alt=""><div class="st"><b>' + esc(u.nickname || u.uniqueId) + '</b><small>' + badge('tiktok') + ' @' + esc(u.uniqueId) + '</small></div>' + (isAdded(u.uniqueId) ? DONE : '<button data-tk="' + i + '">أضف</button>') + '</div>';
+      });
+      if (st.tkBusy) h += '<div class="smsg"><span class="sspin"></span> بيدوّر في تيك توك…</div>';
+    }
+    if (st.local.length) {
+      h += head('local', st.local.length);
+      st.local.forEach(function (p) {
+        h += '<div class="sitem plocb"><div class="st"><b>' + esc((p.text || '').slice(0, 70)) + '</b><small>' + badge('local') + ' بوست محفوظ</small></div><button data-po="' + esc(p.id) + '">افتح</button></div>';
+      });
+    }
     if (!h && st.q) h = '<div class="smsg">مفيش نتايج لـ «' + esc(st.q) + '» لسه. الصق لينك القناة لو عندك.</div>';
     res.innerHTML = h;
   }
   res.addEventListener('click', function (e) {
     var b = e.target.closest('button'); if (!b) return;
-    if (b.hasAttribute('data-tk')) { var u = st.tk[+b.getAttribute('data-tk')]; addSrc({ kind: 'tiktok', handle: u.uniqueId, name: '@' + u.uniqueId }); msg('اتضاف @' + u.uniqueId + ' (تيك توك) ✓'); }
+    if (b.hasAttribute('data-tk')) { var u = st.tk[+b.getAttribute('data-tk')]; addSrc({ kind: 'tiktok', handle: u.uniqueId, name: '@' + u.uniqueId }); paintLive(); }
     else if (b.hasAttribute('data-po')) { tlOpen(); setTimeout(function () { tlPost(b.getAttribute('data-po')); }, 200); }
-    else if (b.hasAttribute('data-tg')) addTg(st.tg.name);
+    else if (b.hasAttribute('data-tg')) { st.tg.adding = true; paintLive(); addTg(st.tg.name, true).then(function () { if (st.tg) st.tg.adding = false; paintLive(); }); }
   });
   function live() {
     var q = $s('sIn').value.trim(), src = $s('sSrc').value;
@@ -1210,7 +1220,7 @@
       location.reload();
     });
     window.addEventListener('load', function () {
-      navigator.serviceWorker.register('sw.js?v=47').then(function (reg) {
+      navigator.serviceWorker.register('sw.js?v=49').then(function (reg) {
         swReg = reg;
         if (reg.waiting && navigator.serviceWorker.controller) { $('#updateBar').hidden = false; }
         reg.addEventListener('updatefound', function () {
