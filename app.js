@@ -10,7 +10,7 @@
     });
   };
 
-  if (window.pdfjsLib) { pdfjsLib.GlobalWorkerOptions.workerSrc = 'pdf.worker.min.js?v=31'; }
+  if (window.pdfjsLib) { pdfjsLib.GlobalWorkerOptions.workerSrc = 'pdf.worker.min.js?v=32'; }
 
   var DATA = { sections: [], issues: [] };
   var filter = 'all';
@@ -660,6 +660,36 @@
   window.addEventListener('offline', net);
   net();
 
+  /* ---------- استقبال شير من برّه (Web Share Target) ---------- */
+  function parseSource(raw) {
+    var s = String(raw || '').trim();
+    if (!s) return null;
+    var m;
+    if ((m = s.match(/t\.me\/(?:s\/)?([A-Za-z0-9_]{3,})/))) return { kind: 'telegram', handle: m[1], name: '@' + m[1] };
+    if ((m = s.match(/(?:facebook|fb)\.com\/([A-Za-z0-9_.\-]{2,})\/?/))) {
+      if (m[1] === 'profile.php') return { kind: 'facebook', handle: s, name: 'صفحة فيسبوك' };
+      return { kind: 'facebook', handle: m[1], name: m[1] };
+    }
+    if ((m = s.match(/tiktok\.com\/@([A-Za-z0-9_.]{2,})/))) return { kind: 'tiktok', handle: m[1], name: '@' + m[1] };
+    return null;
+  }
+  function handleShare() {
+    var q = new URLSearchParams(location.search);
+    var raw = q.get('url') || q.get('text') || q.get('title') || '';
+    if (!raw) return false;
+    var src = parseSource(raw);
+    if (!src) { toastApp('اللينك ده مش معروف — ابعتلنا لينك قناة تيليجرام أو صفحة فيسبوك أو تيك توك'); return true; }
+    var list = custList();
+    if (!list.some(function (c) { return c.handle.toLowerCase() === src.handle.toLowerCase(); })) {
+      list.push({ id: 'u' + Date.now(), name: src.name, handle: src.handle, custom: true, kind: src.kind });
+      custSave(list);
+    }
+    toastApp('المصدر اتضاف: ' + src.name + ' — ابعت اللينك لمينا يفعّله');
+    history.replaceState({}, '', location.pathname);
+    setTimeout(function () { tlOpen(); }, 900);
+    return true;
+  }
+
   function scheduleChecks() {
     var now = new Date(), next = null;
     [9, 17, 22].forEach(function (h) {
@@ -671,6 +701,7 @@
   }
   scheduleChecks();
   stampCheck(); paintUpdated();
+  handleShare();
 
   /* ---------- تحديث النسخة ---------- */
   function clearAndReload() {
@@ -705,7 +736,7 @@
       location.reload();
     });
     window.addEventListener('load', function () {
-      navigator.serviceWorker.register('sw.js?v=31').then(function (reg) {
+      navigator.serviceWorker.register('sw.js?v=32').then(function (reg) {
         swReg = reg;
         if (reg.waiting && navigator.serviceWorker.controller) { $('#updateBar').hidden = false; }
         reg.addEventListener('updatefound', function () {
