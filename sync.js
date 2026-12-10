@@ -1351,7 +1351,7 @@
   }
   function applySyncSecs(opt) {
     var id = opt.id;
-    fetch('sync/' + opt.sync + '.json?v=101')
+    fetch('sync/' + opt.sync + '.json?v=102')
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (sd) {
         if (!sd || !sd.sections || !sd.sections.length) return;
@@ -1573,6 +1573,8 @@
   function open(opt) {
     ensureUI();
     issue = opt;
+    /* ننضّف وضع الأقسام قبل أي عدد جديد — عشان ميفضلش شغال من عدد قبله */
+    secMode = false; secMan = null; curSec = -1; secWords = []; secDir = ''; secCache = {};
     opened = true;
     box.hidden = false;
     document.body.classList.add('locked');
@@ -1616,7 +1618,7 @@
     var secsEl = box.querySelector('#rSecs');
     secsEl.hidden = false;
     if (modeBtn) modeBtn.hidden = false;
-    fetch('sync/' + opt.sync + '.json?v=101')
+    fetch('sync/' + opt.sync + '.json?v=102')
       .then(function (r) { if (!r.ok) throw new Error('no sync'); return r.json(); })
       .then(function (d) {
         d.pdf = opt.pdf || '';
