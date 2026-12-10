@@ -10,7 +10,7 @@
     });
   };
 
-  if (window.pdfjsLib) { pdfjsLib.GlobalWorkerOptions.workerSrc = 'pdf.worker.min.js?v=36'; }
+  if (window.pdfjsLib) { pdfjsLib.GlobalWorkerOptions.workerSrc = 'pdf.worker.min.js?v=37'; }
 
   var DATA = { sections: [], issues: [] };
   var filter = 'all';
@@ -466,7 +466,14 @@
   function offSet() { try { return JSON.parse(localStorage.getItem(CHOFF) || '[]'); } catch (e) { return []; } }
   function offSave(l) { try { localStorage.setItem(CHOFF, JSON.stringify(l)); } catch (e) {} }
   function openAppSettings() {
-    var box = $('#appSheetBox') || $('#appSheet');
+    var box = $('#appSheetBox'), sheet = $('#appSheet');
+    if (!FEED) {
+      fetch('feed.json?v=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (d) {
+        d.channels = d.channels || []; d.posts = d.posts || [];
+        var st = tgPosts(); if (st.length) d.posts = d.posts.concat(st);
+        FEED = d; openAppSettings();
+      }).catch(function () {});
+    }
     var chans = FEED ? FEED.channels : [];
     box.innerHTML = '<div class="dlhead"><b>إعدادات</b><button id="asClose" type="button">✕</button></div>' +
       '<div class="asrow"><span>توفير البيانات</span><button id="asSaver" class="astog' + (saverOn() ? ' on' : '') + '" type="button">' + (saverOn() ? 'مفتوح' : 'مقفول') + '</button></div>' +
@@ -478,7 +485,8 @@
         return '<div class="asrow"><span>' + esc(c.name) + '</span><button class="astog' + (off ? '' : ' on') + '" data-chon="' + esc(c.id) + '" type="button">' + (off ? 'مقفول' : 'مفتوح') + '</button></div>';
       }).join('') : '<p class="ashint">افتح تايم لاين مرة واحدة الأول عشان القنوات تتحمّل.</p>');
     box.hidden = false;
-    $('#asClose').addEventListener('click', function () { box.hidden = true; });
+    sheet.hidden = false;
+    $('#asClose').addEventListener('click', function () { sheet.hidden = true; });
     var bgBtn = $('#asBg');
     if (bgBtn) bgBtn.addEventListener('click', function () {
       localStorage.setItem(BG, bgOn() ? '0' : '1');
@@ -773,15 +781,17 @@
     var raw = q.get('url') || q.get('text') || q.get('title') || '';
     if (!raw) return false;
     var src = parseSource(raw);
-    if (!src) { toastApp('اللينك ده مش معروف — ابعتلنا لينك قناة تيليجرام أو صفحة فيسبوك أو تيك توك'); return true; }
-    var list = custList();
-    if (!list.some(function (c) { return c.handle.toLowerCase() === src.handle.toLowerCase(); })) {
-      list.push({ id: 'u' + Date.now(), name: src.name, handle: src.handle, custom: true, kind: src.kind });
-      custSave(list);
-    }
-    toastApp('المصدر اتضاف: ' + src.name + ' — ابعت اللينك لمينا يفعّله');
     history.replaceState({}, '', location.pathname);
-    setTimeout(function () { tlOpen(); }, 900);
+    if (!src) { toastApp('اللينك ده مش معروف — جرّب لينك قناة تيليجرام'); return true; }
+    var list = custList();
+    var found = list.filter(function (c) { return c.handle.toLowerCase() === src.handle.toLowerCase(); })[0];
+    if (!found) {
+      found = { id: 'u' + Date.now(), name: src.name, handle: src.handle, custom: true, kind: src.kind };
+      list.push(found); custSave(list);
+    }
+    tlOpen();
+    toastApp('المصدر اتضاف: ' + src.name + ' — بيجيب بوستاته دلوقتي');
+    setTimeout(function () { tgPull(found.id, src.handle); }, 400);
     return true;
   }
 
@@ -831,7 +841,7 @@
       location.reload();
     });
     window.addEventListener('load', function () {
-      navigator.serviceWorker.register('sw.js?v=36').then(function (reg) {
+      navigator.serviceWorker.register('sw.js?v=37').then(function (reg) {
         swReg = reg;
         if (reg.waiting && navigator.serviceWorker.controller) { $('#updateBar').hidden = false; }
         reg.addEventListener('updatefound', function () {
