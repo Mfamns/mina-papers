@@ -10,7 +10,7 @@
     });
   };
 
-  if (window.pdfjsLib) { pdfjsLib.GlobalWorkerOptions.workerSrc = 'pdf.worker.min.js?v=60'; }
+  if (window.pdfjsLib) { pdfjsLib.GlobalWorkerOptions.workerSrc = 'pdf.worker.min.js?v=61'; }
 
   var DATA = { sections: [], issues: [] };
   var filter = 'all';
@@ -1414,9 +1414,24 @@
     return fetch('https://www.tikwm.com/api/user/search?keywords=' + encodeURIComponent(q) + '&count=6').then(function (r) { return r.json(); })
       .then(function (d) { return (d && d.data && d.data.user_list || []).map(function (x) { return x.user; }); });
   }
+  /* بحث عربي متسامح: تشكيل، أ/إ/آ، ى/ي، ة/ه، تطويل */
+  function normAr(s) {
+    return String(s || '').toLowerCase()
+      .replace(/[\u064B-\u0652\u0670\u0640]/g, '')
+      .replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه')
+      .replace(/[ؤئ]/g, 'ء').replace(/\s+/g, ' ').trim();
+  }
   function localHits(q) {
-    var n = q.toLowerCase();
-    return (FEED ? FEED.posts : []).filter(function (p) { return (p.text || '').toLowerCase().indexOf(n) >= 0; }).slice(0, 5);
+    var n = normAr(q);
+    if (!n) return [];
+    var all = (FEED ? FEED.posts : []).concat(tgPosts()), seen = {}, out = [];
+    all.forEach(function (p) {
+      if (!p || seen[p.id]) return;
+      seen[p.id] = 1;
+      if (normAr(p.text).indexOf(n) >= 0) out.push(p);
+    });
+    out.sort(function (x, y) { return String(y.at).localeCompare(String(x.at)); });
+    return out.slice(0, 25);
   }
   function show(users, posts, q) {
     var h = '';
@@ -1424,7 +1439,9 @@
       h += '<div class="sitem"><img src="' + esc(u.avatarThumb) + '" alt=""><div class="st"><b>' + esc(u.nickname || u.uniqueId) + '</b><small>تيك توك · @' + esc(u.uniqueId) + '</small></div><button data-tk="' + i + '">أضف</button></div>';
     });
     posts.forEach(function (p) {
-      h += '<div class="sitem"><div class="st"><b>' + esc((p.text || '').slice(0, 70)) + '</b><small>في التايم لاين</small></div><button data-po="' + esc(p.id) + '">افتح</button></div>';
+      var ch = chOf(p.channel);
+      h += '<div class="sitem"><div class="st"><b>' + esc((p.text || '').slice(0, 80)) + '</b><small>' +
+        (postPlat(p) ? badge(postPlat(p)) : '') + esc(ch.name || '') + ' · ' + tlWhen(p.at) + '</small></div><button data-po="' + esc(p.id) + '">افتح</button></div>';
     });
     res.innerHTML = h || '<div class="smsg">مفيش نتايج لـ «' + esc(q) + '». جرّب لينك القناة.</div>';
     res.onclick = function (e) {
@@ -1511,12 +1528,15 @@
       else if (st.tk.length) h += '<div class="smsg">ده آخر ما رجّعه تيك توك: ' + ar(st.tk.length) + ' حساب.</div>';
     }
     if (st.local.length) {
-      h += head('local', st.local.length);
+      h += '<div class="phead plocb"><i>\u2605</i>نتايج في البوستات <small>' + ar(st.local.length) + '</small></div>';
       st.local.forEach(function (p) {
-        h += '<div class="sitem plocb"><div class="st"><b>' + esc((p.text || '').slice(0, 70)) + '</b><small>' + badge('local') + ' بوست محفوظ</small></div><button data-po="' + esc(p.id) + '">افتح</button></div>';
+        var ch = chOf(p.channel);
+        h += '<div class="sitem plocb"><div class="st"><b>' + esc((p.text || '').slice(0, 80)) + '</b><small>' +
+          (postPlat(p) ? badge(postPlat(p)) : '') + esc(ch.name || '') + ' · ' + tlWhen(p.at) +
+          '</small></div><button data-po="' + esc(p.id) + '">افتح</button></div>';
       });
     }
-    if (!h && st.q) h = '<div class="smsg">مفيش نتايج لـ «' + esc(st.q) + '» لسه. الصق لينك القناة لو عندك.</div>';
+    if (!h && st.q) h = '<div class="smsg">مفيش نتايج لـ «' + esc(st.q) + '» في البوستات اللي عندنا. البحث بيشتغل على البوستات المتجمّعة بس — ضيف قنواتك من «+ أضف قناة» أو الصق لينك القناة، وبعد ما بوستاتها توصل هتلاقيها في البحث.</div>';
     res.innerHTML = h;
     var mb = $s('sMore');
     if (mb && window.IntersectionObserver) { new IntersectionObserver(function (en, ob) { if (en[0].isIntersecting) { ob.disconnect(); loadMoreTk(); } }, { rootMargin: '200px' }).observe(mb); }
@@ -1633,7 +1653,7 @@
       location.reload();
     });
     window.addEventListener('load', function () {
-      navigator.serviceWorker.register('sw.js?v=60').then(function (reg) {
+      navigator.serviceWorker.register('sw.js?v=61').then(function (reg) {
         swReg = reg;
         if (reg.waiting && navigator.serviceWorker.controller) { $('#updateBar').hidden = false; }
         reg.addEventListener('updatefound', function () {
@@ -1650,7 +1670,7 @@
 
 
   /* ---------- كشف النسخة الجديدة بدون ما يقفل ويفتح ---------- */
-  var APP_CACHE = 'mina-papers-v60', UPD_BUSY = false, UPD_SEEN = '';
+  var APP_CACHE = 'mina-papers-v61', UPD_BUSY = false, UPD_SEEN = '';
   function readerOpen() { var r = document.getElementById('reader'); return !!(r && !r.hidden); }
   function idleNow() { return !readerOpen() && audio.paused && !document.querySelector('.dlprog:not([hidden])'); }
   function pollVersion(fromForeground) {
