@@ -10,7 +10,7 @@
     });
   };
 
-  if (window.pdfjsLib) { pdfjsLib.GlobalWorkerOptions.workerSrc = 'pdf.worker.min.js?v=32'; }
+  if (window.pdfjsLib) { pdfjsLib.GlobalWorkerOptions.workerSrc = 'pdf.worker.min.js?v=33'; }
 
   var DATA = { sections: [], issues: [] };
   var filter = 'all';
@@ -531,13 +531,19 @@
       : (tlFilter !== 'all' && !FEED.channels.some(function (c) { return c.id === tlFilter; })
         ? 'القناة دي محفوظة على الموبايل، بس بوستاتها لسه مش متاحة في الفيد. ابعتلنا لينك القناة وهيتم إضافتها.'
         : 'مفيش بوستات')) + '</p>');
-    $('#tlUpd').textContent = FEED.updatedLabel ? 'آخر تحديث ' + FEED.updatedLabel : '';
+    var at = tgAt(), last = 0;
+    for (var k in at) last = Math.max(last, at[k] || 0);
+    $('#tlUpd').textContent = (FEED.updatedLabel ? 'آخر تحديث ' + FEED.updatedLabel : '') +
+      (last ? ' · قنواتي: ' + hhmm(new Date(last)) : '');
   }
   function tlOpen() {
     $('#tlView').hidden = false;
     if (FEED) { tlPaint(); return; }
     fetch('feed.json?v=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (d) {
-      FEED = d; FEED.channels = FEED.channels || []; FEED.posts = FEED.posts || []; tlPaint();
+      FEED = d; FEED.channels = FEED.channels || []; FEED.posts = FEED.posts || [];
+      var stored = tgPosts();
+      if (stored.length) FEED.posts = FEED.posts.concat(stored);
+      tlPaint();
     }).catch(function () { $('#tlList').innerHTML = '<p class="empty">مفيش فيد لسه</p>'; });
   }
   function tlPost(id) {
@@ -557,13 +563,77 @@
   var CUST = 'mina-tl-custom';
   function custList() { try { return JSON.parse(localStorage.getItem(CUST) || '[]'); } catch (e) { return []; } }
   function custSave(l) { try { localStorage.setItem(CUST, JSON.stringify(l)); } catch (e) {} }
+  /* ---------- جلب قناة تيليجرام من المتصفح ---------- */
+  var TG_POSTS = 'mina-tg-posts', TG_AT = 'mina-tg-at';
+  function tgPosts() { try { return JSON.parse(localStorage.getItem(TG_POSTS) || '[]'); } catch (e) { return []; } }
+  function tgSave(l) { try { localStorage.setItem(TG_POSTS, JSON.stringify(l)); } catch (e) {} }
+  function tgAt() { try { return JSON.parse(localStorage.getItem(TG_AT) || '{}'); } catch (e) { return {}; } }
+  function tgSetAt(name, ts) { var m = tgAt(); m[name] = ts; try { localStorage.setItem(TG_AT, JSON.stringify(m)); } catch (e) {} }
+
+  function tgParse(html, name, chId) {
+    var out = [], parts = String(html).split('<div class="tgme_widget_message_wrap');
+    for (var i = 1; i < parts.length; i++) {
+      var b = parts[i];
+      var m = b.match(/data-post="[^"]*\/(\d+)"/); if (!m) continue;
+      var t = b.match(/<time[^>]*datetime="([^"]+)"/);
+      var x = b.match(/<div class="tgme_widget_message_text[^"]*"[^>]*>([\s\S]*?)<\/div>/);
+      var g = b.match(/background-image:url\('([^']+)'\)/);
+      var txt = x ? x[1].replace(/<br\s*\/?>/gi, '\n').replace(/<[^>]+>/g, '') : '';
+      txt = txt.replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&nbsp;/g, ' ').trim();
+      out.push({ id: 'tg_' + name + '_' + m[1], channel: chId, at: t ? t[1] : '', text: txt,
+                 image: g ? g[1] : null, thumb: g ? g[1] : null, url: 'https://t.me/' + name + '/' + m[1], type: 'photo' });
+    }
+    return out.slice(-30);
+  }
+
+  function tgFetch(name, chId) {
+    var url = 'https://t.me/s/' + encodeURIComponent(name);
+    var tries = [
+      { label: 'jina', run: function () { return fetch('https://r.jina.ai/' + url, { headers: { 'x-respond-with': 'html' } }); } },
+      { label: 'codetabs', run: function () { return fetch('https://api.codetabs.com/v1/proxy?quest=' + encodeURIComponent(url)); } },
+      { label: 'allorigins', run: function () { return fetch('https://api.allorigins.win/raw?url=' + encodeURIComponent(url)); } }
+    ];
+    var i = 0;
+    function next() {
+      if (i >= tries.length) return Promise.reject(new Error('كل الطرق فشلت'));
+      var t = tries[i++];
+      return t.run().then(function (r) {
+        if (!r.ok) throw new Error(t.label + ' HTTP ' + r.status);
+        return r.text();
+      }).then(function (html) {
+        if (html.indexOf('tgme_widget_message') < 0) throw new Error(t.label + ': مفيش بوستات في الصفحة');
+        var posts = tgParse(html, name, chId);
+        if (!posts.length) throw new Error(t.label + ': الصفحة رجعت من غير بوستات');
+        return { via: t.label, posts: posts };
+      }).catch(function (e) { lastErr = e.message; return next(); });
+    }
+    var lastErr = '';
+    return next().catch(function () { throw new Error(lastErr || 'مش قادر أجيب القناة'); });
+  }
+
+  function tgPull(chId, name) {
+    $('#tlAddMsg').textContent = 'بيجيب بوستات ' + name + '…';
+    return tgFetch(name, chId).then(function (res) {
+      var all = tgPosts().filter(function (p) { return p.channel !== chId; }).concat(res.posts);
+      all.sort(function (x, y) { return String(y.at).localeCompare(String(x.at)); });
+      tgSave(all);
+      tgSetAt(chId, Date.now());
+      if (FEED) { FEED.posts = FEED.posts.filter(function (p) { return p.channel !== chId; }).concat(res.posts); tlPaint(); }
+      $('#tlAddMsg').textContent = 'اتجابت ' + ar(res.posts.length) + ' بوست من ' + name + ' ✓';
+    }).catch(function (e) {
+      $('#tlAddMsg').textContent = 'مش قادر أجيب القناة: ' + e.message + ' — القناة محفوظة عندك، وهتظهر لما الجلب يشتغل.';
+    });
+  }
+
   function custAdd(raw) {
     var v = String(raw || '').trim().replace(/^https?:\/\//, '').replace(/^t\.me\//, '').replace(/^@/, '');
     if (!v) return 'اكتب اسم القناة أو اللينك';
     var list = custList();
     if (list.some(function (c) { return c.handle.toLowerCase() === v.toLowerCase(); })) return 'القناة مضافة بالفعل';
-    list.push({ id: 'u' + Date.now(), name: v, handle: v, custom: true });
+    var id = 'u' + Date.now();
+    list.push({ id: id, name: v, handle: v, custom: true, kind: 'telegram' });
     custSave(list); tlPaint();
+    tgPull(id, v);
     return null;
   }
   $('#tlAdd').addEventListener('click', function () {
@@ -736,7 +806,7 @@
       location.reload();
     });
     window.addEventListener('load', function () {
-      navigator.serviceWorker.register('sw.js?v=32').then(function (reg) {
+      navigator.serviceWorker.register('sw.js?v=33').then(function (reg) {
         swReg = reg;
         if (reg.waiting && navigator.serviceWorker.controller) { $('#updateBar').hidden = false; }
         reg.addEventListener('updatefound', function () {
