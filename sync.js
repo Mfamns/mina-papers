@@ -349,6 +349,18 @@
 
   /* ---------- نص العدد: HTML أو نص عادي (من غير استخراج من الـPDF) ---------- */
   var DROP = ['SCRIPT', 'STYLE', 'LINK', 'IFRAME', 'OBJECT', 'EMBED', 'VIDEO', 'AUDIO', 'FORM', 'INPUT', 'BUTTON', 'NAV', 'FOOTER'];
+  var BLOCKTAGS = /^(H1|H2|H3|H4|H5|H6|P|LI|UL|OL|TABLE|FIGURE|IMG|BLOCKQUOTE|HR|PRE|DIV)$/;
+  function flattenBlocks(node, out) {
+    var kids = Array.prototype.slice.call(node.children);
+    if (!kids.length) {
+      if ((node.textContent || '').trim()) out.push(node);
+      return;
+    }
+    kids.forEach(function (k) {
+      if (/^(H1|H2|H3|H4|H5|H6|P|LI|UL|OL|TABLE|FIGURE|IMG|BLOCKQUOTE|HR|PRE)$/.test(k.tagName)) out.push(k);
+      else flattenBlocks(k, out);
+    });
+  }
   function htmlToDoc(html, opt) {
     var d = document.implementation.createHTMLDocument('');
     d.body.innerHTML = html;
@@ -356,19 +368,14 @@
       var els = d.body.querySelectorAll(tag.toLowerCase());
       for (var i = 0; i < els.length; i++) { if (els[i].parentNode) els[i].parentNode.removeChild(els[i]); }
     });
-    var root = d.body;
-    /* لو الـbody فيه غلاف واحد بس، انزل جوّاه */
-    while (root.children.length === 1 && !/^(H1|H2|H3|P|UL|OL|TABLE)$/.test(root.children[0].tagName)) {
-      root = root.children[0];
-    }
-    var nodes = Array.prototype.slice.call(root.children);
+    var blocks = [];
+    flattenBlocks(d.body, blocks);
     var pages = [], cur = '', curLen = 0;
-    nodes.forEach(function (n) {
+    blocks.forEach(function (n) {
       var txt = (n.textContent || '').replace(/\s+/g, ' ').trim();
       if (!txt && n.tagName !== 'IMG' && n.tagName !== 'HR') return;
-      var head = /^H[1-3]$/.test(n.tagName);
       var len = txt.length;
-      if (cur && (head || curLen + len > 900)) { pages.push(cur); cur = ''; curLen = 0; }
+      if (cur && curLen + len > 700) { pages.push(cur); cur = ''; curLen = 0; }
       cur += n.outerHTML;
       curLen += len;
     });
@@ -1041,7 +1048,7 @@
     }
     secsEl.hidden = false;
     if (modeBtn) modeBtn.hidden = false;
-    fetch('sync/' + opt.sync + '.json?v=67')
+    fetch('sync/' + opt.sync + '.json?v=68')
       .then(function (r) { if (!r.ok) throw new Error('no sync'); return r.json(); })
       .then(function (d) {
         d.pdf = opt.pdf || '';

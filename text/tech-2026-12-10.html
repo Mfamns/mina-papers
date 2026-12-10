@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<title>نشرة أخبار العلوم والتكنولوجيا اليومية - مينا</title>
+<style>@page { size: A4; margin: 11mm 10mm 12mm 10mm; }
+* { box-sizing: border-box; }
+html, body { margin:0; padding:0; }
+body { font-family:'Noto Naskh Arabic', serif; direction:rtl; color:#14110F; background:#fffdf9;
+       font-weight:600; font-size:17.2pt; line-height:1.7; -webkit-font-smoothing:antialiased; }
+a { color:#7a1414; text-decoration:none; border-bottom:0.5pt dotted #b98b8b; }
+.masthead { border-bottom:2.6pt double #15110c; padding-bottom:3.2mm; margin-bottom:3mm; }
+.kicker-top { font-family:'Noto Kufi Arabic', sans-serif; font-size:13.7pt; letter-spacing:0.18em;
+              color:#7a1414; text-align:center; font-weight:600; }
+h1 { font-family:'Noto Kufi Arabic', sans-serif; font-weight:800; font-size:38.9pt; line-height:1.24;
+     text-align:center; margin:2.5mm 0 1.5mm; letter-spacing:-0.01em; }
+.dateline { text-align:center; font-size:16.7pt; color:#3a332b; border-top:0.4pt solid #15110c;
+            border-bottom:0.4pt solid #15110c; padding:1.2mm 0; margin:0 auto 2mm; width:78%;
+            font-family:'Noto Sans Arabic', sans-serif; font-size:15.5pt; letter-spacing:0.02em; }
+.strap { text-align:center; font-size:17.0pt; color:#4a423a; }
+.band-title { font-family:'Noto Kufi Arabic', sans-serif; font-weight:700; font-size:16.7pt; color:#fffdf9;
+              background:#15110c; display:block; padding:1.4mm 3mm; letter-spacing:0.06em; margin-bottom:3mm; }
+.lead-band { margin-bottom:5mm; }
+.lead-pair { display:grid; grid-template-columns:1fr 1fr; column-gap:7mm; margin-top:1mm; }
+.lead-pair > .item + .item { border-right:0.4pt solid #c9c0b4; padding-right:7mm; }
+.sec { margin-bottom:2.7mm; break-inside:auto; }
+.sec-title { font-family:'Noto Kufi Arabic', sans-serif; font-size:19.2pt; font-weight:700; color:#7a1414;
+             margin:0 0 1.5mm; padding:0; display:flex; align-items:center; gap:2.5mm; break-after:avoid; }
+.sec-title:after { content:""; flex:1; border-top:0.8pt solid #15110c; }
+.items { display:grid; grid-template-columns:1fr 1fr; column-gap:7mm; row-gap:0; }
+.items > .item:nth-child(even) { border-right:0.4pt solid #c9c0b4; padding-right:7mm; }
+.item { break-inside:avoid; padding-bottom:1.6mm; margin-bottom:1.6mm; border-bottom:0.4pt solid #c9c0b4; }
+.items.one { grid-template-columns:1fr; }
+.items.one > .item { border-right:none; padding-right:0; }
+.item.span { grid-column:1 / -1; border-right:none !important; padding-right:0 !important; }
+.hl { font-family:'Noto Kufi Arabic', sans-serif; font-weight:700; font-size:19.6pt; line-height:1.38;
+      margin:0 0 1.1mm; }
+.item.big .hl { font-weight:800; font-size:25.2pt; line-height:1.3; margin-bottom:1.4mm; }
+.deck { font-size:18.5pt; color:#3a332b; margin:0 0 1.6mm; font-weight:600; }
+.body { margin:0 0 1.2mm; text-align:justify; font-weight:600; }
+.why { font-weight:600; background:#f4efe6; border-right:2.2pt solid #7a1414; padding:1.2mm 2.2mm; margin:0 0 1mm;
+       font-size:16.5pt; color:#241d16; }
+.why-label { font-family:'Noto Kufi Arabic', sans-serif; font-weight:700; font-size:15.5pt; color:#7a1414; }
+.src { font-weight:400; font-size:15.2pt; color:#5a5249; margin:0; font-family:'Noto Sans Arabic', sans-serif; }
+.dom { color:#8a8177; font-size:14.1pt; direction:ltr; unicode-bidi:embed; }
+
+.briefs { display:grid; grid-template-columns:1.75fr 1fr; column-gap:7mm; }
+.brief { border-top:0.4pt solid #c9c0b4; padding-top:1.6mm; margin-bottom:2mm; break-inside:avoid; }
+.brief h4 { font-family:'Noto Kufi Arabic', sans-serif; font-size:18.9pt; margin:0 0 0.8mm; line-height:1.35; }
+.brief p { margin:0 0 0.8mm; text-align:right; font-weight:600; }
+.num-box { background:#15110c; color:#fffdf9; padding:2.6mm 3mm; align-self:start; }
+.num-box .num-cap { font-family:'Noto Kufi Arabic', sans-serif; font-size:14.8pt; letter-spacing:0.14em; color:#e0b9b9; display:block; }
+.num-box .big-num { font-family:'Noto Kufi Arabic', sans-serif; font-weight:800; font-size:28.7pt; line-height:1.25; display:block; margin:0.8mm 0 1.2mm; }
+.num-box .num-text { font-weight:600; font-size:16.7pt; margin:0; line-height:1.55; }
+
+.runfoot { position:fixed; top:271mm; right:10mm; left:10mm; height:9mm; display:flex;
+           align-items:center; justify-content:space-between; border-top:0.4pt solid #c9c0b4;
+           padding-top:1.6mm; font-family:'Noto Sans Arabic', sans-serif; font-size:14.1pt; color:#5a5249; }
+.runfoot .brand { display:flex; align-items:center; gap:2.6mm; }
+.runfoot img { width:27mm; height:auto; }
+.runfoot .pname { font-family:'Noto Kufi Arabic', sans-serif; font-weight:700; font-size:15.2pt; color:#15110c; }
+.runfoot .meta { direction:rtl; }
+.colophon { font-weight:500; border-top:2.2pt double #15110c; margin-top:2mm; padding-top:2.5mm; font-size:15.5pt;
+            color:#4a423a; display:grid; grid-template-columns:1.6fr 1fr; column-gap:7mm; }
+.colophon strong { font-family:'Noto Kufi Arabic', sans-serif; }
+</style>
+<style>
+.items,.items.one{display:block !important;column-count:1 !important;column-gap:0 !important;}
+.lead-pair,.briefs{display:block !important;}
+.item{break-inside:auto;orphans:2;widows:2;padding-top:2mm;border-right:none !important;padding-right:0 !important;}
+article h3.hl{break-after:avoid;break-inside:avoid;}
+.cap{font-size:15.5pt;font-weight:600;background:#fbf7f1;border-right:2.2pt solid #B0675A;
+     padding:1.2mm 2.2mm;margin:0 0 1mm;color:#241d16;}
+</style>
+</head><body>
+
+<div class="masthead">
+  <div class="kicker-top">نشرة يومية · العدد الثالث</div>
+  <h1>نشرة أخبار العلوم والتكنولوجيا اليومية - مينا</h1>
+  <div class="dateline">الخميس 10 ديسمبر 2026 · 1 رجب 1448</div>
+  <div class="strap">أهم ما نُشر في العلوم والتكنولوجيا خلال الـ24 ساعة الماضية، بالأرقام كما وردت في المصادر</div>
+</div>
+
+<section class="lead-band">
+  <div class="band-title">أهم 3 أخبار</div>
+  <div class="items one">
+<article class="item big">
+<h3 class="hl">بيكولومبو تصل عطارد: مركبتا المهمة تفترقان بعد ثماني سنوات من الطيران</h3>
+<p class="body">انفصلت مركبة «ميركوري بلانيتاري أوربيتر» (MPO) التابعة لوكالة الفضاء الأوروبية عن مركبة «ميو» (Mio) التابعة لوكالة الفضاء اليابانية «جاكسا» في مدار حول عطارد، بعد رحلة استمرت ثماني سنوات في المجموعة الشمسية الداخلية. تلقّت وكالة الفضاء الأوروبية أول إشارة من MPO في الساعة 00:36 بتوقيت غرينتش عبر هوائي «نيو نورسيا 1»، وأعلنت جاكسا وصول أول إشارة من «ميو» في مركز «أوسودا»، أي أن المركبتين انفصلتا وتعملان. وكانت المهمة قد دخلت مدار عطارد في 21 نوفمبر/تشرين الثاني، وهي أول مهمة تدور حول الكوكب بمركبتين في وقت واحد، وأول مرة يدخل مسبار مدار كوكب آخر بأسلوب «الأسر بالاستقرار الضعيف» بسرعات أقل من المعتاد. المرحلة العلمية للمهمة مقررة في أبريل/نيسان 2027.</p>
+<p class="why"><span class="why-label">ليه يهمك؟</span> المهمة أول مهمة تدور حول عطارد بمركبتين في الوقت نفسه، وهو ما يسمح برصد الكوكب من موقعين مختلفين معًا، وبعد ثماني سنوات من الانتظار بدأ الجزء الذي جُمعت المهمة من أجله.</p>
+<p class="cap"><b>التعليق:</b> بيكولومبو: انفصال المركبتين الأوروبية واليابانية في مدار عطارد بعد ثماني سنوات، وبدء المرحلة العلمية في أبريل 2027.</p>
+<p class="src">المصدر: <a href="https://www.esa.int/articles/about-us/directorates/science/bepicolombo/latest-updates-bepicolombo-s-arrival-at-mercury">وكالة الفضاء الأوروبية</a> <span class="dom">esa.int</span></p>
+</article>
+<article class="item big">
+<h3 class="hl">نموذج ذكاء اصطناعي مفتوح يرفع دقة تشخيص الأمراض النادرة 21 نقطة في تجربة عشوائية</h3>
+<p class="body">نشرت دورية Nature Medicine نتائج «رادار» (RaDaR)، وهو نموذج لغوي استدلالي مفتوح المصدر بـ32 مليار معامل، دُرّب على 49,170 حالة نصية متاحة للعموم و104,666 حالة صناعية. تفوّق النموذج على نماذج مفتوحة أخرى منها DeepSeek-R1 بـ671 مليار معامل، في الاختبارات العامة وأربع مجموعات تحقّق خارجية. في دراسة أترابية رجعية رتّب النموذج التشخيص النهائي ضمن أفضل خمسة اقتراحات قبل أن يوثّق الأطباء الشك السريري في 61.1% من الحالات، بمتوسط فارق 1.9 شهر بين اقتراحه والتوثيق. وفي تجربة عشوائية لمساعدة الأطباء رفع دقة التشخيص 21.4 نقطة مئوية مقارنة بالبحث في الإنترنت وحده، باحتمال خطأ أقل من واحد في عشرة آلاف.</p>
+<p class="why"><span class="why-label">ليه يهمك؟</span> التشخيص النادر يتأخر سنوات عند كثير من المرضى، والنموذج هنا مفتوح ويجري تقييمه على أطباء حقيقيين لا على أسئلة اختبار، لكنه يبقى مساعدًا لقرار الطبيب لا بديلًا عنه.</p>
+<p class="cap"><b>التعليق:</b> «رادار»: نموذج مفتوح بـ32 مليار معامل يرفع دقة تشخيص الأمراض النادرة 21.4 نقطة، ويقترح التشخيص قبل توثيقه بـ1.9 شهر في المتوسط.</p>
+<p class="src">المصدر: <a href="https://www.nature.com/articles/s41591-026-04765-0">نيتشر ميديسن</a> <span class="dom">nature.com</span></p>
+</article>
+<article class="item big">
+<h3 class="hl">ثغرة NemesIIS في خوادم IIS تُستغل فعليًا بعد ساعات من نشر تفاصيلها</h3>
+<p class="body">ثغرة حرجة أُطلق عليها NemesIIS (CVE-2026-142748) في خادم مايكروسوفت IIS وإطار ASP.NET، بتقييم خطورة 9.8، تُستغل بطلب HTTP واحد لا يحتاج تسجيل دخول، وهي موجودة في الإعداد الافتراضي للخادم. على خوادم Exchange تتيح للمهاجم صلاحيات SYSTEM. أصدرت مايكروسوفت تحديثات .NET Framework في 8 ديسمبر/كانون الأول، وبدأ الاستغلال بعد نشر تفاصيل تقنية ونموذج اختراق محدود في اليوم نفسه: سجّلت GreyNoise نحو 220 حدثًا بدأت ليلة 8 ديسمبر، ورصدت Previdian أكثر من 1,900 محاولة من 50 عنوان IP، وقالت Huntress إن المهاجمين استهدفوا نحو 400 خادم IIS في 200 مؤسسة. تصيب الثغرة إصدارات Windows Server من 2012 وما بعدها، ولا تتأثر بها ASP.NET Core و.NET 5 وما بعده.</p>
+<p class="why"><span class="why-label">ليه يهمك؟</span> أكثر من 3.5 مليون خادم IIS مكشوف على الإنترنت، والتحديث متاح بالفعل، فالتأجيل هو الخطر الحقيقي مش الثغرة نفسها.</p>
+<p class="cap"><b>التعليق:</b> NemesIIS (CVE-2026-142748): ثغرة بتقييم 9.8 في IIS وASP.NET تُستغل بطلب واحد، والتحديث صدر في 8 ديسمبر وبدأ الاستغلال في اليوم نفسه.</p>
+<p class="src">المصدر: <a href="https://www.bleepingcomputer.com/news/security/nemesiis-flaw-exposes-microsoft-iis-servers-to-zero-click-attacks/">بليبينج كمبيوتر</a> <span class="dom">bleepingcomputer.com</span></p>
+</article>
+  </div>
+</section>
+
+<section class="sec"><h2 class="sec-title"><span>علوم الفضاء</span></h2>
+<div class="items one">
+<article class="item">
+<h3 class="hl">تلسكوب رومان يصوّر سديم كارينا في تسع ساعات بدقة تتجاوز مليار بكسل</h3>
+<p class="body">كشفت ناسا صورة لسديم كارينا من تلسكوب نانسي غريس رومان بدقة تتجاوز مليار بكسل، تغطي مساحة تقارب 19 ألف سنة ضوئية مربعة، وأنجزها التلسكوب في تسع ساعات فقط. تقول الجزيرة نت إن المشهد نفسه كان يحتاج أكثر من شهر بتلسكوبات سابقة لتحقيقه بالدقة ذاتها. الصورة واحدة من سبعة مشاهد أعلنتها ناسا في 7 ديسمبر/كانون الأول ضمن أولى صور التلسكوب، ويقع سديم كارينا على مسافة نحو 7500 سنة ضوئية من الأرض. تظهر في الصورة نجوم وليدة وأخرى محتضرة، وفقاعة غازية تُعرف باسم «غوم 31» تبدو كتجويف محفور في سحابة كثيفة.</p>
+<p class="why"><span class="why-label">ليه يهمك؟</span> سرعة الرصد هي الخبر هنا: تلسكوب مساحي واسع يمسح السماء في ساعات بما كان يأخذ أسابيع، ومعنى ذلك أن أرشيفات الصور الفلكية هتكبر بسرعة مختلفة.</p>
+<p class="cap"><b>التعليق:</b> تلسكوب رومان: صورة لسديم كارينا بدقة تتجاوز مليار بكسل في تسع ساعات، ضمن أولى صور التلسكوب.</p>
+<p class="src">المصدر: <a href="https://www.aljazeera.net/science/2026/12/10/%d8%b1%d8%ad%d9%84%d8%a9-%d9%81%d9%8a-%d8%b3%d8%af%d9%8a%d9%85-%d9%83%d8%a7%d8%b1%d9%8a%d9%86%d8%a7-%d8%ad%d9%8a%d8%ab-%d8%aa%d9%88%d9%84%d8%af-%d8%a7%d9%84%d9%86%d8%ac%d9%88%d9%85">الجزيرة نت</a> <span class="dom">aljazeera.net</span></p>
+</article>
+</div></section>
+<section class="sec"><h2 class="sec-title"><span>صحة وأبحاث</span></h2>
+<div class="items one">
+<article class="item">
+<h3 class="hl">حمى الضنك تزيد 33.9 ضعفًا منذ 1990 وأسرع نمو لها في أفريقيا والشرق الأوسط</h3>
+<p class="body">أعاد فريق بحثي بناء أعداد حالات حمى الضنك الشهرية في 143 دولة من 1990 إلى 2024، بإضافة بيانات رقابة إلى قاعدة OpenDengue وتعويض الفجوات بأساليب إحصائية. قدّر الباحثون 74.0 مليون حالة مُبلَّغ عنها في الفترة كلها، منها 10.7 مليون حالة لا تظهر في قواعد منظمة الصحة العالمية الرقمية. ارتفعت الحالات 33.9 ضعفًا، أي بمعدل نمو سنوي 9.0%، وهو أعلى بنحو 60% من التقدير العالمي السابق. كان النمو الأسرع في المناطق التي ظهر فيها المرض حديثًا: أفريقيا جنوب الصحراء 24.4% والشرق الأوسط 19.0% وجنوب آسيا 15.3%، مقابل 4.4% في جنوب شرق آسيا حيث المرض مستوطن منذ زمن.</p>
+<p class="why"><span class="why-label">ليه يهمك؟</span> الشرق الأوسط من أسرع مناطق النمو في الدراسة بنسبة 19% سنويًا، والرقم يخص بيانات رقابة صحية عن مرض ينقله بعوض موجود في مصر، مش تقديرًا نظريًا.</p>
+<p class="cap"><b>التعليق:</b> حمى الضنك: 74 مليون حالة مُبلَّغ عنها بين 1990 و2024، ونمو سنوي 9% هو الأعلى في أفريقيا جنوب الصحراء والشرق الأوسط وجنوب آسيا.</p>
+<p class="src">المصدر: <a href="https://www.nature.com/articles/s41586-026-11419-1">نيتشر</a> <span class="dom">nature.com</span></p>
+</article>
+</div></section>
+<section class="sec"><h2 class="sec-title"><span>ذكاء اصطناعي</span></h2>
+<div class="items one">
+<article class="item">
+<h3 class="hl">جوجل تطلق «مينيز»: وكلاء صغار داخل Workspace لكل واحد بريد وحساب تخزين</h3>
+<p class="body">أعلنت جوجل تحديثًا كبيرًا لنسخة Gemini المخصصة للشركات، من أبرز ما فيه إطلاق «مينيز» (Minis): وكلاء فرعيون يعملون داخل تطبيقات Workspace ويمكن تفويضهم بمهام يومية. تقول جوجل إن الميني الشخصي يعمل بصلاحيات المستخدم نفسها، ولا يصل إلا إلى الأنظمة والبيانات التي يمنحها إياها، ويتفاعل مع المستخدم وحده، ولكل واحد بريد إلكتروني وحساب Google Drive حتى يتعاون معه المستخدم كما يتعاون مع زميل بشري. أضافت الشركة تنسيقًا بين عدة نماذج، يختار فيه المستخدم النموذج المناسب لكل خطوة من المهمة أو يترك الوضع التلقائي يفعل ذلك.</p>
+<p class="why"><span class="why-label">ليه يهمك؟</span> الوكلاء بيخرجوا من تطبيق منفصل ويدخلوا مساحة العمل نفسها، وده بيغيّر شكل تفويض المهام اليومية وأي بيانات بيتاح لها الوصول.</p>
+<p class="cap"><b>التعليق:</b> جوجل: «مينيز» وكلاء فرعيون داخل Workspace، لكل واحد بريد وحساب Drive، مع تنسيق بين عدة نماذج.</p>
+<p class="src">المصدر: <a href="https://techcrunch.com/2026/12/09/google-launches-gemini-minis-cute-assistants-like-dots-and-muse-meant-to-help-you-with-work/">تك كرانش</a> <span class="dom">techcrunch.com</span></p>
+</article>
+</div></section>
+<section class="sec"><h2 class="sec-title"><span>هواتف وأجهزة</span></h2>
+<div class="items one">
+<article class="item">
+<h3 class="hl">موتورولا Signature 27 في الهند: أول هاتف هناك بمعالج Snapdragon 8 Elite Extreme Gen 6</h3>
+<p class="body">أطلقت موتورولا هاتف Signature 27 في الهند، وهو أول هاتف في البلاد يعمل بمعالج Snapdragon 8 Elite Extreme Gen 6، ويأتي بنظام Android 17. الشاشة 6.78 بوصة من نوع AMOLED بمعدل تحديث 120 هرتز وسطوع يصل إلى 12,000 شمعة ودقة 2,772×1,272 بكسل. الكاميرا الخلفية ثلاثية: 50 ميجابكسل رئيسية و200 ميجابكسل مقرّبة بتكبير 3× و50 ميجابكسل واسعة الزاوية. البطارية 7,000 ملّي أمبير بشحن سلكي 90 واط ولاسلكي 50 واط، والهاتف مقاوم للماء والغبار بمعيارَي IP68 وIP69. السعر 134,999 روبية لنسخة 12/256 جيجابايت و149,999 روبية لنسخة 16/512، والبيع في الهند يبدأ 12 ديسمبر/كانون الأول.</p>
+<p class="why"><span class="why-label">ليه يهمك؟</span> أول هاتف بمعالج الجيل الجديد في سوق كبيرة، والبطارية 7,000 ملّي أمبير بقت اتجاهًا واضحًا في هواتف 2026 بدل الزيادة البسيطة كل عام.</p>
+<p class="cap"><b>التعليق:</b> موتورولا Signature 27: شاشة 6.78 بوصة وبطارية 7,000 ملّي أمبير ومعالج Snapdragon 8 Elite Extreme Gen 6، بسعر يبدأ من 134,999 روبية.</p>
+<p class="src">المصدر: <a href="https://www.gsmarena.com/motorola_signature_27_india_price_sale_date-news-75824.php">جي إس إم أرينا</a> <span class="dom">gsmarena.com</span></p>
+</article>
+</div></section>
+<section class="sec"><h2 class="sec-title"><span>طاقة وبيئة</span></h2>
+<div class="items one">
+<article class="item">
+<h3 class="hl">مصر تفتح تمويلًا لـ1 جيجاوات شمسي على أسطح نحو 7000 مصنع</h3>
+<p class="body">أطلقت وزارة الصناعة المصرية برنامج «شمس الصناعة» لتمويل ما يصل إلى 1 جيجاوات من الطاقة الشمسية على أسطح نحو 7000 مصنع بنظام الاستهلاك الذاتي، على مدى خمس سنوات. يُقدَّم التمويل بسعر فائدة 14% مع تحمّل وزارة المالية فرق الفائدة، وينفّذ بالتعاون مع وزارتي الكهرباء والطاقة المتجددة والمالية والبنك المركزي المصري. للبرنامج مسارَان: تركيب حتى 499 كيلوواط، ومشروعات تبدأ من 500 كيلوواط، مع اتفاقية شراء طاقة لمدة 20 سنة عبر مطوّرين مؤهلين وبعد تقييم ائتماني. تقدّر الحكومة أن الكهرباء المنتَجة تعادل الاستهلاك السنوي لنحو 333 ألف أسرة، أي قرابة مليونَي شخص، وتستهدف مصر 42% من الكهرباء من مصادر متجددة بحلول 2030.</p>
+<p class="why"><span class="why-label">ليه يهمك؟</span> المصانع بتستهلك في النهار وقت ذروة الشمس بالظبط، فتركيب الألواح على السطح بيقلّل الطلب على الشبكة في أصعب ساعة، والفائدة المدعومة هي اللي بتحدد إذا كان البرنامج هيتنفّذ فعلًا ولا يفضل ورق.</p>
+<p class="cap"><b>التعليق:</b> «شمس الصناعة»: تمويل حتى 1 جيجاوات على أسطح 7000 مصنع بفائدة 14% تتحمّل الوزارة فرقها، واتفاقية شراء 20 سنة.</p>
+<p class="src">المصدر: <a href="https://www.pv-magazine.com/2026/12/09/egypt-launches-1-gw-rooftop-solar-initiative-targeting-7000-factories/">بي في ماغازين</a> <span class="dom">pv-magazine.com</span></p>
+</article>
+</div></section>
+
+<div class="colophon"><div><strong>العدد:</strong> 3 · <strong>صدر:</strong> 10 ديسمبر 2026</div><div class="audio-line" style="font-size:13.5pt;margin-top:1.2mm"><strong>الصوت:</strong> نحو 8 دقايق (7:26)</div></div>
+
+<div style="break-before:page"></div>
+<style>.srcpage a{color:#7a1414; text-decoration:none; border-bottom:0.5pt dotted #b98b8b;}
+.srcpage .masthead{border-bottom:2.6pt double #15110c; padding-bottom:3.2mm; margin-bottom:3mm;}
+.srcpage .kicker-top{font-family:'Noto Kufi Arabic', sans-serif; font-size:13.7pt; letter-spacing:0.18em;
+              color:#7a1414; text-align:center; font-weight:600;}
+.srcpage h1{font-family:'Noto Kufi Arabic', sans-serif; font-weight:800; font-size:38.9pt; line-height:1.24;
+     text-align:center; margin:2.5mm 0 1.5mm; letter-spacing:-0.01em;}
+.srcpage .dateline{text-align:center; font-size:16.7pt; color:#3a332b; border-top:0.4pt solid #15110c;
+            border-bottom:0.4pt solid #15110c; padding:1.2mm 0; margin:0 auto 2mm; width:78%;
+            font-family:'Noto Sans Arabic', sans-serif; font-size:15.5pt; letter-spacing:0.02em;}
+.srcpage .strap{text-align:center; font-size:17.0pt; color:#4a423a;}
+.srcpage .band-title{font-family:'Noto Kufi Arabic', sans-serif; font-weight:700; font-size:16.7pt; color:#fffdf9;
+              background:#15110c; display:block; padding:1.4mm 3mm; letter-spacing:0.06em; margin-bottom:3mm;}
+.srcpage .lead-band{margin-bottom:5mm;}
+.srcpage .lead-pair{display:grid; grid-template-columns:1fr 1fr; column-gap:7mm; margin-top:1mm;}
+.srcpage .lead-pair > .item + .item{border-right:0.4pt solid #c9c0b4; padding-right:7mm;}
+.srcpage .sec{margin-bottom:2.7mm; break-inside:auto;}
+.srcpage .sec-title{font-family:'Noto Kufi Arabic', sans-serif; font-size:19.2pt; font-weight:700; color:#7a1414;
+             margin:0 0 1.5mm; padding:0; display:flex; align-items:center; gap:2.5mm; break-after:avoid;}
+.srcpage .sec-title:after{content:""; flex:1; border-top:0.8pt solid #15110c;}
+.srcpage .items{display:grid; grid-template-columns:1fr 1fr; column-gap:7mm; row-gap:0;}
+.srcpage .items > .item:nth-child(even){border-right:0.4pt solid #c9c0b4; padding-right:7mm;}
+.srcpage .item{break-inside:avoid; padding-bottom:1.6mm; margin-bottom:1.6mm; border-bottom:0.4pt solid #c9c0b4;}
+.srcpage .items.one{grid-template-columns:1fr;}
+.srcpage .items.one > .item{border-right:none; padding-right:0;}
+.srcpage .item.span{grid-column:1 / -1; border-right:none !important; padding-right:0 !important;}
+.srcpage .hl{font-family:'Noto Kufi Arabic', sans-serif; font-weight:700; font-size:19.6pt; line-height:1.38;
+      margin:0 0 1.1mm;}
+.srcpage .item.big .hl{font-weight:800; font-size:25.2pt; line-height:1.3; margin-bottom:1.4mm;}
+.srcpage .deck{font-size:18.5pt; color:#3a332b; margin:0 0 1.6mm; font-weight:600;}
+.srcpage .body{margin:0 0 1.2mm; text-align:justify; font-weight:600;}
+.srcpage .why{font-weight:600; background:#f4efe6; border-right:2.2pt solid #7a1414; padding:1.2mm 2.2mm; margin:0 0 1mm;
+       font-size:16.5pt; color:#241d16;}
+.srcpage .why-label{font-family:'Noto Kufi Arabic', sans-serif; font-weight:700; font-size:15.5pt; color:#7a1414;}
+.srcpage .src{font-weight:400; font-size:15.2pt; color:#5a5249; margin:0; font-family:'Noto Sans Arabic', sans-serif;}
+.srcpage .dom{color:#8a8177; font-size:14.1pt; direction:ltr; unicode-bidi:embed;}
+.srcpage .briefs{display:grid; grid-template-columns:1.75fr 1fr; column-gap:7mm;}
+.srcpage .brief{border-top:0.4pt solid #c9c0b4; padding-top:1.6mm; margin-bottom:2mm; break-inside:avoid;}
+.srcpage .brief h4{font-family:'Noto Kufi Arabic', sans-serif; font-size:18.9pt; margin:0 0 0.8mm; line-height:1.35;}
+.srcpage .brief p{margin:0 0 0.8mm; text-align:right; font-weight:600;}
+.srcpage .num-box{background:#15110c; color:#fffdf9; padding:2.6mm 3mm; align-self:start;}
+.srcpage .num-box .num-cap{font-family:'Noto Kufi Arabic', sans-serif; font-size:14.8pt; letter-spacing:0.14em; color:#e0b9b9; display:block;}
+.srcpage .num-box .big-num{font-family:'Noto Kufi Arabic', sans-serif; font-weight:800; font-size:28.7pt; line-height:1.25; display:block; margin:0.8mm 0 1.2mm;}
+.srcpage .num-box .num-text{font-weight:600; font-size:16.7pt; margin:0; line-height:1.55;}
+.srcpage .runfoot{position:fixed; top:271mm; right:10mm; left:10mm; height:9mm; display:flex;
+           align-items:center; justify-content:space-between; border-top:0.4pt solid #c9c0b4;
+           padding-top:1.6mm; font-family:'Noto Sans Arabic', sans-serif; font-size:14.1pt; color:#5a5249;}
+.srcpage .runfoot .brand{display:flex; align-items:center; gap:2.6mm;}
+.srcpage .runfoot img{width:27mm; height:auto;}
+.srcpage .runfoot .pname{font-family:'Noto Kufi Arabic', sans-serif; font-weight:700; font-size:15.2pt; color:#15110c;}
+.srcpage .runfoot .meta{direction:rtl;}
+.srcpage .colophon{font-weight:500; border-top:2.2pt double #15110c; margin-top:2mm; padding-top:2.5mm; font-size:15.5pt;
+            color:#4a423a; display:grid; grid-template-columns:1.6fr 1fr; column-gap:7mm;}
+.srcpage .colophon strong{font-family:'Noto Kufi Arabic', sans-serif;}
+.srcpage .srch{font-size: 22pt; margin: 6mm 0 2mm;}
+.srcpage .srcsub{font-size: 9pt; color:#6A6A6A; font-weight:400; margin-bottom:4mm;}
+.srcpage table.src{width:100%; border-collapse: collapse; font-size: 8.5pt;}
+.srcpage table.src th{background:#14110F; color:#fff; padding:2mm 1.5mm; font-size:9pt; text-align:right;}
+.srcpage table.src td{border-bottom:0.5pt solid #CDCDCD; padding:1.6mm 1.5mm; vertical-align:top;}
+.srcpage table.src td.n{width:7mm; color:#6A6A6A;}
+.srcpage table.src td.s{width:28mm;}
+.srcpage table.src td.u{width:62mm; font-size:6.8pt; word-break: break-all;}
+.srcpage table.src td.u a{color:#8A1C1C; text-decoration:none;}
+.srcpage table.src tr{break-inside: avoid;}</style>
+<div class="srcpage" style="font-size:17.2pt;line-height:1.7">
+<div style="border-top:6px solid #14110F; padding-top:3mm;"></div>
+<div class="srch">صفحة المصادر</div>
+<div class="srcsub">نشرة أخبار العلوم والتكنولوجيا اليومية - مينا — كل خبر في العدد دي مصادره: العنوان + اسم المصدر + اللينك الكامل. كل اللينكات اتجربت وبتفتح.</div>
+<table class="src">
+<tr><th>#</th><th>العنوان</th><th>المصدر</th><th>اللينك الكامل</th></tr>
+<tr><td class="n">1</td><td class="h">بيكولومبو تصل عطارد: مركبتا المهمة تفترقان بعد ثماني سنوات من الطيران</td><td class="s">وكالة الفضاء الأوروبية</td><td class="u" dir="ltr"><a href="https://www.esa.int/articles/about-us/directorates/science/bepicolombo/latest-updates-bepicolombo-s-arrival-at-mercury">https://www.esa.int/articles/about-us/directorates/science/bepicolombo/latest-updates-bepicolombo-s-arrival-at-mercury</a></td></tr><tr><td class="n">2</td><td class="h">نموذج ذكاء اصطناعي مفتوح يرفع دقة تشخيص الأمراض النادرة 21 نقطة في تجربة عشوائية</td><td class="s">نيتشر ميديسن</td><td class="u" dir="ltr"><a href="https://www.nature.com/articles/s41591-026-04765-0">https://www.nature.com/articles/s41591-026-04765-0</a></td></tr><tr><td class="n">3</td><td class="h">ثغرة NemesIIS في خوادم IIS ت<span class="tk">ُ</span>ستغل فعلي<span class="tk">ً</span>ا بعد ساعات من نشر تفاصيلها</td><td class="s">بليبينج كمبيوتر</td><td class="u" dir="ltr"><a href="https://www.bleepingcomputer.com/news/security/nemesiis-flaw-exposes-microsoft-iis-servers-to-zero-click-attacks/">https://www.bleepingcomputer.com/news/security/nemesiis-flaw-exposes-microsoft-iis-servers-to-zero-click-attacks/</a></td></tr><tr><td class="n">4</td><td class="h">تلسكوب رومان يصو<span class="tk">ّ</span>ر سديم كارينا في تسع ساعات بدقة تتجاوز مليار بكسل</td><td class="s">الجزيرة نت</td><td class="u" dir="ltr"><a href="https://www.aljazeera.net/science/2026/12/10/%d8%b1%d8%ad%d9%84%d8%a9-%d9%81%d9%8a-%d8%b3%d8%af%d9%8a%d9%85-%d9%83%d8%a7%d8%b1%d9%8a%d9%86%d8%a7-%d8%ad%d9%8a%d8%ab-%d8%aa%d9%88%d9%84%d8%af-%d8%a7%d9%84%d9%86%d8%ac%d9%88%d9%85">https://www.aljazeera.net/science/2026/12/10/رحلة-في-سديم-كارينا-حيث-تولد-النجوم</a></td></tr><tr><td class="n">5</td><td class="h">حمى الضنك تزيد 33.9 ضعف<span class="tk">ً</span>ا منذ 1990 وأسرع نمو لها في أفريقيا والشرق الأوسط</td><td class="s">نيتشر</td><td class="u" dir="ltr"><a href="https://www.nature.com/articles/s41586-026-11419-1">https://www.nature.com/articles/s41586-026-11419-1</a></td></tr><tr><td class="n">6</td><td class="h">جوجل تطلق «مينيز»: وكلاء صغار داخل Workspace لكل واحد بريد وحساب تخزين</td><td class="s">تك كرانش</td><td class="u" dir="ltr"><a href="https://techcrunch.com/2026/12/09/google-launches-gemini-minis-cute-assistants-like-dots-and-muse-meant-to-help-you-with-work/">https://techcrunch.com/2026/12/09/google-launches-gemini-minis-cute-assistants-like-dots-and-muse-meant-to-help-you-with-work/</a></td></tr><tr><td class="n">7</td><td class="h">موتورولا Signature 27 في الهند: أول هاتف هناك بمعالج Snapdragon 8 Elite Extreme Gen 6</td><td class="s">جي إس إم أرينا</td><td class="u" dir="ltr"><a href="https://www.gsmarena.com/motorola_signature_27_india_price_sale_date-news-75824.php">https://www.gsmarena.com/motorola_signature_27_india_price_sale_date-news-75824.php</a></td></tr><tr><td class="n">8</td><td class="h">مصر تفتح تمويل<span class="tk">ً</span>ا لـ1 جيجاوات شمسي على أسطح نحو 7000 مصنع</td><td class="s">بي في ماغازين</td><td class="u" dir="ltr"><a href="https://www.pv-magazine.com/2026/12/09/egypt-launches-1-gw-rooftop-solar-initiative-targeting-7000-factories/">https://www.pv-magazine.com/2026/12/09/egypt-launches-1-gw-rooftop-solar-initiative-targeting-7000-factories/</a></td></tr>
+</table>
+</div>
+</body></html>

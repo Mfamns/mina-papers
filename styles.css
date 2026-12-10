@@ -562,3 +562,7 @@ html.ui-sys body,html.ui-sys button,html.ui-sys input,html.ui-sys select{font-fa
 .rpage blockquote{margin:0 0 10px;padding-inline-start:12px;border-inline-start:2px solid var(--line-2)}
 .rpage a{color:var(--gold-2);text-decoration:none}
 .rpage hr{border:0;border-top:1px solid var(--line);margin:12px 0}
+.rpage>div{margin:0 0 10px;line-height:1.95;font-size:1.02em}
+.rpage>div:empty{display:none}
+.rpage figure{margin:0 0 12px}
+.rpage figcaption{font-size:.85em;color:var(--muted);margin-top:6px}
