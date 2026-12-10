@@ -1034,8 +1034,10 @@
       d.body.style.overflow = 'hidden';
       d.body.style.margin = '0';
       if (f < 0.999) {
-        d.body.style.transformOrigin = '0 0';
-        d.body.style.transform = 'scale(' + f + ')';
+        /* zoom بيصغّر التخطيط نفسه — مش transform — فمفيش أي جزء بيطلع بره الشاشة */
+        d.documentElement.style.zoom = String(f);
+        d.documentElement.style.transform = '';
+        d.body.style.transform = '';
       }
     } catch (e) { frameScale = 1; }
   }
@@ -1134,7 +1136,7 @@
     }
     secsEl.hidden = false;
     if (modeBtn) modeBtn.hidden = false;
-    fetch('sync/' + opt.sync + '.json?v=70')
+    fetch('sync/' + opt.sync + '.json?v=71')
       .then(function (r) { if (!r.ok) throw new Error('no sync'); return r.json(); })
       .then(function (d) {
         d.pdf = opt.pdf || '';
