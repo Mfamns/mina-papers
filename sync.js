@@ -328,22 +328,25 @@
   }
   var PDF_CACHE = 'mina-pdfs', PDF_INDEX = 'mina-pdf-index';
   function pdfIndex() { try { return JSON.parse(localStorage.getItem(PDF_INDEX) || '{}'); } catch (e) { return {}; } }
-  function pdfRemember(url, size) {
-    var ix = pdfIndex();
-    ix[url] = { size: size || (ix[url] && ix[url].size) || 0, at: Date.now() };
+  /* مفتاح ثابت للكاش: من غير ?v= ولا دومين — عشان النسخة الجديدة متعملش تحميل تاني */
+  function pdfKey(url) { try { var u = new URL(url, location.href); return u.origin + u.pathname; } catch (e) { return String(url || ''); } }
+  function pdfRemember(url, size, id) {
+    var ix = pdfIndex(), prev = ix[url] || {};
+    ix[url] = { size: size || prev.size || 0, at: Date.now(), id: id || prev.id || '' };
     try { localStorage.setItem(PDF_INDEX, JSON.stringify(ix)); } catch (e) {}
   }
   function pdfBytes(url) {
     /* بيجيب الـPDF من الكاش لو موجود، وإلا بينزّله مرة واحدة ويحفظه */
     if (!('caches' in window)) return fetch(url).then(function (r) { return r.arrayBuffer(); });
+    var key = pdfKey(url);
     return caches.open(PDF_CACHE).then(function (c) {
-      return c.match(url).then(function (hit) {
-        if (hit) { pdfRemember(url); return hit.arrayBuffer(); }
+      return c.match(key).then(function (hit) {
+        if (hit) { pdfRemember(url, +(hit.headers.get('content-length') || 0)); return hit.arrayBuffer(); }
         return fetch(url).then(function (r) {
           if (!r.ok) throw new Error('pdf');
           var size = +r.headers.get('content-length') || 0;
           var copy = r.clone();
-          c.put(url, copy).then(function () { pdfRemember(url, size); }).catch(function () {});
+          c.put(key, copy).then(function () { pdfRemember(url, size, (issue && issue.id) || ''); }).catch(function () {});
           return r.arrayBuffer();
         });
       });
@@ -352,7 +355,20 @@
   function loadPdf() {
     if (pdfDoc || pdfLoading || !doc || !doc.pdf) return pdfLoading;
     if (!window.pdfjsLib) { if (pdfMsgEl) pdfMsgEl.textContent = 'مشغل الـPDF مش محمّل'; return null; }
-    if (pdfMsgEl) pdfMsgEl.textContent = 'بيحمّل العدد…';
+    var key = pdfKey(doc.pdf), ix0 = pdfIndex(), known = !!ix0[doc.pdf];
+    var newer = '';
+    if (issue && issue.id) {
+      Object.keys(ix0).forEach(function (u) { if (ix0[u] && ix0[u].id === issue.id && pdfKey(u) !== key) newer = u; });
+    }
+    if (pdfMsgEl) pdfMsgEl.textContent = known ? 'بيفتح من النسخة المحفوظة…'
+      : newer ? 'فيه نسخة محدّثة من العدد ده — بتنزّل دلوقتي…' : 'بيحمّل العدد…';
+    if ('caches' in window && known) {
+      caches.open(PDF_CACHE).then(function (c) { return c.match(key); }).then(function (hit) {
+        if (!hit && pdfMsgEl && /النسخة المحفوظة/.test(pdfMsgEl.textContent)) {
+          pdfMsgEl.textContent = 'النسخة المحفوظة مش موجودة على الموبايل — بينزّل العدد من جديد…';
+        }
+      }).catch(function () {});
+    }
     pdfLoading = pdfBytes(doc.pdf)
       .then(function (buf) { return pdfjsLib.getDocument({ data: buf, disableFontFace: true }).promise; })
       .then(function (d) { pdfDoc = d; return d; })
@@ -880,7 +896,7 @@
     if (!opt.sync) { openPdfOnly(opt, startAt); return; }
     secsEl.hidden = false;
     if (modeBtn) modeBtn.hidden = false;
-    fetch('sync/' + opt.sync + '.json?v=58')
+    fetch('sync/' + opt.sync + '.json?v=59')
       .then(function (r) { if (!r.ok) throw new Error('no sync'); return r.json(); })
       .then(function (d) {
         d.pdf = opt.pdf || '';
@@ -916,7 +932,7 @@
     open: open, close: close,
     pdfIndex: pdfIndex,
     pdfDelete: function (url) {
-      return caches.open(PDF_CACHE).then(function (c) { return c.delete(url); }).then(function () {
+      return caches.open(PDF_CACHE).then(function (c) { return c.delete(pdfKey(url)); }).then(function () {
         var ix = pdfIndex(); delete ix[url];
         try { localStorage.setItem(PDF_INDEX, JSON.stringify(ix)); } catch (e) {}
         return true;

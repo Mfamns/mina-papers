@@ -1,7 +1,7 @@
-const CACHE = 'mina-papers-v58';
+const CACHE = 'mina-papers-v59';
 const FEED_CACHE = 'mina-feed-v1';
-const SHELL = ['./', './index.html', './styles.css?v=58', './app.js?v=58', './sync.js?v=58', './manifest.webmanifest?v=58',
-  './pdf.min.js?v=58', './pdf.worker.min.js?v=58',
+const SHELL = ['./', './index.html', './styles.css?v=59', './app.js?v=59', './sync.js?v=59', './manifest.webmanifest?v=59',
+  './pdf.min.js?v=59', './pdf.worker.min.js?v=59',
   './icon-192.png', './mark-96.png', './icon-512.png', './favicon.svg', './apple-touch-icon.png',
   './logo-daily.png', './logo-church.png', './logo-science.png', './logo-economy.png', './logo-spiritual.png', './logo-hymn.png'];
 
@@ -12,7 +12,7 @@ self.addEventListener('install', (e) => {
 self.addEventListener('activate', (e) => {
   e.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
+      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE && k.indexOf('mina-papers-') === 0).map((k) => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
@@ -48,6 +48,20 @@ self.addEventListener('fetch', (e) => {
       caches.open(FEED_CACHE).then((c) => c.match(req).then((hit) => {
         const net = fetch(req).then((res) => {
           if (res && res.ok) c.put(req, res.clone());
+          return res;
+        }).catch(() => hit);
+        return hit || net;
+      }))
+    );
+    return;
+  }
+
+  if (/\/sync\/.*\.json$/.test(url.pathname)) {
+    const key = new Request(url.origin + url.pathname);
+    e.respondWith(
+      caches.open('mina-issues').then((c) => c.match(key).then((hit) => {
+        const net = fetch(req).then((res) => {
+          if (res && res.ok) c.put(key, res.clone());
           return res;
         }).catch(() => hit);
         return hit || net;
