@@ -1,8 +1,8 @@
-const CACHE = 'mina-papers-v51';
+const CACHE = 'mina-papers-v52';
 const FEED_CACHE = 'mina-feed-v1';
-const SHELL = ['./', './index.html', './styles.css?v=51', './app.js?v=51', './sync.js?v=51', './manifest.webmanifest?v=51',
-  './pdf.min.js?v=51', './pdf.worker.min.js?v=51',
-  './icon-192.png', './icon-512.png', './favicon.svg', './apple-touch-icon.png',
+const SHELL = ['./', './index.html', './styles.css?v=52', './app.js?v=52', './sync.js?v=52', './manifest.webmanifest?v=52',
+  './pdf.min.js?v=52', './pdf.worker.min.js?v=52',
+  './icon-192.png', './mark-96.png', './icon-512.png', './favicon.svg', './apple-touch-icon.png',
   './logo-daily.png', './logo-church.png', './logo-science.png', './logo-economy.png', './logo-spiritual.png', './logo-hymn.png'];
 
 self.addEventListener('install', (e) => {
