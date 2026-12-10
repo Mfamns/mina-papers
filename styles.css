@@ -813,3 +813,6 @@ button.ttrow{width:100%;font:inherit;color:inherit;text-align:start;background:n
 .tksound{align-self:center;background:linear-gradient(180deg,#F0D9A8,#D8B26A);color:#0C0B0A;border:0;border-radius:20px;
   font-family:inherit;font-size:13px;font-weight:700;padding:8px 18px;box-shadow:0 6px 18px rgba(216,178,106,.25)}
 .tksound[disabled]{opacity:.55;box-shadow:none}
+
+.aipage[hidden]{display:none!important}
+.aicopy{max-height:56px}
