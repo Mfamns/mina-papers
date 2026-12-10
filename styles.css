@@ -130,6 +130,8 @@ main{padding:6px 18px 0}
 .card-top .tag{margin-inline-start:0}
 .card-top .pages{margin-inline-start:auto}
 
+#vAudio.on{background:linear-gradient(180deg,#E4C07B,#C39A4F);color:#1A1408;border-color:transparent}
+
 /* player */
 .player{position:fixed;inset-inline:0;bottom:0;z-index:70;display:flex;align-items:center;gap:8px;
   overflow:hidden;padding:9px 10px calc(9px + var(--safe-b));background:rgba(14,13,11,.97);

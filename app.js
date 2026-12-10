@@ -154,6 +154,15 @@
     } catch (e) {}
   }
 
+  function paintVBtn() {
+    var b = document.getElementById('vAudio');
+    if (!b) return;
+    var on = currentIssue && playingId === currentIssue.id && !audio.paused;
+    b.textContent = on ? '⏸' : '▶';
+    b.setAttribute('aria-label', on ? 'إيقاف الصوت' : 'تشغيل الصوت');
+    b.classList.toggle('on', !!on);
+  }
+
   function playIssue(issue) {
     if (!issue || !issue.audio) return;
     if (playingId === issue.id && !audio.paused) { audio.pause(); return; }
@@ -171,9 +180,9 @@
 
   audio.addEventListener('timeupdate', paintPlayer);
   audio.addEventListener('loadedmetadata', paintPlayer);
-  audio.addEventListener('play', function () { paintPlayer(); render(); if ('mediaSession' in navigator) navigator.mediaSession.playbackState = 'playing'; });
-  audio.addEventListener('pause', function () { paintPlayer(); render(); if ('mediaSession' in navigator) navigator.mediaSession.playbackState = 'paused'; });
-  audio.addEventListener('ended', function () { paintPlayer(); render(); });
+  audio.addEventListener('play', function () { paintPlayer(); render(); paintVBtn(); if ('mediaSession' in navigator) navigator.mediaSession.playbackState = 'playing'; });
+  audio.addEventListener('pause', function () { paintPlayer(); render(); paintVBtn(); if ('mediaSession' in navigator) navigator.mediaSession.playbackState = 'paused'; });
+  audio.addEventListener('ended', function () { paintPlayer(); render(); paintVBtn(); });
 
   $('#pToggle').addEventListener('click', function () {
     if (audio.paused) audio.play().catch(function () {}); else audio.pause();
@@ -200,6 +209,8 @@
     $('#vSection').textContent = sec(issue.section).short;
     $('#vTitle').textContent = issueLabel(issue);
     $('#vMeta').textContent = (issue.label || issue.date) + (issue.pages ? '، ' + ar(issue.pages) + ' صفحة' : '');
+    $('#vAudio').hidden = !issue.audio;
+    paintVBtn();
     var dl = $('#vDownload');
     dl.href = issue.pdf;
     dl.setAttribute('download', issue.pdf.split('/').pop());
@@ -265,6 +276,7 @@
     openIssue(findIssue(t.getAttribute('data-open')));
   });
 
+  $('#vAudio').addEventListener('click', function () { if (currentIssue) { playIssue(currentIssue); paintVBtn(); } });
   $('#vClose').addEventListener('click', function () { closeViewer(false); });
   $('#vPrev').addEventListener('click', function () { renderPage(pageNum - 1); });
   $('#vNext').addEventListener('click', function () { renderPage(pageNum + 1); });
