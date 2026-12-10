@@ -58,6 +58,7 @@
       '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="3.2"/><path d="M12 3v2.2M12 18.8V21M3 12h2.2M18.8 12H21M5.6 5.6l1.6 1.6M16.8 16.8l1.6 1.6M18.4 5.6l-1.6 1.6M7.2 16.8l-1.6 1.6"/></svg></button>' +
       '</div>' +
       '<div class="rprog"><div class="rfill" id="rFill"></div></div>' +
+      '<div class="rjumpbar" id="rJumpBar" hidden><select id="rJump" aria-label="اختار العنوان"></select></div>' +
       '<div class="rsecs" id="rSecs"></div>' +
       '<div class="rbody" id="rBody">' +
       '<div class="rpdf" id="rPdf" hidden><canvas id="rCanvas"></canvas><div class="rpdl" id="rPdfMsg"></div></div>' +
@@ -103,13 +104,20 @@
     box.querySelector('#rClose').addEventListener('click', close);
     btn.addEventListener('click', toggle);
     box.querySelector('#rSet').addEventListener('click', openSettings);
+    var jsel0 = box.querySelector('#rJump');
+    if (jsel0) jsel0.addEventListener('change', function () {
+      var s2 = sections[+this.value];
+      if (!s2) return;
+      if (audio && s2.t > 0) seekTo(s2.t + 0.05, true, s2.page);
+      else renderPage(s2.page);
+    });
     box.querySelector('#rSecs').addEventListener('click', function (e) {
       var b = e.target.closest('[data-sec]');
       if (!b) return;
       var i = +b.getAttribute('data-sec');
-      var pg = sections[i].page;
-      renderPage(pg);
-      if (audio) { audio.currentTime = sections[i].t; play(); }
+      var pg = sections[i].page, tt = sections[i].t;
+      if (audio && tt > 0) seekTo(tt + 0.05, true, pg);
+      else renderPage(pg);
     });
     speedBtn.addEventListener('click', function () {
       var rates = [1, 1.25, 1.5];
@@ -333,6 +341,13 @@
     bar.innerHTML = sections.map(function (s2, i) {
       return '<button class="rchip" data-sec="' + i + '">' + esc(s2.title) + '</button>';
     }).join('');
+    var jb = box.querySelector('#rJumpBar'), jsel = box.querySelector('#rJump');
+    if (jsel) {
+      jsel.innerHTML = sections.map(function (s2, i) {
+        return '<option value="' + i + '">' + esc(s2.title) + (s2.t > 0 ? '' : '') + '</option>';
+      }).join('');
+      jb.hidden = false;
+    }
   }
 
   function paintSecs() {
@@ -344,6 +359,8 @@
     });
     var on = box.querySelector('#rSecs .rchip.on');
     if (on) on.scrollIntoView({ block: 'nearest', inline: 'center' });
+    var jsel = box.querySelector('#rJump');
+    if (jsel && cur >= 0) jsel.value = String(cur);
   }
 
   function applyPrefs() {
@@ -742,6 +759,26 @@
       }).catch(function () {});
     };
     audio.addEventListener('pause', once); audio.addEventListener('ended', once);
+  }
+  function seekTo(want, thenPlay, pageNo) {
+    if (!audio) return;
+    var tries = 0;
+    var finish = function () {
+      if (pageNo) renderPage(pageNo);
+      if (thenPlay) play();
+    };
+    var apply = function () {
+      try { audio.currentTime = want; } catch (e) {}
+      tries++;
+      if (Math.abs((audio.currentTime || 0) - want) > 3 && tries < 10) { setTimeout(apply, 350); return; }
+      finish();
+    };
+    if (audio.readyState >= 1) apply();
+    else {
+      var once = function () { audio.removeEventListener('loadedmetadata', once); apply(); };
+      audio.addEventListener('loadedmetadata', once);
+      setTimeout(function () { if (audio.readyState >= 1) apply(); }, 1200);
+    }
   }
   function setAudio(url) {
     audio.src = url;
@@ -1227,7 +1264,7 @@
         pdfDoc = null; pdfLoading = null; pdfPage = 0;
         mode = 'text';
         if (modeBtn) { modeBtn.hidden = !opt.pdf; modeBtn.textContent = 'PDF'; modeBtn.classList.remove('on'); }
-        box.querySelector('#rSecs').hidden = true;
+        box.querySelector('#rSecs').hidden = sections.length < 2;
         pdfEl.hidden = true; pageEl.hidden = false;
         curIdx = -1;
         if (raf) cancelAnimationFrame(raf);
@@ -1241,7 +1278,7 @@
         pdfDoc = null; pdfLoading = null; pdfPage = 0;
         mode = 'text';
         if (modeBtn) { modeBtn.hidden = !opt.pdf; modeBtn.textContent = 'PDF'; modeBtn.classList.remove('on'); }
-        box.querySelector('#rSecs').hidden = true;
+        box.querySelector('#rSecs').hidden = sections.length < 2;
         pdfEl.hidden = true; pageEl.hidden = false;
         if (raf) cancelAnimationFrame(raf);
         raf = requestAnimationFrame(tick);
@@ -1287,7 +1324,7 @@
     }
     secsEl.hidden = false;
     if (modeBtn) modeBtn.hidden = false;
-    fetch('sync/' + opt.sync + '.json?v=82')
+    fetch('sync/' + opt.sync + '.json?v=86')
       .then(function (r) { if (!r.ok) throw new Error('no sync'); return r.json(); })
       .then(function (d) {
         d.pdf = opt.pdf || '';

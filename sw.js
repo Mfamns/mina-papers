@@ -1,7 +1,7 @@
-const CACHE = 'mina-papers-v82';
+const CACHE = 'mina-papers-v86';
 const FEED_CACHE = 'mina-feed-v1';
-const SHELL = ['./', './index.html', './styles.css?v=82', './app.js?v=82', './sync.js?v=82', './manifest.webmanifest?v=82',
-  './pdf.min.js?v=82', './pdf.worker.min.js?v=82',
+const SHELL = ['./', './index.html', './styles.css?v=86', './app.js?v=86', './sync.js?v=86', './manifest.webmanifest?v=86',
+  './pdf.min.js?v=86', './pdf.worker.min.js?v=86',
   './icon-192.png', './mark-96.png', './icon-512.png', './favicon.svg', './apple-touch-icon.png',
   './logo-daily.png', './logo-church.png', './logo-science.png', './logo-economy.png', './logo-spiritual.png', './logo-hymn.png'];
 
@@ -35,6 +35,12 @@ function isBlocked(host, path) {
 }
 
 self.addEventListener('fetch', (e) => {
+  /* الصوت والفيديو: منعديش عليهم خالص — عشان الـRange يشتغل والتقديم/الرجوع في الصوت يمشي */
+  try {
+    const u = new URL(e.request.url);
+    if (/\.(mp3|m4a|aac|wav|ogg|mp4|m4v|webm)$/i.test(u.pathname)) return;
+  } catch (err) {}
+
   const req = e.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
