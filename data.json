@@ -3,8 +3,8 @@
     "name": "جرايد مينا",
     "tagline": "كل أعدادك اليومية في مكان واحد"
   },
-  "updated": "2026-12-10T10:20:00+02:00",
-  "updatedLabel": "١٠ ديسمبر ٢٠٢٦ · ١٠:٢٠ ص",
+  "updated": "2026-12-10T11:37:19",
+  "updatedLabel": "١٠ ديسمبر ٢٠٢٦ · ١١:٣٧ ص",
   "sections": [
     {
       "id": "daily",
@@ -73,61 +73,5 @@
       "logo": "logo-hymn.png"
     }
   ],
-  "issues": [
-    {
-      "id": "daily-2026-12-10",
-      "section": "daily",
-      "date": "2026-12-10",
-      "label": "الخميس ١٠ ديسمبر ٢٠٢٦",
-      "title": "عينة تجريبية",
-      "pdf": "daily-2026-12-10.pdf",
-      "audio": "",
-      "pages": 4,
-      "sample": true
-    },
-    {
-      "id": "church-2026-12-10",
-      "section": "church",
-      "date": "2026-12-10",
-      "label": "الخميس ١٠ ديسمبر ٢٠٢٦",
-      "title": "عينة تجريبية",
-      "pdf": "church-2026-12-10.pdf",
-      "audio": "",
-      "pages": 4,
-      "sample": true
-    },
-    {
-      "id": "spiritual-2026-12-10",
-      "section": "spiritual",
-      "date": "2026-12-10",
-      "label": "الخميس ١٠ ديسمبر ٢٠٢٦",
-      "title": "عينة تجريبية",
-      "pdf": "spiritual-2026-12-10.pdf",
-      "audio": "spiritual-2026-12-10.mp3",
-      "pages": 4,
-      "sample": true
-    },
-    {
-      "id": "hymn-2026-12-09",
-      "section": "hymn",
-      "date": "2026-12-09",
-      "label": "الأربعاء ٩ ديسمبر ٢٠٢٦",
-      "title": "عينة تجريبية",
-      "pdf": "hymn-2026-12-09.pdf",
-      "audio": "",
-      "pages": 4,
-      "sample": true
-    },
-    {
-      "id": "economy-2026-12-09",
-      "section": "economy",
-      "date": "2026-12-09",
-      "label": "الأربعاء ٩ ديسمبر ٢٠٢٦",
-      "title": "عينة تجريبية",
-      "pdf": "economy-2026-12-09.pdf",
-      "audio": "",
-      "pages": 4,
-      "sample": true
-    }
-  ]
+  "issues": []
 }

@@ -79,17 +79,30 @@
       '<span class="row-go">اقرأ</span></button>';
   }
 
+  function emptyState() {
+    var grid = DATA.sections.map(function (s) {
+      return '<div class="seccard" style="--c:' + esc(col(s)) + '">' +
+        (s.logo ? '<img class="logo" src="' + esc(s.logo) + '" alt="">' : '') +
+        '<span>' + esc(s.short) + '</span></div>';
+    }).join('');
+    return '<div class="emptystate">' +
+      '<p class="empty">لسه مفيش أعداد مرفوعة</p>' +
+      '<p class="empty-sub">أول عدد معتمد هيظهر هنا على طول، والصوت هيبقى جوّه القارئ.</p>' +
+      '<div class="secgrid">' + grid + '</div></div>';
+  }
+
   function render() {
     var counts = {};
     DATA.issues.forEach(function (i) { counts[i.section] = (counts[i.section] || 0) + 1; });
 
     var chips = ['<button class="chip' + (filter === 'all' ? ' on' : '') + '" data-f="all">الكل <b>' + ar(DATA.issues.length) + '</b></button>'];
     DATA.sections.forEach(function (s) {
-      if (!counts[s.id]) return;
+      if (!counts[s.id] && DATA.issues.length) return;
       chips.push('<button class="chip' + (filter === s.id ? ' on' : '') + '" data-f="' + esc(s.id) + '" style="--c:' + esc(col(s)) + '">' +
-        esc(s.short) + ' <b>' + ar(counts[s.id]) + '</b></button>');
+        esc(s.short) + ' <b>' + ar(counts[s.id] || 0) + '</b></button>');
     });
     $('#filters').innerHTML = chips.join('');
+    $('#filters').style.display = DATA.issues.length ? '' : 'none';
 
     var list = DATA.issues.filter(function (i) { return filter === 'all' || i.section === filter; });
     var dates = [];
@@ -97,9 +110,11 @@
 
     var latest = dates[0];
     var latestIssues = list.filter(function (i) { return i.date === latest; });
-    $('#cards').innerHTML = latestIssues.length ? latestIssues.map(card).join('') : '<p class="empty">لسه مفيش أعداد</p>';
+    $('#cards').innerHTML = latestIssues.length ? latestIssues.map(card).join('') : emptyState();
     $('#latestLabel').textContent = latestIssues.length ? (latestIssues[0].label || latest) : '';
 
+    var archSec = $('#archiveList').parentNode;
+    if (archSec) archSec.style.display = DATA.issues.length ? '' : 'none';
     $('#archiveList').innerHTML = dates.length ? dates.map(function (d) {
       var items = list.filter(function (i) { return i.date === d; });
       return '<div class="day"><div class="day-head"><span class="day-date">' + esc(items[0].label || d) + '</span>' +

@@ -1,4 +1,4 @@
-const CACHE = 'mina-papers-v3';
+const CACHE = 'mina-papers-v4';
 const SHELL = ['./', './index.html', './styles.css', './app.js', './manifest.webmanifest',
   './pdf.min.js', './pdf.worker.min.js',
   './icon-192.png', './icon-512.png', './favicon.svg', './apple-touch-icon.png',
