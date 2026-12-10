@@ -10,7 +10,7 @@
     });
   };
 
-  if (window.pdfjsLib) { pdfjsLib.GlobalWorkerOptions.workerSrc = 'pdf.worker.min.js?v=46'; }
+  if (window.pdfjsLib) { pdfjsLib.GlobalWorkerOptions.workerSrc = 'pdf.worker.min.js?v=47'; }
 
   var DATA = { sections: [], issues: [] };
   var filter = 'all';
@@ -1116,6 +1116,63 @@
       }
     });
   }
+  /* بحث لحظي أثناء الكتابة */
+  var st = { q: '', local: [], tk: [], tkBusy: false, tg: null }, seq = 0, tmr = null, ctl = null;
+  function paintLive() {
+    var h = '';
+    if (st.local.length) h += '<div class="smsg">في التايم لاين</div>';
+    st.local.forEach(function (p) {
+      h += '<div class="sitem"><div class="st"><b>' + esc((p.text || '').slice(0, 70)) + '</b><small>بوست محفوظ</small></div><button data-po="' + esc(p.id) + '">افتح</button></div>';
+    });
+    var src = $s('sSrc').value;
+    if (st.tg) {
+      h += '<div class="sitem"><div class="st"><b>@' + esc(st.tg.name) + '</b><small>تيليجرام · ' + (st.tg.state === 'busy' ? 'بيتأكد…' : st.tg.state === 'ok' ? 'قناة موجودة (' + ar(st.tg.n) + ' بوست)' : 'مش لاقيها') + '</small></div>' +
+        (st.tg.state === 'ok' ? '<button data-tg="1">أضف</button>' : st.tg.state === 'busy' ? '<span class="sspin"></span>' : '') + '</div>';
+    }
+    st.tk.forEach(function (u, i) {
+      h += '<div class="sitem"><img src="' + esc(u.avatarThumb) + '" alt=""><div class="st"><b>' + esc(u.nickname || u.uniqueId) + '</b><small>تيك توك · @' + esc(u.uniqueId) + '</small></div><button data-tk="' + i + '">أضف</button></div>';
+    });
+    if (st.tkBusy) h += '<div class="smsg"><span class="sspin"></span> بيدوّر في تيك توك…</div>';
+    if (!h && st.q) h = '<div class="smsg">مفيش نتايج لـ «' + esc(st.q) + '» لسه. الصق لينك القناة لو عندك.</div>';
+    res.innerHTML = h;
+  }
+  res.addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return;
+    if (b.hasAttribute('data-tk')) { var u = st.tk[+b.getAttribute('data-tk')]; addSrc({ kind: 'tiktok', handle: u.uniqueId, name: '@' + u.uniqueId }); msg('اتضاف @' + u.uniqueId + ' (تيك توك) ✓'); }
+    else if (b.hasAttribute('data-po')) { tlOpen(); setTimeout(function () { tlPost(b.getAttribute('data-po')); }, 200); }
+    else if (b.hasAttribute('data-tg')) addTg(st.tg.name);
+  });
+  function live() {
+    var q = $s('sIn').value.trim(), src = $s('sSrc').value;
+    seq++; var my = seq;
+    if (ctl) { try { ctl.abort(); } catch (e) {} ctl = null; }
+    clearTimeout(tmr);
+    st = { q: q, local: [], tk: [], tkBusy: false, tg: null };
+    if (!q) { res.innerHTML = ''; return; }
+    if (parseSource(q) || /^https?:|youtu/.test(q)) { res.innerHTML = '<div class="smsg">لينك: دوس «أضف»</div>'; return; }
+    st.local = localHits(q);
+    var name = q.replace(/^@/, '');
+    var wantTk = (src === 'all' || src === 'tiktok') && name.length >= 2;
+    var wantTg = (src === 'all' || src === 'telegram') && /^[A-Za-z0-9_]{4,}$/.test(name);
+    st.tkBusy = wantTk; if (wantTg) st.tg = { name: name, state: 'busy' };
+    paintLive();
+    tmr = setTimeout(function () {
+      if (my !== seq) return;
+      if (wantTk) {
+        ctl = window.AbortController ? new AbortController() : null;
+        fetch('https://www.tikwm.com/api/user/search?keywords=' + encodeURIComponent(name) + '&count=6', ctl ? { signal: ctl.signal } : {})
+          .then(function (r) { return r.json(); })
+          .then(function (d) { if (my !== seq) return; st.tk = (d && d.data && d.data.user_list || []).map(function (x) { return x.user; }); st.tkBusy = false; paintLive(); })
+          .catch(function () { if (my !== seq) return; st.tkBusy = false; paintLive(); });
+      }
+      if (wantTg) {
+        Promise.race([tgFetch(name, 'tmp'), new Promise(function (_, rej) { setTimeout(function () { rej(new Error('t')); }, 9000); })]).then(function (r) { if (my !== seq) return; st.tg = { name: name, state: 'ok', n: r.posts.length }; paintLive(); })
+          .catch(function () { if (my !== seq) return; st.tg = { name: name, state: 'no' }; paintLive(); });
+      }
+    }, 250);
+  }
+  $s('sIn').addEventListener('input', live);
+  $s('sSrc').addEventListener('change', live);
   $s('sGo').addEventListener('click', go);
   $s('sIn').addEventListener('keydown', function (e) { if (e.key === 'Enter') go(); });
 })();
@@ -1153,7 +1210,7 @@
       location.reload();
     });
     window.addEventListener('load', function () {
-      navigator.serviceWorker.register('sw.js?v=46').then(function (reg) {
+      navigator.serviceWorker.register('sw.js?v=47').then(function (reg) {
         swReg = reg;
         if (reg.waiting && navigator.serviceWorker.controller) { $('#updateBar').hidden = false; }
         reg.addEventListener('updatefound', function () {

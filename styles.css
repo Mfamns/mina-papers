@@ -454,3 +454,4 @@ body.theme-light .bglogos{opacity:.05}
 .sitem .st{flex:1;min-width:0}.sitem .st b{display:block}.sitem .st small{opacity:.65}
 .sitem button{background:rgba(201,151,74,.2);color:#E9C27A;border:1px solid rgba(201,151,74,.5);border-radius:10px;padding:6px 12px;font:inherit;font-size:13px}
 .smsg{font-size:13px;padding:6px;opacity:.85}
+.sspin{width:16px;height:16px;border:2px solid rgba(233,194,122,.3);border-top-color:#E9C27A;border-radius:50%;display:inline-block;vertical-align:middle;animation:sspin .7s linear infinite;margin:0 6px}@keyframes sspin{to{transform:rotate(360deg)}}
