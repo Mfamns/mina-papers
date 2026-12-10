@@ -131,8 +131,9 @@
    "label": "الأحد ١٣ ديسمبر ٢٠٢٦",
    "title": "العدد الخامس",
    "pdf": "hymn-2026-12-13.pdf",
-   "audio": "",
-   "pages": 33
+   "audio": "hymn-2026-12-13.mp3",
+   "pages": 33,
+   "sync": "hymn-2026-12-13"
   },
   {
    "id": "spiritual-2026-12-14",
@@ -141,8 +142,9 @@
    "label": "الأحد ١٤ ديسمبر ٢٠٢٦",
    "title": "العدد السابع",
    "pdf": "spiritual-2026-12-14.pdf",
-   "audio": "",
-   "pages": 16
+   "audio": "spiritual-2026-12-14.mp3",
+   "pages": 16,
+   "sync": "spiritual-2026-12-14"
   },
   {
    "id": "spiritual-2026-12-13",
