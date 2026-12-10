@@ -10,7 +10,7 @@
     });
   };
 
-  if (window.pdfjsLib) { pdfjsLib.GlobalWorkerOptions.workerSrc = 'pdf.worker.min.js?v=108'; }
+  if (window.pdfjsLib) { pdfjsLib.GlobalWorkerOptions.workerSrc = 'pdf.worker.min.js?v=109'; }
 
   var DATA = { sections: [], issues: [] };
   var HOURLY_INDEX = 'docs/hourly/index.json';
@@ -1322,15 +1322,52 @@
     out.sort(function (a, b) { return String(b.date).localeCompare(String(a.date)); });
     return out;
   }
+  /* الأعداد الجديدة لازم تبان في الموجز — حتى لو مفيش ليها فيديو تيك توك */
+  var SEEN_KEY = 'mina-seen-issues';
+  function seenIssues() { try { return JSON.parse(localStorage.getItem(SEEN_KEY) || '[]'); } catch (e) { return []; } }
+  function newIssues() { var seen = seenIssues(); return (DATA.issues || []).filter(function (i) { return seen.indexOf(i.id) < 0; }); }
+  function markSeen() { try { localStorage.setItem(SEEN_KEY, JSON.stringify((DATA.issues || []).map(function (i) { return i.id; }))); } catch (e) {} }
+  function vgLatest() {
+    return (DATA.issues || []).slice().sort(function (a, b) { return String(b.date).localeCompare(String(a.date)); }).slice(0, 8);
+  }
+  function vgRefresh(btn) {
+    if (btn) { btn.disabled = true; btn.dataset.t = btn.textContent; btn.textContent = '…'; }
+    return Promise.all([
+      fetch('data.json?v=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }),
+      fetch('feed.json?v=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).catch(function () { return null; })
+    ]).then(function (a) {
+      if (a[0] && a[0].issues) { DATA.issues = a[0].issues; if (a[0].sections) DATA.sections = a[0].sections; }
+      if (a[1]) { FEED = a[1]; FEED.channels = FEED.channels || []; FEED.posts = FEED.posts || []; }
+      vgRender(); if (FEED) tlPaint(); msg('اتحدّث ✓');
+    }).catch(function () { msg('مش قادر يحدّث — جرّب تاني'); })
+      .then(function () { if (btn) { btn.disabled = false; btn.textContent = btn.dataset.t || 'تحديث'; } });
+  }
   function vgRender() {
     var box2 = $('#vgList');
     if (!box2) return;
     var rows = vgItems();
+    /* أول زيارة: نسجّل اللي موجود من غير بانر — البانر للحاجات الجديدة بس */
+    try { if (!localStorage.getItem(SEEN_KEY)) markSeen(); } catch (e) {}
+    var nw = newIssues(), html = '', lastDay = '';
+    if (nw.length) html += '<div class="vgnew">فيه ' + String(nw.length).replace(/[0-9]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[+d]; }) + ' عدد جديد — دوس «تحديث» فوق</div>';
+    var latest = vgLatest();
+    if (latest.length) {
+      html += '<div class="vgday">أحدث الأعداد</div>';
+      latest.forEach(function (it) {
+        var s2 = sec(it.section) || {};
+        html += '<button class="vgrow" type="button" data-open="' + esc(it.id) + '">' +
+          '<span class="vgph" style="background:' + esc(col(s2)) + '"></span>' +
+          '<span class="vgmeta"><b>' + esc(s2.name || it.section || '') + (it.title ? ' — ' + esc(it.title) : '') + '</b>' +
+          '<small>' + esc(it.label || it.date || '') + '</small></span>' +
+          '<span class="vgplay">اقرأ</span></button>';
+      });
+    }
     if (!rows.length) {
-      box2.innerHTML = '<div class="vgempty">مفيش فيديوهات لسه.<br>أول ما ينزل فيديو لنشرة أو عدد، هيتضاف هنا ويبقى له غلاف واسم وتاريخ.</div>';
+      html += '<div class="vgempty">مفيش فيديوهات لسه.<br>أول ما ينزل فيديو لنشرة أو عدد، هيتضاف هنا ويبقى له غلاف واسم وتاريخ.</div>';
+      box2.innerHTML = html;
+      markSeen();
       return;
     }
-    var html = '', lastDay = '';
     rows.forEach(function (r) {
       if (r.label !== lastDay) { lastDay = r.label; html += '<div class="vgday">' + esc(r.label) + '</div>'; }
       html += '<a class="vgrow" href="' + esc(r.url) + '" target="_blank" rel="noopener">' +
@@ -1340,10 +1377,18 @@
         '<span class="vgplay">▶</span></a>';
     });
     box2.innerHTML = html;
+    markSeen();
   }
   function vgOpen() { var v = $('#vgView'); if (!v) return; vgRender(); v.hidden = false; window.scrollTo(0, 0); }
   var vgBtn = $('#vgBtn');
   if (vgBtn) vgBtn.addEventListener('click', vgOpen);
+  var vgRef = $('#vgRefresh');
+  if (vgRef) vgRef.addEventListener('click', function () { vgRefresh(this); });
+  var vgListEl = $('#vgList');
+  if (vgListEl) vgListEl.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-open]'); if (!b) return;
+    var v = $('#vgView'); if (v) v.hidden = true;
+  }, true);
   var tabVg = $('#tabVg');
   if (tabVg) tabVg.addEventListener('click', function () { $('#tlView').hidden = true; $('#tlPost').hidden = true; vgOpen(); });
   if ($('#vgView')) new MutationObserver(tabs).observe($('#vgView'), { attributes: true, attributeFilter: ['hidden'] });
@@ -1833,7 +1878,7 @@
       location.reload();
     });
     window.addEventListener('load', function () {
-      navigator.serviceWorker.register('sw.js?v=108').then(function (reg) {
+      navigator.serviceWorker.register('sw.js?v=109').then(function (reg) {
         swReg = reg;
         if (reg.waiting && navigator.serviceWorker.controller) { $('#updateBar').hidden = false; }
         reg.addEventListener('updatefound', function () {
@@ -1850,7 +1895,7 @@
 
 
   /* ---------- كشف النسخة الجديدة بدون ما يقفل ويفتح ---------- */
-  var APP_CACHE = 'mina-papers-v108', UPD_BUSY = false, UPD_SEEN = '';
+  var APP_CACHE = 'mina-papers-v109', UPD_BUSY = false, UPD_SEEN = '';
   function readerOpen() { var r = document.getElementById('reader'); return !!(r && !r.hidden); }
   function idleNow() { return !readerOpen() && audio.paused && !document.querySelector('.dlprog:not([hidden])'); }
   function pollVersion(fromForeground) {

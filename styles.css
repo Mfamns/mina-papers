@@ -622,3 +622,10 @@ html.ui-sys body,html.ui-sys button,html.ui-sys input,html.ui-sys select{font-fa
   -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
 .reader.theme-sepia .rpage .w{--wink:#241C12;--tkc:#1D6FD0}
 .reader.theme-day .rpage .w{--wink:#141414;--tkc:#1D6FD0}
+
+/* الموجز: بانر «فيه جديد» + صفوف الأعداد الجديدة (١٢ ديسمبر ٢٠٢٦) */
+.vgbar-btns{display:flex;gap:8px;align-items:center}
+.vgnew{background:rgba(216,178,106,.13);border:1px solid rgba(216,178,106,.42);color:#F0D9A8;
+  border-radius:12px;padding:10px 12px;margin:0 0 12px;font-size:13px;text-align:center}
+button.vgrow{width:100%;text-align:right;font:inherit;background:none;border:0;border-bottom:1px solid #26221B;color:inherit;cursor:pointer}
+button.vgrow .vgplay{color:#D8B26A;font-size:12px}

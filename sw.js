@@ -1,7 +1,7 @@
-const CACHE = 'mina-papers-v108';
+const CACHE = 'mina-papers-v109';
 const FEED_CACHE = 'mina-feed-v1';
-const SHELL = ['./', './index.html', './styles.css?v=108', './app.js?v=108', './sync.js?v=108', './manifest.webmanifest?v=108',
-  './pdf.min.js?v=108', './pdf.worker.min.js?v=108',
+const SHELL = ['./', './index.html', './styles.css?v=109', './app.js?v=109', './sync.js?v=109', './manifest.webmanifest?v=109',
+  './pdf.min.js?v=109', './pdf.worker.min.js?v=109',
   './icon-192.png', './mark-96.png', './icon-512.png', './favicon.svg', './apple-touch-icon.png',
   './logo-daily.png', './logo-church.png', './logo-science.png', './logo-economy.png', './logo-spiritual.png', './logo-hymn.png'];
 
@@ -50,7 +50,22 @@ self.addEventListener('fetch', (e) => {
   }
   if (url.origin !== self.location.origin) return;
 
-  if (url.pathname.endsWith('/feed.json') || url.pathname.includes('/docs/feed/img/')) {
+  /* موجز الأخبار: الشبكة الأول دايماً — الكاش احتياطي بس لو مفيش نت.
+     (قبل كده كان بيعرض النسخة المحفوظة الأول، فالعدد الجديد مبيبانش غير لما تفتح تاني) */
+  if (url.pathname.endsWith('/feed.json')) {
+    e.respondWith(
+      fetch(req, { cache: 'no-store' })
+        .then((res) => {
+          const copy = res.clone();
+          caches.open(FEED_CACHE).then((c) => c.put(req, copy));
+          return res;
+        })
+        .catch(() => caches.match(req).then((hit) => hit || new Response('{"channels":[],"posts":[]}', { headers: { 'content-type': 'application/json; charset=utf-8' } })))
+    );
+    return;
+  }
+  /* صور الموجز: كاش سريع (مش لازم تكون طازة) */
+  if (url.pathname.includes('/docs/feed/img/')) {
     e.respondWith(
       caches.open(FEED_CACHE).then((c) => c.match(req).then((hit) => {
         const net = fetch(req).then((res) => {
@@ -66,13 +81,13 @@ self.addEventListener('fetch', (e) => {
   if (/\/sync\/.*\.json$/.test(url.pathname)) {
     const key = new Request(url.origin + url.pathname);
     e.respondWith(
-      caches.open('mina-issues').then((c) => c.match(key).then((hit) => {
-        const net = fetch(req).then((res) => {
-          if (res && res.ok) c.put(key, res.clone());
+      fetch(req, { cache: 'no-store' })
+        .then((res) => {
+          const copy = res.clone();
+          caches.open('mina-issues').then((c) => c.put(key, copy));
           return res;
-        }).catch(() => hit);
-        return hit || net;
-      }))
+        })
+        .catch(() => caches.match(key).then((hit) => hit || caches.match(req)))
     );
     return;
   }
