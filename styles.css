@@ -344,6 +344,17 @@ header.top,nav.filters,main,footer.foot{position:relative;z-index:1}
 /* ---------- تايم لاين ---------- */
 .tlview,.tlpost{position:fixed;inset:0;z-index:78;background:#0C0B0A;overflow:auto;padding:10px 12px 40px}
 .tlview[hidden],.tlpost[hidden]{display:none}
+.vghint{color:#9b9384;font-size:12px;padding:0 2px 12px}
+.vgday{color:#D8B26A;font-size:13px;font-weight:700;margin:16px 2px 8px}
+.vgrow{display:flex;gap:10px;align-items:center;background:#14110C;border:1px solid var(--line);
+  border-radius:14px;padding:8px;margin:0 0 8px;text-decoration:none;color:inherit}
+.vgrow img,.vgph{width:64px;height:86px;border-radius:10px;object-fit:cover;flex:0 0 auto;background:#221C14}
+.vgrow .vgmeta{flex:1;min-width:0}
+.vgrow .vgmeta b{display:block;color:#EFE3CE;font-size:14px;margin-bottom:3px}
+.vgrow .vgmeta small{display:block;color:#9b9384;font-size:11.5px;line-height:1.6}
+.vgplay{flex:0 0 auto;width:34px;height:34px;border-radius:50%;background:rgba(216,178,106,.15);
+  color:#D8B26A;display:flex;align-items:center;justify-content:center;font-size:14px}
+.vgempty{color:#9b9384;text-align:center;padding:40px 16px;line-height:1.9}
 .tlbar{display:flex;align-items:center;gap:10px;color:#EDE6D6;font-size:15px;padding:4px 2px 10px}
 .tlbar b{flex:1}
 .tlbar span{color:#9b9384;font-size:11px}

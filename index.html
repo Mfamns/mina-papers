@@ -10,13 +10,13 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="جرايد مينا">
-<link rel="manifest" href="manifest.webmanifest?v=87">
+<link rel="manifest" href="manifest.webmanifest?v=88">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=87">
+<link rel="stylesheet" href="styles.css?v=88">
 </head>
 <body>
 <header class="top">
@@ -30,6 +30,7 @@
   <div class="top-actions">
     <button id="setBtn" class="install" type="button">إعدادات</button>
     <button id="tlBtn" class="install" type="button">تايم لاين</button>
+    <button id="vgBtn" class="install" type="button">موجز الأخبار</button>
     <button id="dlBtn" class="install" type="button">المحمّلة</button>
     <button id="installBtn" class="install" hidden>تثبيت التطبيق</button>
   </div>
@@ -72,7 +73,7 @@
   <span id="updated"></span>
   <span class="dotsep">·</span>
   <span id="netState">متصل</span>
-  <span class="ver" id="verStamp">نسخة 87</span>
+  <span class="ver" id="verStamp">نسخة 88</span>
   <button id="refreshBtn" class="refresh" type="button">تحديث</button>
 </footer>
 
@@ -112,6 +113,11 @@
 <div id="dlSheet" class="dlsheet" hidden><div class="dlbox"><div class="dlhead"><b>الأعداد المحمّلة</b><button id="dlClose" type="button">✕</button></div><div class="dltotal" id="dlTotal"></div><div class="dllist" id="dlList"></div></div></div>
 <div id="appSheet" class="dlsheet" hidden><div class="dlbox" id="appSheetBox"></div></div>
 <div id="srcSheet" class="dlsheet" hidden><div class="dlbox" id="srcBox"></div></div>
+<div id="vgView" class="tlview" hidden>
+  <div class="tlbar"><b>موجز الأخبار</b><button id="vgClose" type="button" class="vbtn">✕</button></div>
+  <div class="vghint">فيديوهات النشرات والجرايد — الدوسة بتفتح الفيديو على تيك توك.</div>
+  <div id="vgList" class="vglist"></div>
+</div>
 <div id="tlView" class="tlview" hidden>
   <div class="tlbar"><b>التايم لاين</b><span id="tlUpd"></span></div>
   <div class="sbox" id="sBox">
@@ -143,9 +149,10 @@
 <nav class="tabbar" id="tabbar" aria-label="التنقل">
   <button id="tabPapers" class="tab on" type="button"><i>&#9776;</i><span>الجرائد</span></button>
   <button id="tabTl" class="tab" type="button"><i>&#9672;</i><span>التايم لاين</span></button>
+  <button id="tabVg" class="tab" type="button"><i>&#9654;</i><span>موجز الأخبار</span></button>
 </nav>
-<script src="pdf.min.js?v=87"></script>
-<script src="sync.js?v=87"></script>
-<script src="app.js?v=87"></script>
+<script src="pdf.min.js?v=88"></script>
+<script src="sync.js?v=88"></script>
+<script src="app.js?v=88"></script>
 </body>
 </html>
