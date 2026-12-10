@@ -10,7 +10,7 @@
     });
   };
 
-  if (window.pdfjsLib) { pdfjsLib.GlobalWorkerOptions.workerSrc = 'pdf.worker.min.js?v=13'; }
+  if (window.pdfjsLib) { pdfjsLib.GlobalWorkerOptions.workerSrc = 'pdf.worker.min.js?v=14'; }
 
   var DATA = { sections: [], issues: [] };
   var filter = 'all';
@@ -71,7 +71,7 @@
     if (window.MinaSync) window.MinaSync.open({
       id: issue.id, sync: issue.sync, audio: issue.audio || '', pdf: issue.pdf || '',
       title: (issue.title ? s.short + ' — ' + issue.title : s.short),
-      sectionName: s.name, label: issue.label || issue.date,
+      sectionName: s.name, label: issue.label || issue.date, logo: s.logo || '',
       t: (opts && opts.t) || 0, page: (opts && opts.page) || 0,
       list: DATA.issues.filter(function (x) { return x.sync; }).map(function (x) {
         var sx = sec(x.section);
@@ -343,6 +343,16 @@
   $('#vNext').addEventListener('click', function () { renderPage(pageNum + 1); });
   $('#vRange').addEventListener('input', function (e) { renderPage(parseInt(e.target.value, 10)); });
   window.addEventListener('popstate', function () { closeViewer(true); });
+  window.addEventListener('hashchange', function () {
+    var h = decodeURIComponent((location.hash || '').replace(/^#\/?/, ''));
+    if (h.indexOf('listen/') !== 0) return;
+    var parts = h.slice(7).split('?'), qp = {};
+    (parts[1] || '').split('&').forEach(function (kv) {
+      var p = kv.split('='); if (p[0]) qp[p[0]] = p[1];
+    });
+    var it = findIssue(parts[0]);
+    if (it) openSync(it, { t: +(qp.t || 0), page: +(qp.p || 0) });
+  });
 
   var sx = 0, sy = 0;
   var stage = $('#stage');
@@ -421,7 +431,7 @@
       location.reload();
     });
     window.addEventListener('load', function () {
-      navigator.serviceWorker.register('sw.js?v=13').then(function (reg) {
+      navigator.serviceWorker.register('sw.js?v=14').then(function (reg) {
         swReg = reg;
         if (reg.waiting && navigator.serviceWorker.controller) { $('#updateBar').hidden = false; }
         reg.addEventListener('updatefound', function () {

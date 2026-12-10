@@ -9,8 +9,9 @@
 html,body{margin:0;padding:0}
 body{
   background:
-    radial-gradient(1200px 600px at 100% -10%, rgba(216,178,106,.07), transparent 60%),
-    radial-gradient(900px 500px at 0% 110%, rgba(216,178,106,.05), transparent 60%),
+    radial-gradient(900px 480px at 100% -8%, rgba(216,178,106,.16), transparent 62%),
+    radial-gradient(700px 420px at 0% 108%, rgba(216,178,106,.10), transparent 62%),
+    radial-gradient(1400px 900px at 50% 40%, rgba(216,178,106,.05), transparent 70%),
     var(--bg);
   color:var(--beige);
   font-family:"Cairo",-apple-system,"Segoe UI","Noto Sans Arabic",sans-serif;
@@ -274,3 +275,25 @@ body.has-audio .vfoot{padding-bottom:calc(58px + var(--safe-b))}
 .reader.theme-day #rTitle,.reader.theme-day #rTime,.reader.theme-day #rPageNo{color:#333}
 .reader.theme-day .vbtn{background:#EDEDED;border-color:#DDD;color:#333}
 .reader.theme-day .w.cur{background:rgba(216,178,106,.42);color:#141414}
+
+/* زخرفة خلفية عامة */
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.55;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'><g fill='none' stroke='%23D8B26A' stroke-opacity='0.10' stroke-width='1'><path d='M60 4 L116 60 L60 116 L4 60 Z'/><circle cx='60' cy='60' r='26'/><path d='M60 20 L100 60 L60 100 L20 60 Z'/></g></svg>");
+  background-size:120px 120px}
+header.top,nav.filters,main,footer.foot{position:relative;z-index:1}
+
+/* صفحة القراءة كورقة مصممة */
+.rpage{background:var(--paper,#100E0B);border:1px solid var(--line);border-radius:16px;
+  padding:20px 16px 26px;box-shadow:0 14px 40px rgba(0,0,0,.55);position:relative;overflow:hidden}
+.rpage.haslogo{background-repeat:no-repeat;background-position:center 12px;background-size:88px auto}
+.rpage.haslogo::after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:16px;
+  background:linear-gradient(180deg,rgba(16,14,11,.62) 0%,rgba(16,14,11,.90) 22%,var(--paper,#100E0B) 40%)}
+.rpage>*{position:relative;z-index:1}
+.reader.theme-sepia{--paper:#FFFBF2}
+.reader.theme-night{--paper:#0E1A27}
+.reader.theme-day{--paper:#FFFFFF}
+.rp{color:var(--ink,inherit)}
+.rh{color:var(--ink,#D8B26A)}
+.reader.theme-day .rh{color:#8A6A33}
+.shint{color:var(--muted);font-size:11px;margin-inline-start:6px}
+.ink{flex:1;min-width:0;font-size:11px}

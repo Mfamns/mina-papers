@@ -195,10 +195,24 @@
   function applyPrefs() {
     var p = prefs();
     var fs = p.font || 19;
-    box.querySelector('#rPage').style.fontSize = fs + 'px';
+    var page = box.querySelector('#rPage');
+    page.style.fontSize = fs + 'px';
+    page.style.setProperty('--ink', p.ink || '');
+    if (issue && issue.logo) {
+      page.style.backgroundImage = 'url("' + issue.logo + '")';
+      page.classList.add('haslogo');
+    } else {
+      page.classList.remove('haslogo');
+    }
     if (audio) audio.volume = p.vol == null ? 1 : p.vol;
-    var th = p.theme || 'dark';
-    box.className = 'reader theme-' + th;
+    box.className = 'reader theme-' + (p.theme || 'dark');
+  }
+
+  function nudgeOffset(delta) {
+    var p = prefs(), off = Math.max(-3, Math.min(3, (p.offset || 0) + delta));
+    setPref('offset', off);
+    var v = sheetEl.querySelector('#offVal');
+    if (v) v.textContent = (off > 0 ? '+' : off < 0 ? '−' : '') + ar(Math.abs(off).toFixed(1));
   }
 
   function build(d) {
@@ -225,7 +239,7 @@
   function tick() {
     if (!opened) return;
     if (audio && !audio.paused) {
-      var t = audio.currentTime, i = findIdx(t);
+      var t = audio.currentTime - (prefs().offset || 0), i = findIdx(t);
       if (i !== curIdx) {
         var prev = words[curIdx] && pageEl.querySelector('[data-i="' + curIdx + '"]');
         if (prev) prev.classList.remove('cur');
@@ -527,6 +541,13 @@
     html += '<h4>حجم الخط</h4><div class="srow"><button class="sbtn" id="fsDown">أ−</button>' +
       '<span class="sval" id="fsVal">' + ar(fs) + '</span><button class="sbtn" id="fsUp">أ+</button></div>';
     html += '<h4>مستوى الصوت</h4><input type="range" id="volRange" class="srange" min="0" max="100" value="' + Math.round(vol * 100) + '">';
+    html += '<h4>لون الخط</h4><div class="srow inks">' +
+      [['', 'افتراضي'], ['#F4E7CC', 'كريمي'], ['#DCE7F2', 'أزرق فاتح'], ['#1F1B14', 'أسود']].map(function (c) {
+        return '<button class="sth ink' + (p.ink === c[0] ? ' on' : '') + '" data-ink="' + c[0] + '" style="color:' + (c[0] || 'inherit') + '">' + c[1] + '</button>';
+      }).join('') + '</div>';
+    html += '<h4>ضبط التزامن لو فيه إزاحة</h4><div class="srow"><button class="sbtn" id="offDown">−</button>' +
+      '<span class="sval" id="offVal">' + ((p.offset || 0) > 0 ? '+' : (p.offset || 0) < 0 ? '−' : '') + ar(Math.abs(p.offset || 0).toFixed(1)) + '</span>' +
+      '<button class="sbtn" id="offUp">+</button><span class="shint">ثانية</span></div>';
     html += '<h4>الشكل</h4><div class="srow themes">' +
       ['dark', 'sepia', 'night', 'day'].map(function (t) {
         var names = { dark: 'أسود وذهبي', sepia: 'بيج', night: 'ليلي أزرق', day: 'نهاري' };
@@ -546,6 +567,16 @@
 
     sheetEl.querySelector('#sheetClose').addEventListener('click', function () { sheetEl.hidden = true; });
     sheetEl.querySelector('#fsUp').addEventListener('click', function () { changeFont(1); });
+    sheetEl.querySelector('#offUp').addEventListener('click', function () { nudgeOffset(0.2); });
+    sheetEl.querySelector('#offDown').addEventListener('click', function () { nudgeOffset(-0.2); });
+    sheetEl.querySelectorAll('[data-ink]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        setPref('ink', b.getAttribute('data-ink'));
+        applyPrefs();
+        sheetEl.querySelectorAll('[data-ink]').forEach(function (x) { x.classList.remove('on'); });
+        b.classList.add('on');
+      });
+    });
     sheetEl.querySelector('#fsDown').addEventListener('click', function () { changeFont(-1); });
     sheetEl.querySelector('#volRange').addEventListener('input', function (e) {
       var v = +e.target.value / 100;
@@ -612,7 +643,7 @@
     if (window.MinaApp) window.MinaApp.pauseAudio();
 
     var startAt = opt.t || 0, startPage = opt.page || 0;
-    fetch('sync/' + opt.sync + '.json?v=13')
+    fetch('sync/' + opt.sync + '.json?v=14')
       .then(function (r) { if (!r.ok) throw new Error('no sync'); return r.json(); })
       .then(function (d) {
         d.pdf = opt.pdf || '';

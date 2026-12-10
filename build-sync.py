@@ -43,7 +43,7 @@ def parse_script(text):
 
 
 def split_sentences(block):
-    """يقسّم بلوك لجمل مع الحفاظ على علامات الترقيم في آخر الجملة."""
+    """يقسّم بلوك لجمل، والجملة الطويلة تتقسم كمان عند الفواصل (عشان التزامن يبقى أدق)."""
     out, buf = [], ''
     for ch in block['text']:
         buf += ch
@@ -53,7 +53,28 @@ def split_sentences(block):
             buf = ''
     if buf.strip():
         out.append({'type': block['type'], 'text': buf.strip()})
-    return out
+    # تقسيم إضافي للجمل الطويلة عند الفواصل
+    fine = []
+    for s in out:
+        if len(s['text']) <= 90:
+            fine.append(s); continue
+        parts, cur = [], ''
+        for ch in s['text']:
+            cur += ch
+            if ch in '،؛:':
+                parts.append(cur.strip()); cur = ''
+        if cur.strip():
+            parts.append(cur.strip())
+        # لمّ الأجزاء الصغيرة جدًا
+        merged = []
+        for p in parts:
+            if merged and len(merged[-1]) < 45:
+                merged[-1] += ' ' + p
+            else:
+                merged.append(p)
+        for p in merged:
+            fine.append({'type': s['type'], 'text': p})
+    return fine
 
 
 def silences(path, noise='-35dB', dur='0.30'):
@@ -76,7 +97,7 @@ def duration(path):
     return float(out)
 
 
-def align(sentences, gaps, total):
+def align(sentences, gaps, total, parts=None):
     """يحط حدود الجمل على السكتات الحقيقية (تصاعدي، الأقرب للوقت المتوقع)."""
     weights = [sum(norm_len(w) for w in s['text'].split()) for s in sentences]
     cum, run = [], 0
@@ -104,6 +125,12 @@ def align(sentences, gaps, total):
             bounds.append(ideal)
     starts = [0.0] + bounds
     ends = bounds + [total]
+    # لو في صمت في أول الملف، أول كلمة تبدأ بعد ما الكلام يبدأ
+    lead = 0.0
+    if gaps and gaps[0][1] <= 5.0:      # صمت أو تمهيد في أول الملف
+        lead = gaps[0][1]
+    if lead:
+        starts = [max(lead, t) for t in starts]
     return list(zip(starts, ends))
 
 
