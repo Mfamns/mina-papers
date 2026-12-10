@@ -10,7 +10,7 @@
     });
   };
 
-  if (window.pdfjsLib) { pdfjsLib.GlobalWorkerOptions.workerSrc = 'pdf.worker.min.js?v=56'; }
+  if (window.pdfjsLib) { pdfjsLib.GlobalWorkerOptions.workerSrc = 'pdf.worker.min.js?v=57'; }
 
   var DATA = { sections: [], issues: [] };
   var filter = 'all';
@@ -610,14 +610,98 @@
 
   /* ---------- تايم لاين ---------- */
   var DDOPEN = false, FEED = null, tlFilter = 'all', tlDate = '', TLSEEN = 'mina-tl-seen';
+  /* ---------- نقطة تسليم اللينكات ----------
+     سيبها فاضية = اللينك بيتحفظ على الموبايل ويظهر «في انتظار الجمع» + زرار واتساب.
+     حطّ عنوان endpoint صغير (POST JSON) هنا وهو اللي هيستقبل اللينكات أوتوماتيك. */
+  var LINKS_ENDPOINT = 'https://ntfy.sh/mina-pages-8h3vq2xk7mz4tn1r';
+  var LINKQ = 'mina-link-q';
+  function linkQ() { try { return JSON.parse(localStorage.getItem(LINKQ) || '[]'); } catch (e) { return []; } }
+  function linkQSave(l) { try { localStorage.setItem(LINKQ, JSON.stringify(l)); } catch (e) {} }
+  function linkQFor(ch) {
+    var q = linkQ(), h = fbHandle(ch && ch.handle);
+    for (var i = 0; i < q.length; i++) {
+      if ((ch && q[i].ch === ch.id) || (h && fbHandle(q[i].handle) === h)) return q[i];
+    }
+    return null;
+  }
+  function linkState(url, st) {
+    linkQSave(linkQ().map(function (x) { return x.url === url ? { url: x.url, handle: x.handle, name: x.name, at: x.at, ch: x.ch, state: st, sent: st === 'sent' ? Date.now() : x.sent } : x; }));
+  }
+  /* body: اللينك في أول سطر، واسم الصفحة في التاني (لو موجود) — نص عادي بدون headers */
+  function handoffLink(entry) {
+    if (!LINKS_ENDPOINT) return Promise.resolve('local');
+    return fetch(LINKS_ENDPOINT, { method: 'POST', body: entry.url + '\n' + (entry.name || '') })
+      .then(function (r) { if (!r.ok) throw new Error('http ' + r.status); linkState(entry.url, 'sent'); return 'sent'; })
+      .catch(function () { linkState(entry.url, 'failed'); return 'failed'; });
+  }
   function tlSeen() { try { return JSON.parse(localStorage.getItem(TLSEEN) || '[]'); } catch (e) { return []; } }
   function tlMark(id) { var s = tlSeen(); if (s.indexOf(id) < 0) { s.push(id); localStorage.setItem(TLSEEN, JSON.stringify(s)); } }
+  function fbHandle(h) { return String(h || '').toLowerCase().replace(/^https?:\/\/(www\.)?(facebook|fb)\.com\//, '').replace(/\/$/, ''); }
+  function syncPending() {
+    var cl = custList(), keep = [], changed = false, live = {};
+    FEED.channels.forEach(function (x) {
+      if (FEED.posts.some(function (p) { return p.channel === x.id; })) live[fbHandle(x.handle)] = x.id;
+    });
+    cl.forEach(function (c) {
+      var hit = c.pending && live[fbHandle(c.handle)];
+      if (hit) { changed = true; if (tlFilter === c.id) tlFilter = hit; } else keep.push(c);
+    });
+    if (changed) {
+      custSave(keep);
+      linkQSave(linkQ().filter(function (q) { return !live[fbHandle(q.handle)]; }));
+    }
+  }
   function tlWhen(iso) {
     var d = new Date(iso), now = new Date(), diff = (now - d) / 60000;
     if (diff < 60) return ar(Math.max(1, Math.round(diff))) + ' دقيقة';
     if (diff < 1440) return ar(Math.round(diff / 60)) + ' ساعة';
     if (diff < 2880) return 'أمس ' + hhmm(d);
     return ar(d.getDate()) + '/' + ar(d.getMonth() + 1) + ' · ' + hhmm(d);
+  }
+  function chLastAt(id) {
+    var ch = ((FEED && FEED.channels) || []).filter(function (c) { return c.id === id; })[0] || {};
+    var ts = ((FEED && FEED.posts) || []).filter(function (p) { return p.channel === id; }).map(function (p) { return p.at; }).sort();
+    return ts.length ? ts[ts.length - 1] : (ch.lastAt || '');
+  }
+  function ageH(iso) { var t = new Date(iso).getTime(); return (t && !isNaN(t)) ? (Date.now() - t) / 36e5 : -1; }
+  function chOf(id) {
+    return ((FEED && FEED.channels) || []).filter(function (c) { return c.id === id; })[0] ||
+      custList().filter(function (c) { return c.id === id; })[0] || {};
+  }
+  function waLink(url) { return WA + encodeURIComponent('صفحة جديدة للجمع: ' + url); }
+  function srcUpdLine(id) {
+    if (!id || id === 'all') return '';
+    var ch = chOf(id), last = chLastAt(id), q = linkQFor(ch);
+    if (!last) {
+      if (q || ch.pending) return '<span class="tlsu pend">' + (q && q.state === 'sent' ? 'اتبعتت ✓ — في انتظار الجمع' : q && q.state === 'failed' ? 'مبعتتش — جرّب زرار واتساب' : 'في انتظار الجمع') + '</span>' +
+        (q ? '<button class="tlcp" type="button" data-cpl="' + esc(q.url) + '">انسخ اللينك</button>' +
+          '<a class="tlcp wa" href="' + esc(waLink(q.url)) + '" target="_blank" rel="noopener">ابعت واتساب</a>' : '');
+      if (ch.soon) return '<span class="tlsu">المصدر متجهّز — أول بوست هيظهر هنا أول ما يوصل.</span>';
+      return '<span class="tlsu">مفيش بوستات متجمّعة من المصدر ده لسه.</span>';
+    }
+    var h = ageH(last), tag = '';
+    if (h >= 72) tag = '<b class="staletag">بايت من ' + ar(Math.floor(h / 24)) + ' يوم</b>';
+    else if (h >= 24) tag = '<b class="staletag">المصدر بايت</b>';
+    return '<span class="tlsu">آخر تحديث للمصدر: ' + tlWhen(last) + (h >= 24 ? ' · ' + hhmm(new Date(last)) : '') + '</span>' + tag;
+  }
+  function tlEmptyMsg(id) {
+    var ch = chOf(id), q = linkQFor(ch);
+    if (q && q.state === 'sent') return 'اللينك اتبعتت ✓ — أول ما البوستات توصل هتظهر هنا أوتوماتيك.';
+    if (ch.soon) return 'المصدر ده متجهّز في التطبيق، وبوستاته لسه بتتجمّع. أول بوست هيظهر هنا أوتوماتيك.';
+    if (ch.pending || ch.kind === 'facebook') return 'اللينك محفوظ في «في انتظار الجمع». أول ما البوستات توصل هتظهر هنا.';
+    return 'مفيش بوستات من المصدر ده لسه.';
+  }
+  function fbHits(q) {
+    var n = String(q || '').toLowerCase().trim().replace(/^@/, '');
+    if (n.length < 2 || !FEED) return [];
+    return FEED.channels.filter(function (c) {
+      var h = String(c.handle || '').toLowerCase().replace(/^https?:\/\/(www\.)?facebook\.com\//, '');
+      var nm = String(c.name || '').toLowerCase();
+      return nm.indexOf(n) >= 0 || (h && (h.indexOf(n) >= 0 || h === n));
+    }).slice(0, 8).map(function (c) {
+      var ps = FEED.posts.filter(function (p) { return p.channel === c.id; });
+      return { ch: c, n: ps.length, last: ps.map(function (p) { return p.at; }).sort().pop() || c.lastAt || '' };
+    });
   }
   /* ---------- فيديو: بدون تحميل تلقائي + أقل جودة ---------- */
   var VIDLOW = 'mina-vidlow';
@@ -660,9 +744,13 @@
   var PLATS = { telegram: ['تيليجرام', '\u2708', 'ptg'], tiktok: ['تيك توك', '\u266A', 'ptk'], youtube: ['يوتيوب', '\u25B6', 'pyt'], facebook: ['فيسبوك', 'f', 'pfb'] };
   function tlPaint() {
     if (!FEED) return;
+    syncPending();
     var offs = offSet();
-    var withPosts = FEED.channels.filter(function (c) { return offs.indexOf(c.id) < 0 && FEED.posts.some(function (p) { return p.channel === c.id; }); });
-    var chips = [{ id: 'all', name: 'الكل' }].concat(withPosts).concat(custList());
+    var withPosts = FEED.channels.filter(function (c) { return offs.indexOf(c.id) < 0 && (c.soon || FEED.posts.some(function (p) { return p.channel === c.id; })); });
+    var fh = FEED.channels.map(function (c) { return fbHandle(c.handle); }).filter(Boolean);
+    var chips = [{ id: 'all', name: 'الكل' }].concat(withPosts).concat(custList().filter(function (c) {
+      return fh.indexOf(fbHandle(c.handle)) < 0;
+    }));
     var seen = tlSeen();
     function plat(c) {
       var k = c.kind;
@@ -675,12 +763,21 @@
       var n = c.id === 'all' ? FEED.posts.length : FEED.posts.filter(function (p) { return p.channel === c.id; }).length;
       var un = c.id === 'all' ? FEED.posts.filter(function (p) { return seen.indexOf(p.id) < 0; }).length
         : FEED.posts.filter(function (p) { return p.channel === c.id && seen.indexOf(p.id) < 0; }).length;
+      var last = c.id === 'all' ? '' : chLastAt(c.id);
+      var qq = c.id === 'all' ? null : linkQFor(c);
+      var sub = c.id === 'all' ? 'كل المصادر'
+        : last ? 'آخر تحديث ' + tlWhen(last)
+        : (qq ? (qq.state === 'sent' ? 'اتبعتت ✓ — في انتظار الجمع' : qq.state === 'failed' ? 'مبعتتش — ابعت واتساب' : 'بيتبعت…')
+          : (c.soon ? 'لسه بيتجمّع' : 'في انتظار الجمع'));
       return '<div class="ddi' + (tlFilter === c.id ? ' on' : '') + '" data-ch="' + esc(c.id) + '"><span class="ddn">' + esc(c.name) + '</span>' + bd(plat(c)) +
         '<span class="tlnum">' + ar(n) + '</span>' + (un ? '<span class="tlun">' + ar(un) + '</span>' : '') +
-        (c.custom ? '<span class="tldel" data-delch="' + esc(c.id) + '">✕</span>' : '') + '</div>';
+        (c.custom ? '<span class="tldel" data-delch="' + esc(c.id) + '">✕</span>' : '') +
+        '<span class="ddlast">' + esc(sub) + '</span></div>';
     }).join('');
     $('#tlChips').innerHTML = '<button type="button" class="ddbtn" data-ddt="1"><span>المصدر: <b>' + esc(cur.name) + '</b></span>' + bd(plat(cur)) + '<em>&#9662;</em></button>' +
       '<div class="ddpanel"' + (DDOPEN ? '' : ' hidden') + '>' + items + '</div>';
+    var su = $('#tlSrcUpd');
+    if (su) { su.innerHTML = srcUpdLine(tlFilter); su.hidden = !su.innerHTML; }
     var now = new Date(), cutoff = now.getTime() - 30 * 864e5, buckets = { 0: [], 1: [], 2: [], 3: [] };
     var posts = FEED.posts.filter(function (p) {
       if (tlFilter !== 'all' && p.channel !== tlFilter) return false;
@@ -713,9 +810,7 @@
       }).join('');
     }
     $('#tlList').innerHTML = html || ('<p class="empty">' + (tlDate ? 'مفيش بوستات في اليوم ده'
-      : (tlFilter !== 'all' && !FEED.channels.some(function (c) { return c.id === tlFilter; })
-        ? 'القناة دي محفوظة على الموبايل، بس بوستاتها لسه مش متاحة في الفيد. ابعتلنا لينك القناة وهيتم إضافتها.'
-        : 'مفيش بوستات')) + '</p>');
+      : (tlFilter !== 'all' ? tlEmptyMsg(tlFilter) : 'مفيش بوستات')) + '</p>');
     var at = tgAt(), last = 0;
     for (var k in at) last = Math.max(last, at[k] || 0);
     $('#tlUpd').textContent = (FEED.updatedLabel ? 'آخر تحديث ' + FEED.updatedLabel : '') +
@@ -956,6 +1051,17 @@
     var b = e.target.closest('[data-ch]'); if (!b) return;
     tlFilter = b.getAttribute('data-ch'); DDOPEN = false; tlPaint();
   });
+  document.addEventListener('click', function (e) {
+    var c = e.target.closest('[data-cpl]'); if (!c) return;
+    e.preventDefault();
+    var t = c.getAttribute('data-cpl'), ok = function () { toastApp('اتنسخ اللينك'); };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(t).then(ok, function () { toastApp('مش قادر أنسخ — اللينك: ' + t); });
+    } else {
+      var ta = document.createElement('textarea'); ta.value = t; document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); ok(); } catch (x) {} ta.remove();
+    }
+  });
   function playVid(el) {
     var pid = el.getAttribute('data-vid');
     var p = FEED && FEED.posts.filter(function (x) { return x.id === pid; })[0];
@@ -1089,6 +1195,28 @@
     list.push(f); custSave(list); tlPaint();
     return f;
   }
+  function addFb(src, rawUrl) {
+    var url = /^https?:/.test(String(rawUrl || '')) ? String(rawUrl).trim() : 'https://www.facebook.com/' + src.handle;
+    var f = addSrc({ kind: 'facebook', handle: src.handle, name: src.name });
+    var l = custList(), c = l.filter(function (x) { return x.id === f.id; })[0];
+    if (c) { c.pending = true; c.url = url; c.addedAt = Date.now(); custSave(l); }
+    var q = linkQ();
+    if (!q.some(function (x) { return x.url === url; })) {
+      q.push({ url: url, handle: src.handle, name: src.name, at: Date.now(), ch: f.id });
+      linkQSave(q);
+    }
+    if (FEED) tlPaint();
+    res.innerHTML = '<div class="smsg" data-fbstate>بيتبعت…</div>' +
+      '<a class="smore wa" href="' + esc(waLink(url)) + '" target="_blank" rel="noopener">ابعت اللينك على واتساب</a>' +
+      '<button class="smore" type="button" data-cpl="' + esc(url) + '">انسخ اللينك</button>';
+    var stateEl = res.querySelector('[data-fbstate]');
+    handoffLink({ url: url, handle: src.handle, name: src.name, at: Date.now() }).then(function (st) {
+      if (stateEl) stateEl.innerHTML = st === 'sent' ? 'اتبعتت ✓ — أول ما البوستات توصل هتظهر هنا أوتوماتيك.'
+        : st === 'failed' ? 'مبعتتش (مشكلة شبكة) — اضغط «ابعت اللينك على واتساب» تحت.'
+        : 'اتحفظ على الموبايل.';
+      if (FEED) tlPaint();
+    });
+  }
   function addTg(name, quiet) {
     if (!quiet) msg('بتأكد إن القناة موجودة…');
     var id = 'u' + Date.now();
@@ -1131,11 +1259,12 @@
     var p = parseSource(q);
     if (p) {
       if (p.kind === 'telegram') return addTg(p.handle);
-      if (p.kind === 'facebook') { addSrc(p); return msg('فيسبوك: اتحفظ اللينك بس — المتصفح مبيقدرش يجيب بوستات فيسبوك.'); }
+      if (p.kind === 'facebook') return addFb(p, q);
       addSrc(p); return msg('اتضاف ' + p.name + ' ✓');
     }
     if (/youtu/.test(q)) { return msg('يوتيوب: الصق لينك قناة أو فيديو، البحث بالاسم مش شغال من المتصفح.'); }
-    if (src === 'youtube' || src === 'facebook') return msg((src === 'youtube' ? 'يوتيوب' : 'فيسبوك') + ': اللينك بس. الصق لينك القناة.');
+    if (src === 'youtube') return msg('يوتيوب: الصق لينك قناة أو فيديو، البحث بالاسم مش شغال من المتصفح.');
+    if (src === 'facebook') return msg('فيسبوك: البحث بيشتغل جوّا الصفحات المتجمّعة بس. لو الصفحة مش موجودة الصق لينكها.');
     var name = q.replace(/^@/, '');
     msg('بدوّر…');
     var jobs = [];
@@ -1174,6 +1303,17 @@
   }
   function paintLive() {
     var h = '';
+    if (st.fb && st.fb.length) {
+      h += head('facebook', st.fb.length);
+      st.fb.forEach(function (f) {
+        h += '<div class="sitem ptfb"><div class="st"><b>' + esc(f.ch.name) + '</b><small>' + badge('facebook') +
+          ' صفحة متجمّعة · ' + ar(f.n) + ' بوست · ' + (f.last ? 'آخر تحديث ' + tlWhen(f.last) : 'لسه بيتجمّع') +
+          '</small></div><button data-fb="' + esc(f.ch.id) + '">افتح</button></div>';
+      });
+    } else if ($s('sSrc').value === 'facebook' && st.q && st.q.length >= 2 && !st.fbBusy) {
+      h += head('facebook');
+      h += '<div class="smsg">البحث في فيسبوك بيتعمل جوّا الصفحات المتجمّعة بس. مفيش صفحة بالاسم ده — الصق لينك الصفحة وهيتبعت للجمع.</div>';
+    }
     if (st.tg) {
       h += head('telegram');
       var t = st.tg, k = 'tg:' + t.name;
@@ -1243,6 +1383,7 @@
   res.addEventListener('click', function (e) {
     var b = e.target.closest('button'); if (!b) return;
     if (b.hasAttribute('data-tk')) { var u = st.tk[+b.getAttribute('data-tk')]; addSrc({ kind: 'tiktok', handle: u.uniqueId, name: '@' + u.uniqueId }); paintLive(); }
+    else if (b.hasAttribute('data-fb')) { var cid = b.getAttribute('data-fb'); tlFilter = cid; tlPaint(); toastApp('المصدر: ' + (chOf(cid).name || '')); }
     else if (b.hasAttribute('data-po')) { tlOpen(); setTimeout(function () { tlPost(b.getAttribute('data-po')); }, 200); }
     else if (b.hasAttribute('data-pv')) preview(b.getAttribute('data-pv'));
     else if (b.hasAttribute('data-un')) unfollow(b.getAttribute('data-un'));
@@ -1254,10 +1395,11 @@
     seq++; var my = seq;
     if (ctl) { try { ctl.abort(); } catch (e) {} ctl = null; }
     clearTimeout(tmr);
-    st = { q: q, local: [], tk: [], tkBusy: false, tg: null, pv: {}, tkMore: false, tkCur: 0 };
+    st = { q: q, local: [], tk: [], tkBusy: false, tg: null, pv: {}, tkMore: false, tkCur: 0, fb: [] };
     if (!q) { res.innerHTML = ''; return; }
     if (parseSource(q) || /^https?:|youtu/.test(q)) { res.innerHTML = '<div class="smsg">لينك: دوس «أضف»</div>'; return; }
     st.local = localHits(q);
+    if (src === 'all' || src === 'facebook') st.fb = fbHits(q);
     var name = q.replace(/^@/, '');
     var wantTk = (src === 'all' || src === 'tiktok') && name.length >= 2;
     var wantTg = (src === 'all' || src === 'telegram') && /^[A-Za-z0-9_]{4,}$/.test(name);
@@ -1311,7 +1453,7 @@
       location.reload();
     });
     window.addEventListener('load', function () {
-      navigator.serviceWorker.register('sw.js?v=56').then(function (reg) {
+      navigator.serviceWorker.register('sw.js?v=57').then(function (reg) {
         swReg = reg;
         if (reg.waiting && navigator.serviceWorker.controller) { $('#updateBar').hidden = false; }
         reg.addEventListener('updatefound', function () {
@@ -1328,7 +1470,7 @@
 
 
   /* ---------- كشف النسخة الجديدة بدون ما يقفل ويفتح ---------- */
-  var APP_CACHE = 'mina-papers-v56', UPD_BUSY = false, UPD_SEEN = '';
+  var APP_CACHE = 'mina-papers-v57', UPD_BUSY = false, UPD_SEEN = '';
   function readerOpen() { var r = document.getElementById('reader'); return !!(r && !r.hidden); }
   function idleNow() { return !readerOpen() && audio.paused && !document.querySelector('.dlprog:not([hidden])'); }
   function pollVersion(fromForeground) {

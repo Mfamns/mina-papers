@@ -505,3 +505,16 @@ html.ui-sys body,html.ui-sys button,html.ui-sys input,html.ui-sys select{font-fa
 .rflip{position:fixed;z-index:81;perspective:1600px;pointer-events:none;overflow:visible}
 .rleafp{position:absolute;inset:0;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden;will-change:transform,opacity;box-shadow:0 0 40px rgba(0,0,0,.6);box-sizing:border-box}
 .rleafsh{position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.55),rgba(0,0,0,0) 60%);opacity:0;pointer-events:none}
+
+/* v57: آخر تحديث للمصدر + في انتظار الجمع */
+.tlsrcupd{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:2px 2px 8px;font-size:12px;color:#9b9384}
+.tlsrcupd[hidden]{display:none}
+.tlsu{flex:1;min-width:0}
+.tlsu.pend{color:#E9C27A}
+.staletag{font-weight:400;color:#ffb27a;background:rgba(255,140,80,.14);border:1px solid rgba(255,140,80,.4);border-radius:99px;padding:1px 8px;font-size:11px}
+.tlcp{background:rgba(201,151,74,.14);color:#E9C27A;border:1px solid rgba(201,151,74,.45);border-radius:99px;padding:3px 10px;font:inherit;font-size:11px;text-decoration:none;cursor:pointer}
+.tlcp.wa{background:rgba(37,211,102,.14);border-color:rgba(37,211,102,.45);color:#7ff0b0}
+.ddi{flex-wrap:wrap}
+.ddi .ddlast{flex-basis:100%;order:9;font-size:11px;color:#8d8677;padding-inline-start:2px;margin-top:-2px}
+.smore.wa{display:block;text-align:center;text-decoration:none;background:rgba(37,211,102,.16);border-color:rgba(37,211,102,.5);color:#7ff0b0;margin-top:6px}
+.sitem.ptfb .st small{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
