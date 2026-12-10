@@ -309,3 +309,5 @@ header.top,nav.filters,main,footer.foot{position:relative;z-index:1}
 .rnav.prev{left:0}
 .rnav.next{right:0}
 .rnav:active{background:rgba(200,168,110,.08)}
+
+.rbar button[hidden]{display:none!important}

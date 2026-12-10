@@ -296,7 +296,7 @@
       pageEl.hidden = true; pdfEl.hidden = false;
       var t = audio ? audio.currentTime - (prefs().offset || 0) : 0;
       loadPdf();
-      var go = function () { showPdfPage(pdfPageForTime(Math.max(t, 0))); };
+      var go = function () { showPdfPage(pdfTimes() ? pdfPageForTime(Math.max(t, 0)) : (pdfPage || 1)); };
       if (pdfDoc) go(); else if (pdfLoading) pdfLoading.then(go);
     } else {
       pdfEl.hidden = true; pageEl.hidden = false;
@@ -321,7 +321,7 @@
       if (audio) {
         var tp = Math.max(audio.currentTime - (prefs().offset || 0), 0);
         if (audio.duration) { progFill.style.width = (tp / audio.duration * 100) + '%'; timeEl.textContent = fmt(tp); }
-        if (pdfDoc && !audio.paused) {
+        if (pdfDoc && !audio.paused && pdfTimes()) {
           var want = pdfPageForTime(tp);
           if (want !== pdfPage) showPdfPage(want);
         }
@@ -711,6 +711,23 @@
   }
 
   /* ---------- فتح/غلق ---------- */
+  function openPdfOnly(opt, startAt) {
+    if (!opt.pdf) {
+      pageEl.hidden = false;
+      pageEl.innerHTML = '<p class="rp rloading">مفيش نسخة متزامنة للعدد ده لسه.</p>';
+      return;
+    }
+    doc = { pages: [], pdf: opt.pdf, pdfPages: null };
+    words = []; sections = []; curIdx = -1;
+    box.querySelector('#rSecs').hidden = true;
+    if (modeBtn) modeBtn.hidden = true;
+    if (opt.audio) setAudio(opt.audio); else if (audio) audio.removeAttribute('src');
+    if (btn) btn.hidden = !opt.audio;
+    applyPrefs();
+    setMode('pdf');
+    if (startAt && audio) audio.currentTime = startAt;
+  }
+
   function open(opt) {
     ensureUI();
     issue = opt;
@@ -734,7 +751,11 @@
     if (window.MinaApp) window.MinaApp.pauseAudio();
 
     var startAt = opt.t || 0, startPage = opt.page || 0;
-    fetch('sync/' + opt.sync + '.json?v=15')
+    var secsEl = box.querySelector('#rSecs');
+    if (!opt.sync) { openPdfOnly(opt, startAt); return; }
+    secsEl.hidden = false;
+    if (modeBtn) modeBtn.hidden = false;
+    fetch('sync/' + opt.sync + '.json?v=16')
       .then(function (r) { if (!r.ok) throw new Error('no sync'); return r.json(); })
       .then(function (d) {
         d.pdf = opt.pdf || '';
@@ -745,16 +766,16 @@
         curIdx = -1;
         pdfDoc = null; pdfLoading = null; pdfPage = 0;
         mode = 'text';
-        modeBtn.textContent = 'PDF'; modeBtn.classList.remove('on');
+        modeBtn.hidden = false; modeBtn.textContent = 'PDF'; modeBtn.classList.remove('on');
+        if (btn) btn.hidden = !opt.audio;
+        box.querySelector('#rSecs').hidden = false;
         pdfEl.hidden = true; pageEl.hidden = false;
         if (raf) cancelAnimationFrame(raf);
         raf = requestAnimationFrame(tick);
         if (startAt) { audio.currentTime = startAt; }
         else if (startPage) { /* صفحة محددة */ }
       })
-      .catch(function () {
-        pageEl.innerHTML = '<p class="rp rloading">مفيش نسخة متزامنة للعدد ده لسه. تقدر تقرأه من زرار «اقرأ».</p>';
-      });
+      .catch(function () { openPdfOnly(opt, startAt); });
   }
 
   function close() {
