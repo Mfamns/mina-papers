@@ -898,3 +898,21 @@ button.ttrow{width:100%;font:inherit;color:inherit;text-align:start;background:n
 .top .mark{animation:none!important;box-shadow:none!important;border-radius:22%}
 @media (prefers-reduced-motion:reduce){.mark3d{animation:mp-spin 11s cubic-bezier(.42,0,.28,1) infinite!important}}
 .mk-back{transform:rotateY(180deg)!important}
+
+
+/* ===== v148: اللوجو لوجو + الصليب القبطي على الوش التاني (مفيش مرايا، ومفيش نقش صليب في الهيدر) ===== */
+.markwrap{display:inline-block!important;position:relative;width:64px!important;height:64px!important;flex:0 0 auto;
+  overflow:hidden;border-radius:22%;
+  box-shadow:0 0 10px 2px rgba(216,178,106,.42),0 0 22px 6px rgba(216,178,106,.20)}
+.mark3d{display:block!important;position:relative;width:64px;height:64px;transform-style:preserve-3d;-webkit-transform-style:preserve-3d;
+  animation:mp-spin 7s cubic-bezier(.42,0,.28,1) infinite!important;
+  -webkit-animation:mp-spin 7s cubic-bezier(.42,0,.28,1) infinite!important;will-change:transform}
+.mk-face{display:block!important;position:absolute;inset:0;width:64px!important;height:64px!important;border-radius:22%;
+  backface-visibility:hidden!important;-webkit-backface-visibility:hidden!important;
+  clip-path:none!important;transform:scale(1.6)!important;object-fit:cover}
+.top .mk-face{backface-visibility:hidden!important;-webkit-backface-visibility:hidden!important}
+.top .mark.mk-face{animation:none!important;box-shadow:none!important;border-radius:22%!important;width:64px!important;height:64px!important}
+/* الوش الخلفي: صليب قبطي ذهبي على نفس الخلفية الغامقة، نفس المقاس ونفس الحواف ٢٢٪ */
+.top .mk-back{transform:rotateY(180deg)!important;background:#14110c;display:grid!important;place-items:center;overflow:hidden}
+.top .mk-back svg{display:block;width:100%;height:100%}
+@media (prefers-reduced-motion:reduce){.mark3d{animation:mp-spin 11s cubic-bezier(.42,0,.28,1) infinite!important}}
