@@ -1,0 +1,9 @@
+name = "mina-papers-worker"
+main = "index.js"
+compatibility_date = "2026-01-01"
+
+# بعد ما تعمل: wrangler kv namespace create MINA_KV
+# حط الـid هنا وشيل التعليق
+# [[kv_namespaces]]
+# binding = "MINA_KV"
+# id = "PUT_KV_ID_HERE"
