@@ -31,6 +31,7 @@
   }
 
   var doc = null, issue = null, audio = null;
+  var lastSecTick = -1;
   var words = [], curIdx = -1, curPage = -1;
   var box, bodyEl, pageEl, titleEl, subEl, btn, progFill, timeEl, pageEl2, speedBtn, sheetEl, selBar;
   var modeBtn, pdfEl, canvasEl, pdfMsgEl, mode = 'text', pdfDoc = null, pdfLoading = null, pdfPage = 0;
@@ -365,7 +366,14 @@
   function paintSecs() {
     if (!sections.length) return;
     var cur = -1;
-    for (var i = 0; i < sections.length; i++) if (sections[i].page <= curPage) cur = i;
+    var hasT = false;
+    for (var k = 0; k < sections.length; k++) if (sections[k].t > 0) { hasT = true; break; }
+    if (hasT && audio && audio.currentTime > 0.2) {
+      var at = audio.currentTime - (prefs().offset || 0);
+      for (var j = 0; j < sections.length; j++) if (sections[j].t <= at + 0.15) cur = j;
+    } else {
+      for (var i = 0; i < sections.length; i++) if (sections[i].page <= curPage) cur = i;
+    }
     box.querySelectorAll('#rSecs .rchip').forEach(function (c, i) {
       c.classList.toggle('on', i === cur);
     });
@@ -678,6 +686,8 @@
       return;
     }
     if (audio && !audio.paused) {
+      var secTick = Math.floor(audio.currentTime);
+      if (secTick !== lastSecTick) { lastSecTick = secTick; paintSecs(); }
       var t = audio.currentTime - (prefs().offset || 0), i = findIdx(t);
       if (i !== curIdx) {
         var prev = words[curIdx] && pageEl.querySelector('[data-i="' + curIdx + '"]');
@@ -1336,7 +1346,7 @@
     }
     secsEl.hidden = false;
     if (modeBtn) modeBtn.hidden = false;
-    fetch('sync/' + opt.sync + '.json?v=97')
+    fetch('sync/' + opt.sync + '.json?v=98')
       .then(function (r) { if (!r.ok) throw new Error('no sync'); return r.json(); })
       .then(function (d) {
         d.pdf = opt.pdf || '';
