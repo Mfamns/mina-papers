@@ -10,7 +10,7 @@
     });
   };
 
-  if (window.pdfjsLib) { pdfjsLib.GlobalWorkerOptions.workerSrc = 'pdf.worker.min.js?v=37'; }
+  if (window.pdfjsLib) { pdfjsLib.GlobalWorkerOptions.workerSrc = 'pdf.worker.min.js?v=39'; }
 
   var DATA = { sections: [], issues: [] };
   var filter = 'all';
@@ -451,10 +451,13 @@
     if (!bgOn()) { el.innerHTML = ''; el.style.display = 'none'; return; }
     el.style.display = '';
     if (el.childElementCount) return;
-    var logos = DATA.sections.map(function (s) { return s.logo; }).filter(Boolean);
+    /* العلامات بس — أي لوجو نصّي (زي لوجو التكنولوجيا) مبيتحطش في الخلفية عشان ميتقراش */
+    var TEXTLOGOS = ['logo-tech.png'];
+    var logos = DATA.sections.map(function (s) { return s.logo; })
+      .filter(function (l) { return l && TEXTLOGOS.indexOf(l) < 0; });
     if (!logos.length) return;
     var html = '';
-    for (var rep = 0; rep < 3; rep++) {
+    for (var rep = 0; rep < 2; rep++) {
       logos.forEach(function (src) { html += '<img src="' + esc(src) + '" alt="">'; });
     }
     el.innerHTML = html;
@@ -478,12 +481,14 @@
     box.innerHTML = '<div class="dlhead"><b>إعدادات</b><button id="asClose" type="button">✕</button></div>' +
       '<div class="asrow"><span>توفير البيانات</span><button id="asSaver" class="astog' + (saverOn() ? ' on' : '') + '" type="button">' + (saverOn() ? 'مفتوح' : 'مقفول') + '</button></div>' +
       '<p class="ashint">لما يكون مفتوح: مفيش صور بتتحمّل لوحدها، والصور بجودة أقل. الصورة تتحمّل لما تدوس عليها.</p>' +
+      '<div class="asrow"><span>فيديو بأقل جودة</span><button id="asVid" class="astog' + (vidLow() ? ' on' : '') + '" type="button">' + (vidLow() ? 'مفتوح' : 'مقفول') + '</button></div>' +
+      '<p class="ashint">مفيش فيديو بيتحمّل غير لما تدوس تشغيل. يوتيوب بيطلب أقل جودة، وتيك توك وفيسبوك بيفتحوا في برنامجهم عشان ميسحبوش داتا جوه التطبيق.</p>' +
       '<div class="asrow"><span>خلفية لوجوهات الجرايد</span><button id="asBg" class="astog' + (bgOn() ? ' on' : '') + '" type="button">' + (bgOn() ? 'مفتوح' : 'مقفول') + '</button></div>' +
       '<h4 class="ash">إدارة القنوات</h4>' +
       (chans.length ? chans.map(function (c) {
         var off = offSet().indexOf(c.id) >= 0;
         return '<div class="asrow"><span>' + esc(c.name) + '</span><button class="astog' + (off ? '' : ' on') + '" data-chon="' + esc(c.id) + '" type="button">' + (off ? 'مقفول' : 'مفتوح') + '</button></div>';
-      }).join('') : '<p class="ashint">افتح تايم لاين مرة واحدة الأول عشان القنوات تتحمّل.</p>');
+      }).join('') : '<p class="ashint">بيجيب قايمة القنوات…</p>');
     box.hidden = false;
     sheet.hidden = false;
     $('#asClose').addEventListener('click', function () { sheet.hidden = true; });
@@ -491,6 +496,10 @@
     if (bgBtn) bgBtn.addEventListener('click', function () {
       localStorage.setItem(BG, bgOn() ? '0' : '1');
       paintBg(); openAppSettings();
+    });
+    $('#asVid').addEventListener('click', function () {
+      localStorage.setItem(VIDLOW, vidLow() ? '0' : '1');
+      openAppSettings(); if (FEED) tlPaint();
     });
     $('#asSaver').addEventListener('click', function () {
       localStorage.setItem(SAVER, saverOn() ? '0' : '1');
@@ -516,6 +525,44 @@
     if (diff < 2880) return 'أمس ' + hhmm(d);
     return ar(d.getDate()) + '/' + ar(d.getMonth() + 1) + ' · ' + hhmm(d);
   }
+  /* ---------- فيديو: بدون تحميل تلقائي + أقل جودة ---------- */
+  var VIDLOW = 'mina-vidlow';
+  function vidLow() { return localStorage.getItem(VIDLOW) !== '0'; }
+  function ytId(u) {
+    var m = String(u || '').match(/(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/|live\/)|youtu\.be\/)([A-Za-z0-9_-]{6,})/);
+    return m ? m[1] : '';
+  }
+  function vidKind(p) {
+    if (!p || p.type !== 'video') return '';
+    var u = p.url || '';
+    if (ytId(u)) return 'youtube';
+    if (/tiktok\.com/.test(u)) return 'tiktok';
+    if (/(facebook\.com|fb\.watch)/.test(u)) return 'facebook';
+    if (/t\.me\//.test(u)) return 'telegram';
+    return 'file';
+  }
+  function vidFace(p) {
+    var k = vidKind(p); if (!k) return '';
+    var thumb = p.thumb || p.image || '';
+    var label = { youtube: 'يوتيوب', tiktok: 'تيك توك', facebook: 'فيسبوك', telegram: 'تيليجرام', file: 'فيديو' }[k];
+    return '<div class="tlvid" data-vid="' + esc(p.id) + '">' +
+      (thumb ? '<img loading="lazy" src="' + esc(thumb) + '" alt="">' : '') +
+      '<button class="vplay" type="button" aria-label="تشغيل الفيديو"><span>▶</span></button>' +
+      '<span class="vtag">' + label + ' · اضغط للتشغيل</span></div>';
+  }
+  function vidEmbed(p) {
+    var k = vidKind(p), u = p.url || '';
+    if (k === 'youtube') {
+      var q = vidLow() ? '&vq=small' : '';
+      return '<iframe src="https://www.youtube-nocookie.com/embed/' + ytId(u) + '?rel=0&playsinline=1' + q +
+        '" allow="encrypted-media;picture-in-picture;fullscreen" allowfullscreen loading="lazy" title="يوتيوب"></iframe>';
+    }
+    if (k === 'file') {
+      return '<video src="' + esc(u) + '" controls playsinline preload="none" poster="' + esc(p.thumb || p.image || '') + '"></video>';
+    }
+    return ''; /* تيك توك/فيسبوك/تيليجرام: مفيش تحكم في الجودة، بنفتحه بره */
+  }
+
   function tlPaint() {
     if (!FEED) return;
     var offs = offSet();
@@ -551,10 +598,11 @@
       html += buckets[bi].map(function (p) {
         var ch = FEED.channels.filter(function (c) { return c.id === p.channel; })[0] || { name: '' };
         return '<article class="tlcard" data-post="' + esc(p.id) + '" style="--c:' + esc(ch.color || '#C8A86E') + '">' +
-          (p.image ? (saverOn()
+          (vidKind(p) ? vidFace(p)
+            : (p.image ? (saverOn()
               ? '<div class="tlph" data-thumb="' + esc(p.thumb || p.image) + '" data-full="' + esc(p.image) + '" role="button">اعرض الصورة</div>'
               : '<img loading="lazy" src="' + esc(p.image) + '" alt="">')
-            : '<div class="tlph" aria-hidden="true"></div>') +
+            : '<div class="tlph" aria-hidden="true"></div>')) +
           '<div class="tlmeta"><span class="tlch">' + esc(ch.name) + '</span><span class="tlat">' + tlWhen(p.at) + '</span>' +
           (tlSeen().indexOf(p.id) < 0 ? '<span class="newbadge">جديد</span>' : '') + '</div>' +
           '<p>' + esc(p.text.slice(0, 160)) + '</p></article>';
@@ -587,7 +635,15 @@
     $('#tpAt').textContent = tlWhen(p.at);
     $('#tpTxt').textContent = p.text;
     var img = $('#tpImg');
-    if (p.image) { img.src = p.image; img.hidden = false; } else { img.hidden = true; img.removeAttribute('src'); }
+    var vbox = $('#tpVid');
+    if (!vbox) { vbox = document.createElement('div'); vbox.id = 'tpVid'; img.parentNode.insertBefore(vbox, img); }
+    if (vidKind(p)) {
+      img.hidden = true; img.removeAttribute('src');
+      vbox.innerHTML = vidFace(p); vbox.hidden = false;
+    } else {
+      vbox.hidden = true; vbox.innerHTML = '';
+      if (p.image) { img.src = p.image; img.hidden = false; } else { img.hidden = true; img.removeAttribute('src'); }
+    }
     $('#tpLink').href = p.url || '#';
     $('#tlPost').hidden = false;
     tlPaint();
@@ -685,6 +741,10 @@
   $('#tlBtn').addEventListener('click', tlOpen);
   $('#tlClose').addEventListener('click', function () { $('#tlView').hidden = true; });
   $('#tpBack').addEventListener('click', function () { $('#tlPost').hidden = true; });
+  $('#tlPost').addEventListener('click', function (e) {
+    var vid = e.target.closest('[data-vid]');
+    if (vid) { e.preventDefault(); playVid(vid); }
+  });
   $('#tlDate').addEventListener('change', function (e) { tlDate = e.target.value || ''; tlPaint(); });
   $('#tlDateClear').addEventListener('click', function () { tlDate = ''; var el = $('#tlDate'); if (el) el.value = ''; tlPaint(); });
   $('#tlChips').addEventListener('click', function (e) {
@@ -699,7 +759,17 @@
     var b = e.target.closest('[data-ch]'); if (!b) return;
     tlFilter = b.getAttribute('data-ch'); tlPaint();
   });
+  function playVid(el) {
+    var pid = el.getAttribute('data-vid');
+    var p = FEED && FEED.posts.filter(function (x) { return x.id === pid; })[0];
+    if (!p) return;
+    var html = vidEmbed(p);
+    if (html) { el.outerHTML = html; return; }
+    if (p.url) window.open(p.url, '_blank', 'noopener');
+  }
   $('#tlList').addEventListener('click', function (e) {
+    var vid = e.target.closest('[data-vid]');
+    if (vid) { e.stopPropagation(); e.preventDefault(); playVid(vid); return; }
     var th = e.target.closest('[data-thumb]');
     if (th) {
       e.stopPropagation();
@@ -841,7 +911,7 @@
       location.reload();
     });
     window.addEventListener('load', function () {
-      navigator.serviceWorker.register('sw.js?v=37').then(function (reg) {
+      navigator.serviceWorker.register('sw.js?v=39').then(function (reg) {
         swReg = reg;
         if (reg.waiting && navigator.serviceWorker.controller) { $('#updateBar').hidden = false; }
         reg.addEventListener('updatefound', function () {

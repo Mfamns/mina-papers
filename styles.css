@@ -372,14 +372,14 @@ header.top,nav.filters,main,footer.foot{position:relative;z-index:1}
 .tlph[data-thumb]{display:flex;align-items:center;justify-content:center;color:#14110D;font-size:12px;font-weight:600}
 
 /* ---------- خلفية لوجوهات الجرايد ---------- */
-.bglogos{position:fixed;inset:0;z-index:0;display:grid;grid-template-columns:repeat(4,1fr);gap:26px 18px;
-  padding:120px 14px 20px;pointer-events:none;overflow:hidden;opacity:.07;filter:blur(.5px);
+.bglogos{position:fixed;inset:0;z-index:0;display:grid;grid-template-columns:repeat(5,1fr);gap:34px 22px;
+  padding:130px 18px 24px;pointer-events:none;overflow:hidden;opacity:.035;filter:blur(.8px);
   -webkit-mask-image:linear-gradient(180deg,transparent 0,#000 130px,#000 calc(100% - 40px),transparent 100%);
   mask-image:linear-gradient(180deg,transparent 0,#000 130px,#000 calc(100% - 40px),transparent 100%)}
 .bglogos img{width:100%;height:auto;object-fit:contain;filter:invert(1) grayscale(1) brightness(1.15);mix-blend-mode:screen}
 body>header,body>main,body>nav,.filters{position:relative;z-index:1}
-@media (prefers-color-scheme:light){.bglogos{opacity:.10}}
-body.theme-light .bglogos{opacity:.10}
+@media (prefers-color-scheme:light){.bglogos{opacity:.05}}
+body.theme-light .bglogos{opacity:.05}
 
 /* الهيدر في سطرين: العنوان فوق، والأزرار تحته */
 .top .brand{justify-content:flex-start}
@@ -413,3 +413,15 @@ body.theme-light .bglogos{opacity:.10}
   .filters{padding-top:8px}
   .block{margin-top:14px}
 }
+
+/* فيديو في التايم لاين: بوستر وزر تشغيل، مفيش تحميل تلقائي */
+.tlvid{position:relative;border-radius:12px;overflow:hidden;background:#000;max-height:240px;aspect-ratio:16/9}
+.tlvid img{width:100%;height:100%;object-fit:cover;opacity:.72;display:block}
+.tlvid .vplay{position:absolute;inset:0;display:grid;place-items:center;border:0;background:none;color:#F3E9D8;padding:0}
+.tlvid .vplay span{width:54px;height:54px;border-radius:50%;background:rgba(12,11,10,.74);border:1px solid var(--line-2);
+  display:grid;place-items:center;font-size:19px;padding-inline-start:4px;box-shadow:0 6px 18px rgba(0,0,0,.5)}
+.tlvid .vtag{position:absolute;bottom:8px;inset-inline-start:10px;font-size:11px;color:#E7DCC8;background:rgba(12,11,10,.6);
+  border-radius:999px;padding:2px 9px}
+.tlvid iframe,.tlvid video{width:100%;height:100%;border:0;display:block;background:#000}
+#tpVid{border-radius:12px;overflow:hidden;margin-bottom:10px}
+#tpVid .tlvid{max-height:none}
