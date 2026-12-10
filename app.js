@@ -10,7 +10,7 @@
     });
   };
 
-  if (window.pdfjsLib) { pdfjsLib.GlobalWorkerOptions.workerSrc = 'pdf.worker.min.js?v=111'; }
+  if (window.pdfjsLib) { pdfjsLib.GlobalWorkerOptions.workerSrc = 'pdf.worker.min.js?v=112'; }
 
   var DATA = { sections: [], issues: [] };
   var HOURLY_INDEX = 'docs/hourly/index.json';
@@ -1338,9 +1338,35 @@
     ]).then(function (a) {
       if (a[0] && a[0].issues) { DATA.issues = a[0].issues; if (a[0].sections) DATA.sections = a[0].sections; }
       if (a[1]) { FEED = a[1]; FEED.channels = FEED.channels || []; FEED.posts = FEED.posts || []; }
-      vgRender(); if (FEED) tlPaint(); msg('اتحدّث ✓');
+      vgRender(); ttStrip(); if (FEED) tlPaint(); msg('اتحدّث ✓');
     }).catch(function () { msg('مش قادر يحدّث — جرّب تاني'); })
       .then(function () { if (btn) { btn.disabled = false; btn.textContent = btn.dataset.t || 'تحديث'; } });
+  }
+  /* شريط فيديوهات تيك توك: بيقرا docs/feed/tiktok.json — لو الملف مش موجود أو فاضي الشريط يختفي */
+  var TIKTOK = null, TIKTOK_TRIED = false;
+  function ttLoad() {
+    if (TIKTOK_TRIED) return Promise.resolve(TIKTOK);
+    TIKTOK_TRIED = true;
+    return fetch('docs/feed/tiktok.json?v=' + Date.now(), { cache: 'no-store' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (d) { TIKTOK = (d && d.items) ? d.items.filter(function (x) { return x && x.url; }) : []; return TIKTOK; })
+      .catch(function () { TIKTOK = []; return TIKTOK; });
+  }
+  function ttStrip() {
+    var host = $('#ttStrip');
+    if (!host) return;
+    ttLoad().then(function (items) {
+      if (!items || !items.length) { host.innerHTML = ''; host.hidden = true; return; }
+      host.hidden = false;
+      var h = '<div class="vgday">فيديوهات تيك توك</div>';
+      items.forEach(function (it) {
+        h += '<a class="vgrow ttrow" href="' + esc(it.url) + '" target="_blank" rel="noopener">' +
+          (it.cover ? '<img src="' + esc(it.cover) + '" alt="" loading="lazy" onerror="this.style.visibility=\'hidden\'">' : '<span class="vgph"></span>') +
+          '<span class="vgmeta"><b>' + esc(it.caption || 'فيديو') + '</b><small>' + esc(it.date || '') + '</small></span>' +
+          '<span class="vgplay">▶</span></a>';
+      });
+      host.innerHTML = h;
+    });
   }
   function vgRender() {
     var box2 = $('#vgList');
@@ -1379,7 +1405,7 @@
     box2.innerHTML = html;
     markSeen();
   }
-  function vgOpen() { var v = $('#vgView'); if (!v) return; vgRender(); v.hidden = false; window.scrollTo(0, 0); }
+  function vgOpen() { var v = $('#vgView'); if (!v) return; vgRender(); ttStrip(); v.hidden = false; window.scrollTo(0, 0); }
   var vgBtn = $('#vgBtn');
   if (vgBtn) vgBtn.addEventListener('click', vgOpen);
   var vgRef = $('#vgRefresh');
@@ -1878,7 +1904,7 @@
       location.reload();
     });
     window.addEventListener('load', function () {
-      navigator.serviceWorker.register('sw.js?v=111').then(function (reg) {
+      navigator.serviceWorker.register('sw.js?v=112').then(function (reg) {
         swReg = reg;
         if (reg.waiting && navigator.serviceWorker.controller) { $('#updateBar').hidden = false; }
         reg.addEventListener('updatefound', function () {
@@ -1895,7 +1921,7 @@
 
 
   /* ---------- كشف النسخة الجديدة بدون ما يقفل ويفتح ---------- */
-  var APP_CACHE = 'mina-papers-v111', UPD_BUSY = false, UPD_SEEN = '';
+  var APP_CACHE = 'mina-papers-v112', UPD_BUSY = false, UPD_SEEN = '';
   function readerOpen() { var r = document.getElementById('reader'); return !!(r && !r.hidden); }
   function idleNow() { return !readerOpen() && audio.paused && !document.querySelector('.dlprog:not([hidden])'); }
   function pollVersion(fromForeground) {
