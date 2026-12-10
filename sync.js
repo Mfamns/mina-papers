@@ -1022,6 +1022,23 @@
   }
   var frameScale = 1, frameW = 1;
   /* يظبط عرض الصفحة على عرض الشاشة — العدد اللي عرضه ثابت (mm) بيتصغّر عشان ما يتقصّش */
+  function frameUnion() {
+    var d = frameEl.contentDocument;
+    var minL = 0, maxR = 0, els = d.body.querySelectorAll('*'), i;
+    for (i = 0; i < els.length; i++) {
+      var r = els[i].getBoundingClientRect();
+      if (!r.width && !r.height) continue;
+      if (r.left < minL) minL = r.left;
+      if (r.right > maxR) maxR = r.right;
+    }
+    return { minL: minL, maxR: maxR, w: Math.max(maxR - minL, 1) };
+  }
+  function frameApply(f, minL) {
+    var b = frameEl.contentDocument.body;
+    frameScale = f;
+    b.style.transformOrigin = '0 0';
+    b.style.transform = 'translate(' + (-f * minL) + 'px,0) scale(' + f + ')';
+  }
   function frameFit() {
     try {
       var d = frameEl.contentDocument;
@@ -1030,23 +1047,21 @@
       de.style.zoom = '';
       b.style.transform = '';
       var fw = frameEl.clientWidth || pageEl.clientWidth || 360;
-      /* بنقيس اتحاد كل العناصر — مش scrollWidth — عشان الأعمدة اللي بره الصندوق */
-      var minL = 0, maxR = 0, i = 0, els = b.querySelectorAll('*');
-      for (i = 0; i < els.length; i++) {
-        var r = els[i].getBoundingClientRect();
-        if (!r.width && !r.height) continue;
-        if (r.left < minL) minL = r.left;
-        if (r.right > maxR) maxR = r.right;
-      }
-      var W = Math.max(maxR - minL, b.scrollWidth || 0, 1);
-      var f = Math.min(1, fw / W);
-      frameScale = f > 0 ? f : 1;
       de.style.overflow = 'hidden';
       b.style.overflow = 'hidden';
       b.style.margin = '0';
-      b.style.transformOrigin = '0 0';
-      b.style.transform = 'translate(' + (-minL) + 'px,0) scale(' + frameScale + ')';
-      frameW = W;
+      /* بنقيس الاتحاد المرسوم فعلاً (مش صندوق الـbody ومش scrollWidth) */
+      var u = frameUnion();
+      var f = Math.min(1, fw / u.w);
+      frameApply(f, u.minL);
+      /* تصحيح على المقاس المرسوم بعد التصغير — لحد ٣ مرات */
+      for (var k = 0; k < 3; k++) {
+        var u2 = frameUnion();
+        if (u2.maxR <= fw + 1 && u2.minL >= -1) break;
+        f = frameScale * (fw / u2.w);
+        frameApply(f, u2.minL);
+      }
+      frameW = u.w;
     } catch (e) { frameScale = 1; }
   }
   function frameCount() {
@@ -1144,7 +1159,7 @@
     }
     secsEl.hidden = false;
     if (modeBtn) modeBtn.hidden = false;
-    fetch('sync/' + opt.sync + '.json?v=74')
+    fetch('sync/' + opt.sync + '.json?v=75')
       .then(function (r) { if (!r.ok) throw new Error('no sync'); return r.json(); })
       .then(function (d) {
         d.pdf = opt.pdf || '';
