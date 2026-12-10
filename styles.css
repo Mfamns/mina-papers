@@ -360,3 +360,7 @@ header.top,nav.filters,main,footer.foot{position:relative;z-index:1}
 .tladdbox input{flex:1;background:#14120F;border:1px solid #332D24;color:#EDE6D6;border-radius:10px;padding:9px 11px;font-size:13px;direction:ltr}
 .tladdbox button{background:#C8A86E;color:#14110D;border:0;border-radius:10px;padding:0 16px;font-size:13px}
 .tldel{color:#9b9384;margin-inline-start:6px;font-size:10px}
+.tlgroup{color:#C8A86E;font-size:12px;margin:14px 2px 8px;letter-spacing:.3px}
+.tldaterow{display:flex;gap:8px;padding:2px 0 8px}
+.tldaterow input{flex:1;background:#14120F;border:1px solid #332D24;color:#CFC6B4;border-radius:10px;padding:7px 10px;font-size:12px}
+.tldaterow button{background:#171410;border:1px solid #332D24;color:#9b9384;border-radius:10px;padding:0 12px;font-size:12px}

@@ -10,7 +10,7 @@
     });
   };
 
-  if (window.pdfjsLib) { pdfjsLib.GlobalWorkerOptions.workerSrc = 'pdf.worker.min.js?v=27'; }
+  if (window.pdfjsLib) { pdfjsLib.GlobalWorkerOptions.workerSrc = 'pdf.worker.min.js?v=28'; }
 
   var DATA = { sections: [], issues: [] };
   var filter = 'all';
@@ -442,7 +442,7 @@
 
 
   /* ---------- تايم لاين ---------- */
-  var FEED = null, tlFilter = 'all', TLSEEN = 'mina-tl-seen';
+  var FEED = null, tlFilter = 'all', tlDate = '', TLSEEN = 'mina-tl-seen';
   function tlSeen() { try { return JSON.parse(localStorage.getItem(TLSEEN) || '[]'); } catch (e) { return []; } }
   function tlMark(id) { var s = tlSeen(); if (s.indexOf(id) < 0) { s.push(id); localStorage.setItem(TLSEEN, JSON.stringify(s)); } }
   function tlWhen(iso) {
@@ -464,18 +464,37 @@
         ' <span class="tlnum">' + ar(n) + '</span>' + (un ? '<span class="tlun">' + ar(un) + '</span>' : '') +
         (c.custom ? '<span class="tldel" data-delch="' + esc(c.id) + '">✕</span>' : '') + '</button>';
     }).join('');
-    var posts = FEED.posts.filter(function (p) { return tlFilter === 'all' || p.channel === tlFilter; })
-      .sort(function (x, y) { return String(y.at).localeCompare(String(x.at)); });
-    $('#tlList').innerHTML = posts.map(function (p) {
-      var ch = FEED.channels.filter(function (c) { return c.id === p.channel; })[0] || { name: '' };
-      return '<article class="tlcard" data-post="' + esc(p.id) + '" style="--c:' + esc(ch.color || '#C8A86E') + '">' +
-        (p.image ? '<img loading="lazy" src="' + esc(p.image) + '" alt="">' : '') +
-        '<div class="tlmeta"><span class="tlch">' + esc(ch.name) + '</span><span class="tlat">' + tlWhen(p.at) + '</span>' +
-        (tlSeen().indexOf(p.id) < 0 ? '<span class="newbadge">جديد</span>' : '') + '</div>' +
-        '<p>' + esc(p.text.slice(0, 160)) + '</p></article>';
-    }).join('') || ('<p class="empty">' + (tlFilter !== 'all' && !FEED.channels.some(function (c) { return c.id === tlFilter; })
-      ? 'القناة دي محفوظة على الموبايل، بس بوستاتها لسه مش متاحة في الفيد. ابعتلنا لينك القناة وهيتم إضافتها.'
-      : 'مفيش بوستات') + '</p>');
+    var now = new Date(), cutoff = now.getTime() - 30 * 864e5, buckets = { 0: [], 1: [], 2: [], 3: [] };
+    var posts = FEED.posts.filter(function (p) {
+      if (tlFilter !== 'all' && p.channel !== tlFilter) return false;
+      var d = new Date(p.at);
+      if (d.getTime() < cutoff) return false;
+      if (tlDate && String(p.at).slice(0, 10) !== tlDate) return false;
+      return true;
+    }).sort(function (x, y) { return String(y.at).localeCompare(String(x.at)); });
+    var mid = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+    posts.forEach(function (p) {
+      var d = new Date(p.at);
+      var dd = Math.round((mid - new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime()) / 864e5);
+      buckets[dd <= 0 ? 0 : dd === 1 ? 1 : dd < 7 ? 2 : 3].push(p);
+    });
+    var titles = ['النهاردة', 'أمس', 'الأسبوع ده', 'الأقدم'], html = '';
+    for (var bi = 0; bi < 4; bi++) {
+      if (!buckets[bi].length) continue;
+      html += '<div class="tlgroup">' + titles[bi] + '</div>';
+      html += buckets[bi].map(function (p) {
+        var ch = FEED.channels.filter(function (c) { return c.id === p.channel; })[0] || { name: '' };
+        return '<article class="tlcard" data-post="' + esc(p.id) + '" style="--c:' + esc(ch.color || '#C8A86E') + '">' +
+          (p.image ? '<img loading="lazy" src="' + esc(p.image) + '" alt="">' : '') +
+          '<div class="tlmeta"><span class="tlch">' + esc(ch.name) + '</span><span class="tlat">' + tlWhen(p.at) + '</span>' +
+          (tlSeen().indexOf(p.id) < 0 ? '<span class="newbadge">جديد</span>' : '') + '</div>' +
+          '<p>' + esc(p.text.slice(0, 160)) + '</p></article>';
+      }).join('');
+    }
+    $('#tlList').innerHTML = html || ('<p class="empty">' + (tlDate ? 'مفيش بوستات في اليوم ده'
+      : (tlFilter !== 'all' && !FEED.channels.some(function (c) { return c.id === tlFilter; })
+        ? 'القناة دي محفوظة على الموبايل، بس بوستاتها لسه مش متاحة في الفيد. ابعتلنا لينك القناة وهيتم إضافتها.'
+        : 'مفيش بوستات')) + '</p>');
     $('#tlUpd').textContent = FEED.updatedLabel ? 'آخر تحديث ' + FEED.updatedLabel : '';
   }
   function tlOpen() {
@@ -526,6 +545,8 @@
   $('#tlBtn').addEventListener('click', tlOpen);
   $('#tlClose').addEventListener('click', function () { $('#tlView').hidden = true; });
   $('#tpBack').addEventListener('click', function () { $('#tlPost').hidden = true; });
+  $('#tlDate').addEventListener('change', function (e) { tlDate = e.target.value || ''; tlPaint(); });
+  $('#tlDateClear').addEventListener('click', function () { tlDate = ''; var el = $('#tlDate'); if (el) el.value = ''; tlPaint(); });
   $('#tlChips').addEventListener('click', function (e) {
     var del = e.target.closest('[data-delch]');
     if (del) {
@@ -632,7 +653,7 @@
       location.reload();
     });
     window.addEventListener('load', function () {
-      navigator.serviceWorker.register('sw.js?v=27').then(function (reg) {
+      navigator.serviceWorker.register('sw.js?v=28').then(function (reg) {
         swReg = reg;
         if (reg.waiting && navigator.serviceWorker.controller) { $('#updateBar').hidden = false; }
         reg.addEventListener('updatefound', function () {
