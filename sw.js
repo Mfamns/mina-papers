@@ -1,6 +1,6 @@
-const CACHE = 'mina-papers-v16';
-const SHELL = ['./', './index.html', './styles.css?v=16', './app.js?v=16', './sync.js?v=16', './manifest.webmanifest?v=16',
-  './pdf.min.js?v=16', './pdf.worker.min.js?v=16',
+const CACHE = 'mina-papers-v17';
+const SHELL = ['./', './index.html', './styles.css?v=17', './app.js?v=17', './sync.js?v=17', './manifest.webmanifest?v=17',
+  './pdf.min.js?v=17', './pdf.worker.min.js?v=17',
   './icon-192.png', './icon-512.png', './favicon.svg', './apple-touch-icon.png',
   './logo-daily.png', './logo-church.png', './logo-science.png', './logo-economy.png', './logo-spiritual.png', './logo-hymn.png'];
 
