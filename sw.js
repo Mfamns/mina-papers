@@ -1,4 +1,4 @@
-const CACHE = 'mina-papers-v9';
+const CACHE = 'mina-papers-v10';
 const SHELL = ['./', './index.html', './styles.css', './app.js', './manifest.webmanifest',
   './pdf.min.js', './pdf.worker.min.js',
   './icon-192.png', './icon-512.png', './favicon.svg', './apple-touch-icon.png',
@@ -14,6 +14,10 @@ self.addEventListener('activate', (e) => {
       .then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
       .then(() => self.clients.claim())
   );
+});
+
+self.addEventListener('message', (e) => {
+  if (e.data && e.data.type === 'SKIP_WAITING') self.skipWaiting();
 });
 
 self.addEventListener('fetch', (e) => {
@@ -35,11 +39,27 @@ self.addEventListener('fetch', (e) => {
     return;
   }
 
+  // القشرة (HTML/JS/CSS): الشبكة الأول، والكاش احتياطي — عشان النسخة الجديدة توصل على طول
+  const shell = req.mode === 'navigate' || /\/(index\.html|app\.js|styles\.css|sw\.js)?$/.test(url.pathname) ||
+    /\.(js|css)$/.test(url.pathname);
+  if (shell) {
+    e.respondWith(
+      fetch(req).then((res) => {
+        if (res && res.ok && res.type === 'basic') {
+          const copy = res.clone();
+          caches.open(CACHE).then((c) => c.put(req, copy));
+        }
+        return res;
+      }).catch(() => caches.match(req).then((hit) => hit || caches.match('./index.html')))
+    );
+    return;
+  }
+
   e.respondWith(
     caches.match(req).then((hit) => {
       if (hit) return hit;
       return fetch(req).then((res) => {
-        if (res && res.ok && res.type === 'basic') {
+        if (res && res.ok && res.type === 'basic' && !/\.(pdf|mp3)$/i.test(url.pathname)) {
           const copy = res.clone();
           caches.open(CACHE).then((c) => c.put(req, copy));
         }

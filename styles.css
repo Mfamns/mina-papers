@@ -56,7 +56,7 @@ main{padding:6px 18px 0}
 /* cards */
 .cards{display:grid;grid-template-columns:1fr;gap:12px}
 @media(min-width:560px){.cards{grid-template-columns:1fr 1fr}}
-.card{position:relative;background:linear-gradient(165deg,var(--panel-2),var(--panel));
+.card{position:relative;cursor:pointer;-webkit-tap-highlight-color:transparent;background:linear-gradient(165deg,var(--panel-2),var(--panel));
   border:1px solid var(--line);border-radius:16px;padding:16px 16px 14px;overflow:hidden;box-shadow:var(--shadow)}
 .card::after{content:"";position:absolute;inset-inline-start:0;top:0;bottom:0;width:3px;background:var(--c,var(--gold));opacity:.85}
 .card-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
@@ -108,6 +108,10 @@ main{padding:6px 18px 0}
   align-items:flex-start;justify-content:center;background:#080807}
 #canvas{display:block;border-radius:6px;background:#fff;box-shadow:0 8px 26px rgba(0,0,0,.6)}
 .err{color:#D08A6E;font-size:14px;text-align:center;padding:30px 16px}
+.load{color:var(--beige);font-size:14px;text-align:center;padding:40px 16px;opacity:.9;margin:auto}
+.load::before{content:"";display:block;width:26px;height:26px;margin:0 auto 14px;border-radius:50%;
+  border:2px solid rgba(216,178,106,.25);border-top-color:var(--gold);animation:spin 900ms linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
 .vfoot{display:flex;align-items:center;gap:12px;padding:10px 14px calc(10px + var(--safe-b));
   border-top:1px solid var(--line);background:#0B0A09}
 .vpage{font-size:12.5px;color:var(--muted);white-space:nowrap;min-width:64px;text-align:center}
@@ -149,3 +153,13 @@ main{padding:6px 18px 0}
 body.has-audio .foot{padding-bottom:66px}
 body.has-audio .vfoot{padding-bottom:calc(58px + var(--safe-b))}
 
+
+/* تحديث النسخة */
+.updatebar{display:flex;align-items:center;justify-content:space-between;gap:10px;
+  margin:0 12px 10px;padding:9px 12px;border-radius:12px;background:rgba(216,178,106,.12);
+  border:1px solid rgba(216,178,106,.4);font-size:12.5px;color:#F3E9D8}
+.updatebar[hidden]{display:none}
+.updatebar button{flex:0 0 auto;padding:6px 12px;border-radius:9px;border:1px solid var(--gold);
+  background:var(--gold);color:#1A1509;font-family:inherit;font-size:12.5px;font-weight:700}
+.refresh{background:none;border:1px solid var(--line);color:var(--beige);border-radius:8px;
+  font-family:inherit;font-size:11px;padding:3px 9px;opacity:.85}

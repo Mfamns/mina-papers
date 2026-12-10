@@ -56,7 +56,7 @@
   function card(issue) {
     var s = sec(issue.section);
     var playing = playingId === issue.id && !audio.paused;
-    return '<article class="card" style="--c:' + esc(col(s)) + ';--c2:' + esc(col2(s)) + '">' +
+    return '<article class="card" role="button" tabindex="0" data-open="' + esc(issue.id) + '" style="--c:' + esc(col(s)) + ';--c2:' + esc(col2(s)) + '">' +
       '<div class="card-top">' +
       (s.logo ? '<img class="logo" src="' + esc(s.logo) + '" alt="">' : '') +
       '<span class="tag">' + esc(s.short) + '</span>' +
@@ -223,23 +223,35 @@
     dl.setAttribute('download', issue.pdf.split('/').pop());
     try { history.pushState({ viewer: 1 }, ''); } catch (e) {}
     $('#stageMsg').hidden = true;
-    $('#canvas').style.display = 'block';
+    $('#canvas').style.display = 'none';
     if (renderTask) { try { renderTask.cancel(); } catch (e) {} renderTask = null; }
     $('#vPage').textContent = '';
     $('#vRange').value = 0;
     if (pdfDoc) { try { pdfDoc.destroy(); } catch (e) {} pdfDoc = null; }
     var want = issue.id;
     loadingIssue = want;
-    pdfjsLib.getDocument({ url: issue.pdf, disableFontFace: true }).promise.then(function (doc) {
+    $('#stageMsg').hidden = false;
+    $('#stageMsg').className = 'load';
+    $('#stageMsg').textContent = 'بيحمّل العدد…';
+    var task = pdfjsLib.getDocument({ url: issue.pdf, disableFontFace: true });
+    task.onProgress = function (p) {
+      if (loadingIssue !== want || !p || !p.total) return;
+      var pct = Math.min(100, Math.round(p.loaded / p.total * 100));
+      $('#stageMsg').textContent = 'بيحمّل العدد… ' + ar(pct) + '٪';
+    };
+    task.promise.then(function (doc) {
       if (loadingIssue !== want) { doc.destroy(); return; }
       pdfDoc = doc;
       $('#vRange').max = doc.numPages;
       $('#vPage').textContent = ar(1) + ' / ' + ar(doc.numPages);
+      $('#stageMsg').hidden = true;
+      $('#canvas').style.display = 'block';
       renderPage(1);
     }).catch(function () {
       if (loadingIssue !== want) return;
       $('#canvas').style.display = 'none';
       $('#stageMsg').hidden = false;
+      $('#stageMsg').className = 'err';
       $('#stageMsg').textContent = 'مقدرتش أفتح العدد. اتأكد من النت أو حمّله من علامة ⤓.';
     });
   }
@@ -344,9 +356,51 @@
   window.addEventListener('offline', net);
   net();
 
+  /* ---------- تحديث النسخة ---------- */
+  function clearAndReload() {
+    var jobs = [];
+    if ('caches' in window) {
+      jobs.push(caches.keys().then(function (keys) {
+        return Promise.all(keys.map(function (k) { return caches.delete(k); }));
+      }));
+    }
+    if ('serviceWorker' in navigator) {
+      jobs.push(navigator.serviceWorker.getRegistrations().then(function (rs) {
+        return Promise.all(rs.map(function (r) { return r.unregister(); }));
+      }));
+    }
+    Promise.all(jobs).catch(function () {}).then(function () {
+      location.href = location.pathname + '?t=' + Date.now();
+    });
+  }
+
+  $('#refreshBtn').addEventListener('click', clearAndReload);
+  $('#updateNow').addEventListener('click', function () {
+    var w = swReg && swReg.waiting;
+    if (w) { w.postMessage({ type: 'SKIP_WAITING' }); }
+    else { clearAndReload(); }
+  });
+
+  var swReg = null, reloading = false;
   if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.addEventListener('controllerchange', function () {
+      if (reloading) return;
+      reloading = true;
+      location.reload();
+    });
     window.addEventListener('load', function () {
-      navigator.serviceWorker.register('sw.js').catch(function () {});
+      navigator.serviceWorker.register('sw.js').then(function (reg) {
+        swReg = reg;
+        if (reg.waiting && navigator.serviceWorker.controller) { $('#updateBar').hidden = false; }
+        reg.addEventListener('updatefound', function () {
+          var nw = reg.installing;
+          if (!nw) return;
+          nw.addEventListener('statechange', function () {
+            if (nw.state === 'installed' && navigator.serviceWorker.controller) { $('#updateBar').hidden = false; }
+          });
+        });
+        reg.update().catch(function () {});
+      }).catch(function () {});
     });
   }
 
