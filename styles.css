@@ -352,3 +352,11 @@ header.top,nav.filters,main,footer.foot{position:relative;z-index:1}
 .tpbody img{width:100%;border-radius:10px;margin-bottom:12px}
 #tpTxt{color:#E7E0D2;font-size:15px;line-height:1.95;white-space:pre-wrap}
 .tpopen{display:block;margin-top:18px;text-align:center;background:#C8A86E;color:#14110D;border-radius:10px;padding:12px;font-size:14px;text-decoration:none}
+.tladdrow{display:flex;align-items:center;gap:10px;padding:2px 0 8px}
+.tladdbtn{background:#171410;border:1px dashed #4A4232;color:#C8A86E;border-radius:999px;padding:6px 12px;font-size:12px}
+.tladdmsg{color:#9b9384;font-size:11px}
+.tladdbox{display:flex;gap:8px;padding-bottom:8px}
+.tladdbox[hidden]{display:none}
+.tladdbox input{flex:1;background:#14120F;border:1px solid #332D24;color:#EDE6D6;border-radius:10px;padding:9px 11px;font-size:13px;direction:ltr}
+.tladdbox button{background:#C8A86E;color:#14110D;border:0;border-radius:10px;padding:0 16px;font-size:13px}
+.tldel{color:#9b9384;margin-inline-start:6px;font-size:10px}

@@ -10,7 +10,7 @@
     });
   };
 
-  if (window.pdfjsLib) { pdfjsLib.GlobalWorkerOptions.workerSrc = 'pdf.worker.min.js?v=26'; }
+  if (window.pdfjsLib) { pdfjsLib.GlobalWorkerOptions.workerSrc = 'pdf.worker.min.js?v=27'; }
 
   var DATA = { sections: [], issues: [] };
   var filter = 'all';
@@ -454,14 +454,15 @@
   }
   function tlPaint() {
     if (!FEED) return;
-    var chips = [{ id: 'all', name: 'الكل' }].concat(FEED.channels);
+    var chips = [{ id: 'all', name: 'الكل' }].concat(FEED.channels).concat(custList());
     var seen = tlSeen();
     $('#tlChips').innerHTML = chips.map(function (c) {
       var n = c.id === 'all' ? FEED.posts.length : FEED.posts.filter(function (p) { return p.channel === c.id; }).length;
       var un = c.id === 'all' ? FEED.posts.filter(function (p) { return seen.indexOf(p.id) < 0; }).length
         : FEED.posts.filter(function (p) { return p.channel === c.id && seen.indexOf(p.id) < 0; }).length;
       return '<button class="tlchip' + (tlFilter === c.id ? ' on' : '') + '" data-ch="' + esc(c.id) + '">' + esc(c.name) +
-        ' <span class="tlnum">' + ar(n) + '</span>' + (un ? '<span class="tlun">' + ar(un) + '</span>' : '') + '</button>';
+        ' <span class="tlnum">' + ar(n) + '</span>' + (un ? '<span class="tlun">' + ar(un) + '</span>' : '') +
+        (c.custom ? '<span class="tldel" data-delch="' + esc(c.id) + '">✕</span>' : '') + '</button>';
     }).join('');
     var posts = FEED.posts.filter(function (p) { return tlFilter === 'all' || p.channel === tlFilter; })
       .sort(function (x, y) { return String(y.at).localeCompare(String(x.at)); });
@@ -472,7 +473,9 @@
         '<div class="tlmeta"><span class="tlch">' + esc(ch.name) + '</span><span class="tlat">' + tlWhen(p.at) + '</span>' +
         (tlSeen().indexOf(p.id) < 0 ? '<span class="newbadge">جديد</span>' : '') + '</div>' +
         '<p>' + esc(p.text.slice(0, 160)) + '</p></article>';
-    }).join('') || '<p class="empty">مفيش بوستات</p>';
+    }).join('') || ('<p class="empty">' + (tlFilter !== 'all' && !FEED.channels.some(function (c) { return c.id === tlFilter; })
+      ? 'القناة دي محفوظة على الموبايل، بس بوستاتها لسه مش متاحة في الفيد. ابعتلنا لينك القناة وهيتم إضافتها.'
+      : 'مفيش بوستات') + '</p>');
     $('#tlUpd').textContent = FEED.updatedLabel ? 'آخر تحديث ' + FEED.updatedLabel : '';
   }
   function tlOpen() {
@@ -495,10 +498,43 @@
     $('#tlPost').hidden = false;
     tlPaint();
   }
+  /* قنوات مضافة بإيد (بتتحفظ على الموبايل بس) */
+  var CUST = 'mina-tl-custom';
+  function custList() { try { return JSON.parse(localStorage.getItem(CUST) || '[]'); } catch (e) { return []; } }
+  function custSave(l) { try { localStorage.setItem(CUST, JSON.stringify(l)); } catch (e) {} }
+  function custAdd(raw) {
+    var v = String(raw || '').trim().replace(/^https?:\/\//, '').replace(/^t\.me\//, '').replace(/^@/, '');
+    if (!v) return 'اكتب اسم القناة أو اللينك';
+    var list = custList();
+    if (list.some(function (c) { return c.handle.toLowerCase() === v.toLowerCase(); })) return 'القناة مضافة بالفعل';
+    list.push({ id: 'u' + Date.now(), name: v, handle: v, custom: true });
+    custSave(list); tlPaint();
+    return null;
+  }
+  $('#tlAdd').addEventListener('click', function () {
+    var box = $('#tlAddBox');
+    box.hidden = !box.hidden;
+    if (!box.hidden) $('#tlAddInput').focus();
+    $('#tlAddMsg').textContent = '';
+  });
+  $('#tlAddGo').addEventListener('click', function () {
+    var err = custAdd($('#tlAddInput').value);
+    if (err) { $('#tlAddMsg').textContent = err; return; }
+    $('#tlAddMsg').textContent = 'اتضافت على الموبايل ✓';
+    $('#tlAddInput').value = '';
+  });
   $('#tlBtn').addEventListener('click', tlOpen);
   $('#tlClose').addEventListener('click', function () { $('#tlView').hidden = true; });
   $('#tpBack').addEventListener('click', function () { $('#tlPost').hidden = true; });
   $('#tlChips').addEventListener('click', function (e) {
+    var del = e.target.closest('[data-delch]');
+    if (del) {
+      e.stopPropagation();
+      var id = del.getAttribute('data-delch');
+      custSave(custList().filter(function (c) { return c.id !== id; }));
+      if (tlFilter === id) tlFilter = 'all';
+      tlPaint(); return;
+    }
     var b = e.target.closest('[data-ch]'); if (!b) return;
     tlFilter = b.getAttribute('data-ch'); tlPaint();
   });
@@ -596,7 +632,7 @@
       location.reload();
     });
     window.addEventListener('load', function () {
-      navigator.serviceWorker.register('sw.js?v=26').then(function (reg) {
+      navigator.serviceWorker.register('sw.js?v=27').then(function (reg) {
         swReg = reg;
         if (reg.waiting && navigator.serviceWorker.controller) { $('#updateBar').hidden = false; }
         reg.addEventListener('updatefound', function () {
