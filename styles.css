@@ -865,3 +865,11 @@ button.ttrow{width:100%;font:inherit;color:inherit;text-align:start;background:n
 .ttemb{height:calc((100vw - 20px) * 16 / 9)!important;max-height:none!important}
 .ttemb iframe{height:100%!important;width:100%!important}
 .ttemb{flex:0 0 auto!important}
+
+/* شكل واحد بس: صورة واحدة مربعة بحواف مدورة ٢٢٪، والوهج عليها هي نفسها — مفيش إطار ولا دايرة ولا عنصر وراها */
+.markwrap,.mark3d,.mk-face,.mk-back{display:none!important}
+.top .mark{display:block!important;width:64px!important;height:64px!important;border-radius:22%!important;
+  box-shadow:0 0 10px 2px rgba(216,178,106,.42),0 0 22px 6px rgba(216,178,106,.20);
+  animation:mp-spin 7s cubic-bezier(.42,0,.28,1) infinite!important;-webkit-animation:mp-spin 7s cubic-bezier(.42,0,.28,1) infinite!important;
+  transform-origin:50% 50%;backface-visibility:visible!important;-webkit-backface-visibility:visible!important;will-change:transform}
+@media (prefers-reduced-motion:reduce){.top .mark{animation:mp-spin 11s cubic-bezier(.42,0,.28,1) infinite!important}}
