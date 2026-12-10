@@ -924,10 +924,14 @@
 
     var startAt = opt.t || 0, startPage = opt.page || 0;
     var secsEl = box.querySelector('#rSecs');
-    if (!opt.sync) { openPdfOnly(opt, startAt); return; }
+    if (!opt.sync) {
+      if ((localStorage.getItem('mina-read-mode') || '') === 'text') toast('العدد ده مفيش له نسخة نصية — بيتفتح PDF');
+      openPdfOnly(opt, startAt);
+      return;
+    }
     secsEl.hidden = false;
     if (modeBtn) modeBtn.hidden = false;
-    fetch('sync/' + opt.sync + '.json?v=64')
+    fetch('sync/' + opt.sync + '.json?v=65')
       .then(function (r) { if (!r.ok) throw new Error('no sync'); return r.json(); })
       .then(function (d) {
         d.pdf = opt.pdf || '';
