@@ -364,3 +364,4 @@ header.top,nav.filters,main,footer.foot{position:relative;z-index:1}
 .tldaterow{display:flex;gap:8px;padding:2px 0 8px}
 .tldaterow input{flex:1;background:#14120F;border:1px solid #332D24;color:#CFC6B4;border-radius:10px;padding:7px 10px;font-size:12px}
 .tldaterow button{background:#171410;border:1px solid #332D24;color:#9b9384;border-radius:10px;padding:0 12px;font-size:12px}
+.tlph{height:76px;border-radius:8px;margin-bottom:8px;background:linear-gradient(135deg,var(--c) 0%,#1a1712 90%);opacity:.55}

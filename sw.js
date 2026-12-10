@@ -1,6 +1,7 @@
-const CACHE = 'mina-papers-v28';
-const SHELL = ['./', './index.html', './styles.css?v=28', './app.js?v=28', './sync.js?v=28', './manifest.webmanifest?v=28',
-  './pdf.min.js?v=28', './pdf.worker.min.js?v=28',
+const CACHE = 'mina-papers-v29';
+const FEED_CACHE = 'mina-feed-v1';
+const SHELL = ['./', './index.html', './styles.css?v=29', './app.js?v=29', './sync.js?v=29', './manifest.webmanifest?v=29',
+  './pdf.min.js?v=29', './pdf.worker.min.js?v=29',
   './icon-192.png', './icon-512.png', './favicon.svg', './apple-touch-icon.png',
   './logo-daily.png', './logo-church.png', './logo-science.png', './logo-economy.png', './logo-spiritual.png', './logo-hymn.png'];
 
@@ -25,6 +26,19 @@ self.addEventListener('fetch', (e) => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
+
+  if (url.pathname.endsWith('/feed.json') || url.pathname.includes('/docs/feed/img/')) {
+    e.respondWith(
+      caches.open(FEED_CACHE).then((c) => c.match(req).then((hit) => {
+        const net = fetch(req).then((res) => {
+          if (res && res.ok) c.put(req, res.clone());
+          return res;
+        }).catch(() => hit);
+        return hit || net;
+      }))
+    );
+    return;
+  }
 
   if (url.pathname.endsWith('/data.json')) {
     e.respondWith(

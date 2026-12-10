@@ -10,7 +10,7 @@
     });
   };
 
-  if (window.pdfjsLib) { pdfjsLib.GlobalWorkerOptions.workerSrc = 'pdf.worker.min.js?v=28'; }
+  if (window.pdfjsLib) { pdfjsLib.GlobalWorkerOptions.workerSrc = 'pdf.worker.min.js?v=29'; }
 
   var DATA = { sections: [], issues: [] };
   var filter = 'all';
@@ -454,7 +454,8 @@
   }
   function tlPaint() {
     if (!FEED) return;
-    var chips = [{ id: 'all', name: 'الكل' }].concat(FEED.channels).concat(custList());
+    var withPosts = FEED.channels.filter(function (c) { return FEED.posts.some(function (p) { return p.channel === c.id; }); });
+    var chips = [{ id: 'all', name: 'الكل' }].concat(withPosts).concat(custList());
     var seen = tlSeen();
     $('#tlChips').innerHTML = chips.map(function (c) {
       var n = c.id === 'all' ? FEED.posts.length : FEED.posts.filter(function (p) { return p.channel === c.id; }).length;
@@ -485,7 +486,8 @@
       html += buckets[bi].map(function (p) {
         var ch = FEED.channels.filter(function (c) { return c.id === p.channel; })[0] || { name: '' };
         return '<article class="tlcard" data-post="' + esc(p.id) + '" style="--c:' + esc(ch.color || '#C8A86E') + '">' +
-          (p.image ? '<img loading="lazy" src="' + esc(p.image) + '" alt="">' : '') +
+          (p.image ? '<img loading="lazy" src="' + esc(p.image) + '" alt="">'
+                   : '<div class="tlph" aria-hidden="true"></div>') +
           '<div class="tlmeta"><span class="tlch">' + esc(ch.name) + '</span><span class="tlat">' + tlWhen(p.at) + '</span>' +
           (tlSeen().indexOf(p.id) < 0 ? '<span class="newbadge">جديد</span>' : '') + '</div>' +
           '<p>' + esc(p.text.slice(0, 160)) + '</p></article>';
@@ -653,7 +655,7 @@
       location.reload();
     });
     window.addEventListener('load', function () {
-      navigator.serviceWorker.register('sw.js?v=28').then(function (reg) {
+      navigator.serviceWorker.register('sw.js?v=29').then(function (reg) {
         swReg = reg;
         if (reg.waiting && navigator.serviceWorker.controller) { $('#updateBar').hidden = false; }
         reg.addEventListener('updatefound', function () {
