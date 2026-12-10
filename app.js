@@ -10,7 +10,7 @@
     });
   };
 
-  if (window.pdfjsLib) { pdfjsLib.GlobalWorkerOptions.workerSrc = 'pdf.worker.min.js?v=43'; }
+  if (window.pdfjsLib) { pdfjsLib.GlobalWorkerOptions.workerSrc = 'pdf.worker.min.js?v=44'; }
 
   var DATA = { sections: [], issues: [] };
   var filter = 'all';
@@ -202,6 +202,9 @@
     }).join('') : '<p class="empty">مفيش أعداد في الأرشيف</p>';
 
     paintBg();
+    xStart();
+    document.addEventListener('visibilitychange', function () { if (document.hidden) xStop(); else xStart(); });
+    window.addEventListener('resize', function () { if (xmasOn()) { xResize(); } });
     var lc = +(localStorage.getItem(LASTCHK) || 0);
     $('#updated').textContent = [
       DATA.updatedLabel ? 'آخر تحديث: ' + DATA.updatedLabel : '',
@@ -463,6 +466,70 @@
     el.innerHTML = html;
   }
 
+  /* ---------- تأثير الكريسماس: تلج وهدايا ونجوم ---------- */
+  var XMAS = 'mina-xmas', xraf = null, xparts = [], xctx = null, xlast = 0;
+  function xmasOn() { return localStorage.getItem(XMAS) !== '0'; }
+  function xStop() { if (xraf) cancelAnimationFrame(xraf); xraf = null; }
+  function xResize() {
+    var c = document.getElementById('xmas'); if (!c) return;
+    var d = Math.min(window.devicePixelRatio || 1, 2);
+    c.width = Math.floor(innerWidth * d); c.height = Math.floor(innerHeight * d);
+    c.style.width = innerWidth + 'px'; c.style.height = innerHeight + 'px';
+    xctx = c.getContext('2d'); xctx.setTransform(d, 0, 0, d, 0, 0);
+  }
+  function xSeed() {
+    var n = saverOn() ? 22 : 55;
+    xparts = [];
+    var kinds = ['flake', 'flake', 'flake', 'star', 'gift', 'tree'];
+    for (var i = 0; i < n; i++) {
+      var k = kinds[i % kinds.length];
+      xparts.push({
+        k: k, x: Math.random() * innerWidth, y: Math.random() * innerHeight,
+        r: k === 'flake' ? 1 + Math.random() * 2.2 : 5 + Math.random() * 4,
+        vy: (k === 'flake' ? 12 + Math.random() * 22 : 7 + Math.random() * 12),
+        vx: (Math.random() - 0.5) * 9, a: 0.18 + Math.random() * 0.22,
+        rot: Math.random() * 6.28, vr: (Math.random() - 0.5) * 0.5
+      });
+    }
+  }
+  function xDraw(t) {
+    var dt = Math.min(0.05, (t - xlast) / 1000 || 0.016); xlast = t;
+    xctx.clearRect(0, 0, innerWidth, innerHeight);
+    for (var i = 0; i < xparts.length; i++) {
+      var p = xparts[i];
+      p.y += p.vy * dt; p.x += p.vx * dt; p.rot += p.vr * dt;
+      if (p.y > innerHeight + 20) { p.y = -20; p.x = Math.random() * innerWidth; }
+      if (p.x < -20) p.x = innerWidth + 20; if (p.x > innerWidth + 20) p.x = -20;
+      xctx.save(); xctx.globalAlpha = p.a; xctx.translate(p.x, p.y); xctx.rotate(p.rot);
+      if (p.k === 'flake') {
+        xctx.fillStyle = '#EDE3D2'; xctx.beginPath(); xctx.arc(0, 0, p.r, 0, 6.284); xctx.fill();
+      } else if (p.k === 'star') {
+        xctx.fillStyle = '#E8C07A'; xctx.beginPath();
+        for (var j = 0; j < 10; j++) { var rad = j % 2 ? p.r * 0.45 : p.r; var a2 = j * Math.PI / 5 - Math.PI / 2;
+          xctx[j ? 'lineTo' : 'moveTo'](Math.cos(a2) * rad, Math.sin(a2) * rad); }
+        xctx.closePath(); xctx.fill();
+      } else if (p.k === 'gift') {
+        xctx.fillStyle = '#C9A45C'; xctx.fillRect(-p.r, -p.r * 0.8, p.r * 2, p.r * 1.6);
+        xctx.fillStyle = '#8A5E1C'; xctx.fillRect(-p.r * 0.16, -p.r * 0.8, p.r * 0.32, p.r * 1.6);
+        xctx.fillRect(-p.r, -p.r * 0.12, p.r * 2, p.r * 0.24);
+      } else {
+        xctx.fillStyle = '#3F7A4E'; xctx.beginPath(); xctx.moveTo(0, -p.r); xctx.lineTo(p.r * 0.8, p.r * 0.6);
+        xctx.lineTo(-p.r * 0.8, p.r * 0.6); xctx.closePath(); xctx.fill();
+        xctx.fillStyle = '#6B4712'; xctx.fillRect(-p.r * 0.14, p.r * 0.6, p.r * 0.28, p.r * 0.4);
+      }
+      xctx.restore();
+    }
+    xraf = requestAnimationFrame(xDraw);
+  }
+  function xStart() {
+    var c = document.getElementById('xmas'); if (!c) return;
+    if (!xmasOn() || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) {
+      c.style.display = 'none'; xStop(); return;
+    }
+    c.style.display = 'block';
+    xResize(); xSeed(); xStop(); xlast = 0; xraf = requestAnimationFrame(xDraw);
+  }
+
   /* ---------- إعدادات التطبيق: توفير البيانات + إدارة القنوات ---------- */
   var SAVER = 'mina-saver', CHOFF = 'mina-tl-off';
   function saverOn() { return localStorage.getItem(SAVER) === '1'; }
@@ -483,6 +550,7 @@
       '<p class="ashint">لما يكون مفتوح: بتظهر معاينة صغيرة للصورة على طول (جودة أقل)، والصورة الكاملة بتتحمّل لما تدوس عليها. مفيش مربع فاضي مكان الصورة.</p>' +
       '<div class="asrow"><span>فيديو بأقل جودة</span><button id="asVid" class="astog' + (vidLow() ? ' on' : '') + '" type="button">' + (vidLow() ? 'مفتوح' : 'مقفول') + '</button></div>' +
       '<p class="ashint">مفيش فيديو بيتحمّل غير لما تدوس تشغيل. يوتيوب بيطلب أقل جودة، وتيك توك وفيسبوك بيفتحوا في برنامجهم عشان ميسحبوش داتا جوه التطبيق.</p>' +
+      '<div class="asrow"><span>تأثير الكريسماس</span><button id="asXmas" class="astog' + (xmasOn() ? ' on' : '') + '" type="button">' + (xmasOn() ? 'مفتوح' : 'مقفول') + '</button></div>' +
       '<div class="asrow"><span>خلفية لوجوهات الجرايد</span><button id="asBg" class="astog' + (bgOn() ? ' on' : '') + '" type="button">' + (bgOn() ? 'مفتوح' : 'مقفول') + '</button></div>' +
       '<h4 class="ash">إدارة القنوات</h4>' +
       (chans.length ? chans.map(function (c) {
@@ -496,6 +564,10 @@
     if (bgBtn) bgBtn.addEventListener('click', function () {
       localStorage.setItem(BG, bgOn() ? '0' : '1');
       paintBg(); openAppSettings();
+    });
+    $('#asXmas').addEventListener('click', function () {
+      localStorage.setItem(XMAS, xmasOn() ? '0' : '1');
+      openAppSettings(); xStart();
     });
     $('#asVid').addEventListener('click', function () {
       localStorage.setItem(VIDLOW, vidLow() ? '0' : '1');
@@ -1001,7 +1073,7 @@
       location.reload();
     });
     window.addEventListener('load', function () {
-      navigator.serviceWorker.register('sw.js?v=43').then(function (reg) {
+      navigator.serviceWorker.register('sw.js?v=44').then(function (reg) {
         swReg = reg;
         if (reg.waiting && navigator.serviceWorker.controller) { $('#updateBar').hidden = false; }
         reg.addEventListener('updatefound', function () {

@@ -438,3 +438,6 @@ body.theme-light .bglogos{opacity:.05}
 .tpacts button{min-width:45%}
 
 .tlprev{width:100%;display:block;border-radius:12px;max-height:240px;object-fit:cover;filter:saturate(.9)}
+
+#xmas{position:fixed;inset:0;z-index:0;pointer-events:none;display:none}
+@media (prefers-reduced-motion:reduce){#xmas{display:none!important}}
