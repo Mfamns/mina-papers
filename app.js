@@ -10,7 +10,7 @@
     });
   };
 
-  if (window.pdfjsLib) { pdfjsLib.GlobalWorkerOptions.workerSrc = 'pdf.worker.min.js?v=33'; }
+  if (window.pdfjsLib) { pdfjsLib.GlobalWorkerOptions.workerSrc = 'pdf.worker.min.js?v=36'; }
 
   var DATA = { sections: [], issues: [] };
   var filter = 'all';
@@ -201,6 +201,7 @@
         '<span class="day-count">' + ar(items.length) + ' عدد</span></div>' + items.map(row).join('') + '</div>';
     }).join('') : '<p class="empty">مفيش أعداد في الأرشيف</p>';
 
+    paintBg();
     var lc = +(localStorage.getItem(LASTCHK) || 0);
     $('#updated').textContent = [
       DATA.updatedLabel ? 'آخر تحديث: ' + DATA.updatedLabel : '',
@@ -441,6 +442,24 @@
   });
 
 
+  /* ---------- خلفية لوجوهات الجرايد ---------- */
+  var BG = 'mina-bglogos';
+  function bgOn() { return localStorage.getItem(BG) !== '0'; }
+  function paintBg() {
+    var el = document.getElementById('bgLogos');
+    if (!el) return;
+    if (!bgOn()) { el.innerHTML = ''; el.style.display = 'none'; return; }
+    el.style.display = '';
+    if (el.childElementCount) return;
+    var logos = DATA.sections.map(function (s) { return s.logo; }).filter(Boolean);
+    if (!logos.length) return;
+    var html = '';
+    for (var rep = 0; rep < 3; rep++) {
+      logos.forEach(function (src) { html += '<img src="' + esc(src) + '" alt="">'; });
+    }
+    el.innerHTML = html;
+  }
+
   /* ---------- إعدادات التطبيق: توفير البيانات + إدارة القنوات ---------- */
   var SAVER = 'mina-saver', CHOFF = 'mina-tl-off';
   function saverOn() { return localStorage.getItem(SAVER) === '1'; }
@@ -452,6 +471,7 @@
     box.innerHTML = '<div class="dlhead"><b>إعدادات</b><button id="asClose" type="button">✕</button></div>' +
       '<div class="asrow"><span>توفير البيانات</span><button id="asSaver" class="astog' + (saverOn() ? ' on' : '') + '" type="button">' + (saverOn() ? 'مفتوح' : 'مقفول') + '</button></div>' +
       '<p class="ashint">لما يكون مفتوح: مفيش صور بتتحمّل لوحدها، والصور بجودة أقل. الصورة تتحمّل لما تدوس عليها.</p>' +
+      '<div class="asrow"><span>خلفية لوجوهات الجرايد</span><button id="asBg" class="astog' + (bgOn() ? ' on' : '') + '" type="button">' + (bgOn() ? 'مفتوح' : 'مقفول') + '</button></div>' +
       '<h4 class="ash">إدارة القنوات</h4>' +
       (chans.length ? chans.map(function (c) {
         var off = offSet().indexOf(c.id) >= 0;
@@ -459,6 +479,11 @@
       }).join('') : '<p class="ashint">افتح تايم لاين مرة واحدة الأول عشان القنوات تتحمّل.</p>');
     box.hidden = false;
     $('#asClose').addEventListener('click', function () { box.hidden = true; });
+    var bgBtn = $('#asBg');
+    if (bgBtn) bgBtn.addEventListener('click', function () {
+      localStorage.setItem(BG, bgOn() ? '0' : '1');
+      paintBg(); openAppSettings();
+    });
     $('#asSaver').addEventListener('click', function () {
       localStorage.setItem(SAVER, saverOn() ? '0' : '1');
       openAppSettings(); render(); if (FEED) tlPaint();
@@ -806,7 +831,7 @@
       location.reload();
     });
     window.addEventListener('load', function () {
-      navigator.serviceWorker.register('sw.js?v=33').then(function (reg) {
+      navigator.serviceWorker.register('sw.js?v=36').then(function (reg) {
         swReg = reg;
         if (reg.waiting && navigator.serviceWorker.controller) { $('#updateBar').hidden = false; }
         reg.addEventListener('updatefound', function () {
