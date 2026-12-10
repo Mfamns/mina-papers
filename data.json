@@ -1,0 +1,103 @@
+{
+  "site": {
+    "name": "جرايد مينا",
+    "tagline": "كل أعدادك اليومية في مكان واحد"
+  },
+  "updated": "2026-12-10T10:20:00+02:00",
+  "updatedLabel": "١٠ ديسمبر ٢٠٢٦ · ١٠:٢٠ ص",
+  "sections": [
+    {
+      "id": "daily",
+      "name": "أخبار مينا اليومية",
+      "short": "اليومية",
+      "color": "#D8B26A"
+    },
+    {
+      "id": "church",
+      "name": "أخبار الكنيسة اليومية",
+      "short": "الكنيسة",
+      "color": "#B0675A"
+    },
+    {
+      "id": "science",
+      "name": "نشرة العلوم والتكنولوجيا",
+      "short": "العلوم",
+      "color": "#8C9A7B"
+    },
+    {
+      "id": "economy",
+      "name": "ملخص الاقتصاد",
+      "short": "الاقتصاد",
+      "color": "#B98A5C"
+    },
+    {
+      "id": "spiritual",
+      "name": "النشرة الروحية من القراءات",
+      "short": "الروحية",
+      "color": "#C9B79A"
+    },
+    {
+      "id": "hymn",
+      "name": "نشرة لحن اليوم",
+      "short": "اللحن",
+      "color": "#7E9A96"
+    }
+  ],
+  "issues": [
+    {
+      "id": "daily-2026-12-10",
+      "section": "daily",
+      "date": "2026-12-10",
+      "label": "الخميس ١٠ ديسمبر ٢٠٢٦",
+      "title": "عينة تجريبية",
+      "pdf": "daily-2026-12-10.pdf",
+      "audio": "",
+      "pages": 4,
+      "sample": true
+    },
+    {
+      "id": "church-2026-12-10",
+      "section": "church",
+      "date": "2026-12-10",
+      "label": "الخميس ١٠ ديسمبر ٢٠٢٦",
+      "title": "عينة تجريبية",
+      "pdf": "church-2026-12-10.pdf",
+      "audio": "",
+      "pages": 4,
+      "sample": true
+    },
+    {
+      "id": "spiritual-2026-12-10",
+      "section": "spiritual",
+      "date": "2026-12-10",
+      "label": "الخميس ١٠ ديسمبر ٢٠٢٦",
+      "title": "عينة تجريبية",
+      "pdf": "spiritual-2026-12-10.pdf",
+      "audio": "spiritual-2026-12-10.mp3",
+      "pages": 4,
+      "sample": true
+    },
+    {
+      "id": "hymn-2026-12-09",
+      "section": "hymn",
+      "date": "2026-12-09",
+      "label": "الأربعاء ٩ ديسمبر ٢٠٢٦",
+      "title": "عينة تجريبية",
+      "pdf": "hymn-2026-12-09.pdf",
+      "audio": "",
+      "pages": 4,
+      "sample": true
+    },
+    {
+      "id": "economy-2026-12-09",
+      "section": "economy",
+      "date": "2026-12-09",
+      "label": "الأربعاء ٩ ديسمبر ٢٠٢٦",
+      "title": "عينة تجريبية",
+      "pdf": "economy-2026-12-09.pdf",
+      "audio": "",
+      "pages": 4,
+      "sample": true
+    }
+  ]
+}
