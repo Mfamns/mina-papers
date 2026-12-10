@@ -1020,18 +1020,38 @@
       setTimeout(fin, 2500);
     });
   }
-  function frameCount() {
+  var frameScale = 1;
+  /* يظبط عرض الصفحة على عرض الشاشة — العدد اللي عرضه ثابت (mm) بيتصغّر عشان ما يتقصّش */
+  function frameFit() {
     try {
       var d = frameEl.contentDocument, w = frameEl.contentWindow;
-      if (!d || !w) return 1;
+      if (!d || !d.body) return;
+      var W = Math.max(d.documentElement.scrollWidth || 0, d.body.scrollWidth || 0, 1);
+      var fw = frameEl.clientWidth || pageEl.clientWidth || 360;
+      var f = Math.min(1, fw / W);
+      frameScale = f > 0 ? f : 1;
+      d.documentElement.style.overflow = 'hidden';
+      d.body.style.overflow = 'hidden';
+      d.body.style.margin = '0';
+      if (f < 0.999) {
+        d.body.style.transformOrigin = '0 0';
+        d.body.style.transform = 'scale(' + f + ')';
+      }
+    } catch (e) { frameScale = 1; }
+  }
+  function frameCount() {
+    try {
+      var d = frameEl.contentDocument;
+      if (!d) return 1;
       var h = Math.max(d.documentElement.scrollHeight || 0, d.body ? d.body.scrollHeight : 0);
-      return Math.max(1, Math.ceil(h / framePageH()));
+      return Math.max(1, Math.ceil((h * frameScale) / framePageH()));
     } catch (e) { return 1; }
   }
   function frameShow(n) {
+    frameFit();
     frameTotal = frameCount();
     n = Math.min(Math.max(1, n), frameTotal);
-    try { frameEl.contentWindow.scrollTo(0, (n - 1) * framePageH()); } catch (e) {}
+    try { frameEl.contentWindow.scrollTo(0, ((n - 1) * framePageH()) / frameScale); } catch (e) {}
     curPage = n;
     pageEl2.textContent = 'صفحة ' + ar(n) + ' من ' + ar(frameTotal);
     return n;
@@ -1086,6 +1106,10 @@
     document.body.classList.add('locked');
     subEl.textContent = opt.sectionName || '';
     titleEl.textContent = opt.title || opt.label || '';
+    pageEl.classList.remove('rframepage');
+    pageEl.style.height = '';
+    pageEl.style.overflow = '';
+    frameEl = null;
     pageEl.innerHTML = '<p class="rp rloading">بيحمّل العدد…</p>';
     pageEl2.textContent = '';
     sheetEl.hidden = true;
@@ -1110,7 +1134,7 @@
     }
     secsEl.hidden = false;
     if (modeBtn) modeBtn.hidden = false;
-    fetch('sync/' + opt.sync + '.json?v=69')
+    fetch('sync/' + opt.sync + '.json?v=70')
       .then(function (r) { if (!r.ok) throw new Error('no sync'); return r.json(); })
       .then(function (d) {
         d.pdf = opt.pdf || '';
