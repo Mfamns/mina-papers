@@ -355,7 +355,11 @@ body.theme-light .wmkbg span{color:#8A6A33;opacity:.22;text-shadow:none}
 .dlempty{color:#9b9384;font-size:12px;line-height:1.7}
 
 /* ---------- جديد / توست ---------- */
-.newbadge{background:#C8A86E;color:#14110D;font-size:10px;font-weight:700;border-radius:6px;padding:2px 6px;margin-inline-start:6px}
+.newbadge{display:inline-flex;align-items:center;gap:4px;background:linear-gradient(180deg,#F4D795,#D8A94E);color:#171207;
+  font-size:11.5px;font-weight:800;letter-spacing:.2px;border-radius:99px;padding:4px 9px;margin-inline-start:6px;
+  box-shadow:0 0 0 1px rgba(255,240,205,.55) inset,0 3px 12px rgba(216,169,78,.45);white-space:nowrap}
+.newbadge::before{content:"";width:6px;height:6px;border-radius:50%;background:#B4341F;box-shadow:0 0 6px rgba(255,90,60,.9)}
+.card .newbadge{font-size:12px;padding:5px 10px}
 .meta.upd{color:#8d8676;font-size:11px}
 .apptoast{position:fixed;inset-inline:16px;bottom:22px;z-index:95;background:#1E1A14;color:#EDE6D6;border:1px solid #4A4232;border-radius:12px;padding:12px 14px;font-size:13px;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.5)}
 
@@ -976,3 +980,15 @@ button.ttrow{width:100%;font:inherit;color:inherit;text-align:start;background:n
 .exitbtns{display:flex;gap:10px}
 .exitbtns .btn{flex:1;justify-content:center}
 .exitbtns .btn.gold{background:linear-gradient(180deg,#E9C27A,#C9974A);color:#161208;border-color:rgba(233,194,122,.8);font-weight:700}
+
+/* ===== تبويب «آخر عدد» + فلاتر التاريخ والقسم ===== */
+.lastview{padding-bottom:90px}
+.lastfilters{display:flex;gap:8px;overflow-x:auto;padding:8px 2px 4px;scrollbar-width:none}
+.lastfilters::-webkit-scrollbar{display:none}
+.lastfilters .chip{flex:0 0 auto;white-space:nowrap;font-size:12.5px;padding:6px 11px;border-radius:99px;
+  background:rgba(255,255,255,.04);border:1px solid rgba(216,178,106,.28);color:#EDE6D6;cursor:pointer}
+.lastfilters .chip.on{background:linear-gradient(180deg,#E9C27A,#C9974A);color:#161208;border-color:rgba(233,194,122,.85);font-weight:700}
+.lastlist{display:flex;flex-direction:column;gap:8px;padding-top:6px}
+.lasthead{display:flex;align-items:center;gap:8px;font-size:12.5px;color:#9b9384;padding:10px 2px 2px}
+.lasthead b{color:#E9C27A;font-weight:600}
+.lastcount{font-size:12px;color:#9b9384;margin-inline-start:auto}
