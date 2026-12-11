@@ -885,6 +885,64 @@
     if (cur.length) pages.push(cur);
     return { pages: pages.map(function (b, i) { return { n: i + 1, blocks: b }; }), textOnly: true, pdf: opt.pdf || '', id: opt.id || '' };
   }
+  /* تقسيم النص لنفس عدد صفحات العدد (الـPDF) — عشان رقم الصفحة يبقى واحد وميتكررش */
+  function repageDoc(d, N) {
+    if (!d || !d.pages || !d.pages.length || !N || d.pages.length === N) return d;
+    var blen = function (b) { return b.words.map(function (w) { return w.w; }).join(' ').length; };
+    var all = [];
+    d.pages.forEach(function (p) { p.blocks.forEach(function (b) { if (b.words && b.words.length) all.push(b); }); });
+    if (!all.length || all.length < N) return d;
+    var total = 0;
+    all.forEach(function (b) { total += blen(b); });
+    if (!total) return d;
+    var per = total / N, pages = [], cur = [], size = 0;
+    function closePage() { pages.push(cur); cur = []; size = 0; }
+    function pushPart(type, words) { cur.push({ type: type, words: words }); size += blen({ words: words }); }
+    all.forEach(function (b) {
+      var words = b.words.slice();
+      while (words.length) {
+        var room = per - size;
+        if (room < per * 0.35 && cur.length) { closePage(); room = per - size; }
+        var used = blen({ words: words });
+        if (used > room) {
+          var cut = 0, acc = 0;
+          for (var i = 0; i < words.length; i++) { acc += (i ? 1 : 0) + words[i].w.length; if (acc > room) break; cut = i + 1; }
+          if (cut > 0 && cut < words.length) {
+            pushPart(b.type, words.slice(0, cut));
+            words = words.slice(cut);
+            closePage();
+            continue;
+          }
+        }
+        pushPart(b.type, words);
+        words = [];
+      }
+    });
+    if (cur.length) pages.push(cur);
+    /* لو طلعت أقل من العدد: نقسّم أطول صفحة لنصين لحد ما نوصل للعدد */
+    var guard = 0;
+    while (pages.length < N && guard++ < 200) {
+      var big = 0, bigLen = -1;
+      for (var k = 0; k < pages.length; k++) {
+        var L = 0;
+        pages[k].forEach(function (b) { L += blen(b); });
+        if (L > bigLen) { bigLen = L; big = k; }
+      }
+      var pg = pages[big], acc2 = 0, cutAt = -1, half = bigLen / 2;
+      for (var j = 0; j < pg.length; j++) { acc2 += blen(pg[j]); if (acc2 >= half) { cutAt = j; break; } }
+      if (cutAt < 1 || cutAt >= pg.length) break;
+      pages.splice(big, 1, pg.slice(0, cutAt), pg.slice(cutAt));
+    }
+    /* ولو طلعت أكتر: نلمّ الزيادة في الأخيرة */
+    while (pages.length > N) {
+      var last = pages.pop();
+      pages[pages.length - 1] = pages[pages.length - 1].concat(last);
+    }
+    if (!pages.length) return d;
+    if (window.__repageLog) console.log('repage', d.pages.length, N, '->', pages.length);
+    return { pages: pages.map(function (b, i) { return { n: i + 1, blocks: b }; }), textOnly: true, pdf: d.pdf || '', id: d.id || '' };
+  }
+
   function pageCount() {
     if (!doc) return 1;
     if (doc.frame) return frameTotal;
@@ -1790,7 +1848,7 @@
   }
   function applySyncSecs(opt) {
     var id = opt.id;
-    fetch('sync/' + opt.sync + '.json?v=229')
+    fetch('sync/' + opt.sync + '.json?v=230')
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (sd) {
         if (!sd || !sd.sections || !sd.sections.length) return;
@@ -1986,6 +2044,7 @@
         raf = requestAnimationFrame(tick);
         swipeInit(bodyEl);
         var d = isHtml ? blocksToDoc(htmlToTextBlocks(raw), opt) : textToDoc(raw, opt);
+        d = repageDoc(d, issuePages);
         if (!d) throw new Error('empty text');
         build(d);
         applyPrefs();
@@ -2060,7 +2119,7 @@
     var secsEl = box.querySelector('#rSecs');
     secsEl.hidden = false;
     if (modeBtn) modeBtn.hidden = false;
-    fetch('sync/' + opt.sync + '.json?v=229')
+    fetch('sync/' + opt.sync + '.json?v=230')
       .then(function (r) { if (!r.ok) throw new Error('no sync'); return r.json(); })
       .then(function (d) {
         d.pdf = opt.pdf || '';
@@ -2115,7 +2174,10 @@
       return { mode: mode, pdfPage: pdfPage, hasPdfDoc: !!pdfDoc, pdfPages: (doc && doc.pdfPages) || null,
         docPdf: (doc && doc.pdf) || '', ct: audio ? audio.currentTime : null,
         sec: { on: secMode, cur: curSec, words: secWords.length, total: (secMan && secMan.sections.length) || 0 },
-        paused: audio ? audio.paused : null, curPage: curPage };
+        paused: audio ? audio.paused : null, curPage: curPage,
+        pages: (doc && doc.pages ? doc.pages.length : 0),
+        blocks: (doc && doc.pages ? doc.pages.reduce(function (a, p) { return a + p.blocks.length; }, 0) : 0),
+        issuePages: issuePages };
     },
     probe: function (t) { return { pdfPage: pdfPageForTime(t), textPage: (words[findIdx(t)] || {}).page || null }; },
     go: function (n) { if (mode === 'pdf') showPdfPage(n); else renderPage(n); return n; },
