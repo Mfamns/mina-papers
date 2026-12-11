@@ -319,9 +319,75 @@
         '<div class="aibtns">' +
           '<button type="button" class="aigo2" data-aiopen="' + i + '">' + (s.pf ? 'افتح بالسؤال' : 'انسخ وافتح') + '</button>' +
           '<button type="button" class="aigoc" data-aicopy="' + i + '">انسخ</button>' +
+
         '</div></article>';
     }).join('');
   }
+  /* ---------- كروت الموديلات: كل موديل بيرد جوه البرنامج من Pollinations ---------- */
+  var AIMODELS = [
+    { id: 'openai-fast', name: 'GPT (Luna)', note: 'المتاح مجانًا دلوقتي' },
+    { id: 'mistral', name: 'Mistral', note: '' },
+    { id: 'deepseek', name: 'DeepSeek', note: '' },
+    { id: 'llama', name: 'Llama', note: '' },
+    { id: 'gemini', name: 'Gemini', note: '' },
+    { id: 'claude', name: 'Claude', note: '' }
+  ];
+  function aiModelsRender() {
+    var box = document.getElementById('aiModels');
+    if (!box) return;
+    box.innerHTML = '<div class="aiqlab">موديلات ترد جوه البرنامج</div>' + AIMODELS.map(function (m, i) {
+      return '<article class="aicard aimcard" data-mcard="' + i + '">' +
+        '<div class="aiqhead"><b>' + esc(m.name) + '</b><small>' + esc(m.note || '') + '</small></div>' +
+        '<div class="aimbody" data-mbody="' + i + '"><span class="aimhint">اكتب سؤالك فوق واضغط «اسأل الموديل ده».</span></div>' +
+        '<div class="aibtns"><button type="button" class="aigo2" data-mask="' + i + '">اسأل الموديل ده</button></div>' +
+        '</article>';
+    }).join('');
+  }
+  function aiModelAsk(i) {
+    var m = AIMODELS[i];
+    if (!m) return;
+    var q = aiQ();
+    if (!q) { toastApp('اكتب سؤالك الأول'); return; }
+    aiStore();
+    var body = document.querySelector('[data-mbody="' + i + '"]');
+    if (!body) return;
+    body.innerHTML = '<div class="aistat"><span class="aispin"></span>بيفكر…</div>';
+    var ctl = null; try { ctl = new AbortController(); } catch (e) {}
+    var to = setTimeout(function () { if (ctl) { try { ctl.abort(); } catch (e) {} } }, 65000);
+    fetch(AI_API, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ model: m.id, messages: [{ role: 'system', content: AI_SYS }, { role: 'user', content: q }] }),
+      signal: ctl ? ctl.signal : undefined
+    }).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (d) {
+        if (r.ok) {
+          var t = ''; try { t = d.choices[0].message.content; } catch (e) {}
+          t = String(t || '').trim();
+          if (t) return t;
+          throw { kind: 'empty' };
+        }
+        var code = (d && d.error && d.error.code) || '';
+        throw { kind: code || ('http' + r.status) };
+      });
+    }).then(function (t) {
+      clearTimeout(to);
+      body.innerHTML = '<div class="aitext">' + aiFmt(t) + '</div>';
+    }).catch(function (e) {
+      clearTimeout(to);
+      var msg = 'مش قادر أوصل للموديل ده دلوقتي.';
+      var k = (e && e.kind) || '';
+      if (k === 'FREE_LIMIT') msg = 'الحد المجاني: رد واحد كل ٤٥ ثانية. استنى شوية وجرّب تاني.';
+      else if (k === 'SERVICE_UNAVAILABLE') msg = 'الموديل ده مش متاح على الخطة المجانية دلوقتي.';
+      else if (e && e.name === 'AbortError') msg = 'الموديل اتأخر أكتر من دقيقة. جرّب تاني.';
+      body.innerHTML = '<div class="aistat err">' + esc(msg) + '</div>';
+    });
+  }
+  document.addEventListener('click', function (e) {
+    if (!e.target.closest) return;
+    var a = e.target.closest('[data-mask]');
+    if (a) { e.preventDefault(); aiModelAsk(+a.getAttribute('data-mask')); }
+  });
+
   function aiOpen() {
     var page = $('#aiPage'); if (!page) return;
     if (!$('#aiGrid').children.length) aiRender();
@@ -329,6 +395,8 @@
     if (t && !t.value) { try { t.value = localStorage.getItem(AI_KEY) || ''; } catch (e) {} }
     aiHist();
     aiQaRestore();
+    aiQuoteRender();
+    aiModelsRender();
     page.hidden = false;
     var tb = $('#tabAi'); if (tb) { ['tabPapers', 'tabLast', 'tabTl', 'tabVg'].forEach(function (id) { var b = $('#' + id); if (b) b.classList.remove('on'); }); tb.classList.add('on'); }
   }
@@ -535,6 +603,134 @@
     var box = aiAnsBox(); if (!box || !box.hidden) return;
     aiAnsPaint(list[0].q, 'ok', list[0].a);
   }
+
+  /* ---------- اقتباس رد من موقع خارجي جوه البرنامج (v187) ---------- */
+  var AI_QUOTES = 'ai_quotes', QT_SITE = null;
+  function aiQuoteList() { try { var a = JSON.parse(localStorage.getItem(AI_QUOTES) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
+  function aiQuoteSave(site, q, a) {
+    try {
+      var l = aiQuoteList();
+      l.unshift({ site: site, q: q, a: a, at: Date.now() });
+      localStorage.setItem(AI_QUOTES, JSON.stringify(l.slice(0, 12)));
+    } catch (e) {}
+    aiQuoteRender();
+  }
+  function aiQuoteDel(at) {
+    var l = aiQuoteList().filter(function (x) { return x.at !== at; });
+    try { localStorage.setItem(AI_QUOTES, JSON.stringify(l)); } catch (e) {}
+    aiQuoteRender();
+  }
+  function aiQuoteHost() {
+    var h = document.getElementById('aiQuotes');
+    if (!h) {
+      h = document.createElement('div');
+      h.id = 'aiQuotes';
+      h.className = 'aiquotes';
+      var ans = document.getElementById('aiAns');
+      if (ans && ans.parentNode) ans.parentNode.insertBefore(h, ans.nextSibling);
+      else document.querySelector('.aibody').appendChild(h);
+    }
+    return h;
+  }
+  function aiQuoteRender() {
+    var h = aiQuoteHost(), l = aiQuoteList();
+    h.innerHTML = l.length ? '<div class="aiqlab">ردود محفوظة من المواقع</div>' + l.map(function (x) {
+      var d = new Date(x.at);
+      var when = d.toLocaleDateString('ar-EG', { day: 'numeric', month: 'short' }) + ' · ' + d.toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' });
+      return '<article class="aicard aiqcard">' +
+        '<div class="aiqhead"><b>' + esc(x.site) + '</b><small>' + esc(when) + '</small>' +
+        '<button type="button" class="aiqdel" data-aiqdel="' + x.at + '" aria-label="امسح">✕</button></div>' +
+        (x.q ? '<div class="aiansq">' + esc(x.q) + '</div>' : '') +
+        '<div class="aitext">' + aiFmt(x.a) + '</div></article>';
+    }).join('') : '';
+  }
+  function aiQuoteSheet(site) {
+    QT_SITE = site;
+    var sh = document.getElementById('aiQuoteSheet');
+    if (!sh) {
+      sh = document.createElement('div');
+      sh.id = 'aiQuoteSheet';
+      sh.className = 'dlsheet';
+      sh.hidden = true;
+      sh.innerHTML = '<div class="dlbox aiqbox" id="aiQuoteBox"></div>';
+      document.body.appendChild(sh);
+    }
+    var q = aiQ();
+    var pfUrl = site.q ? site.q + encodeURIComponent(q) : site.u;
+    document.getElementById('aiQuoteBox').innerHTML =
+      '<div class="dlhead"><b>اقتبس رد ' + esc(site.n) + '</b><button type="button" id="aiqClose">✕</button></div>' +
+      (q ? '<div class="aiansq">' + esc(q) + '</div>' : '<div class="aistat err">اكتب سؤالك الأول فوق.</div>') +
+      '<div class="aibtns aqrow">' +
+        '<button type="button" class="aigo2" id="aiqOpenExt">افتح ' + esc(site.n) + ' والصق الرد</button>' +
+        '<button type="button" class="aigoc" id="aiqCopy">انسخ السؤال</button>' +
+      '</div>' +
+      '<div class="aibtns aqrow">' +
+        '<button type="button" class="aigoc" id="aiqTryFrame">جرّب تفتحه جوه البرنامج</button>' +
+      '</div>' +
+      '<div id="aiqFrameHost" class="aiqframe" hidden></div>' +
+      '<textarea id="aiqText" class="aiqtext" rows="6" placeholder="الصق رد ' + esc(site.n) + ' هنا…"></textarea>' +
+      '<div class="aibtns"><button type="button" class="aigo2" id="aiqSave">احفظ الاقتباس</button>' +
+      '<button type="button" class="aigoc" id="aiqCancel">إلغاء</button></div>';
+    sh.hidden = false;
+  }
+  function aiQuoteTryFrame(site) {
+    var host = document.getElementById('aiqFrameHost');
+    var q = aiQ();
+    var url = site.q ? site.q + encodeURIComponent(q) : site.u;
+    host.hidden = false;
+    host.innerHTML = '<div class="aistat"><span class="aispin"></span>بحاول أفتحه جوه البرنامج…</div>';
+    var fr = document.createElement('iframe');
+    fr.setAttribute('referrerpolicy', 'no-referrer');
+    fr.className = 'aiqifr';
+    var done = false;
+    fr.onload = function () {
+      done = true;
+      var blocked = false;
+      try { var d = fr.contentDocument; if (!d || !d.body || d.body.innerText.trim().length < 40) blocked = true; } catch (e) { blocked = false; }
+      if (blocked) host.innerHTML = '<div class="aistat err">الموقع رفض يفتح جوه البرنامج. استخدم «افتح والصق الرد».</div>';
+      else host.innerHTML = '<div class="aistat">اتفتح جوه البرنامج.</div>';
+      if (!blocked) host.appendChild(fr);
+    };
+    fr.src = url;
+    host.appendChild(fr);
+    setTimeout(function () {
+      if (!done) {
+        try { fr.remove(); } catch (e) {}
+        host.innerHTML = '<div class="aistat err">الموقع مش بيفتح جوه البرنامج (رفض أو اتأخر). استخدم «افتح والصق الرد».</div>';
+      }
+    }, 6000);
+  }
+  function aiQuoteBind() {
+    document.addEventListener('click', function (e) {
+      if (!e.target.closest) return;
+      var qb = e.target.closest('[data-aiquote]');
+      if (qb) { e.preventDefault(); aiQuoteSheet(AISITES[+qb.getAttribute('data-aiquote')]); return; }
+      var del = e.target.closest('[data-aiqdel]');
+      if (del) { e.preventDefault(); aiQuoteDel(+del.getAttribute('data-aiqdel')); return; }
+      if (e.target.closest('#aiqClose') || e.target.closest('#aiqCancel')) { document.getElementById('aiQuoteSheet').hidden = true; return; }
+      if (e.target.closest('#aiqOpenExt')) {
+        var site = QT_SITE, q = aiQ();
+        if (!site || !q) return;
+        aiStore();
+        if (site.q) window.open(site.q + encodeURIComponent(q), '_blank', 'noopener');
+        else { aiCopyText(q); window.open(site.u, '_blank', 'noopener'); }
+        toastApp('افتح الموقع والصق رده هنا');
+        return;
+      }
+      if (e.target.closest('#aiqCopy')) { var q2 = aiQ(); if (q2) { aiStore(); aiCopyText(q2, function () { toastApp('اتنسخ السؤال ✓'); }); } return; }
+      if (e.target.closest('#aiqTryFrame')) { aiQuoteTryFrame(QT_SITE); return; }
+      if (e.target.closest('#aiqSave')) {
+        var t = document.getElementById('aiqText');
+        var v = t ? (t.value || '').trim() : '';
+        if (!v) { toastApp('الصق الرد الأول'); return; }
+        aiQuoteSave(QT_SITE.n, aiQ(), v);
+        document.getElementById('aiQuoteSheet').hidden = true;
+        toastApp('اتحفظ الاقتباس ✓');
+        return;
+      }
+    });
+  }
+  aiQuoteBind();
 
   function aiFallbackCopy(t, ok) {
     var ta = document.createElement('textarea'); ta.value = t; ta.style.position = 'fixed'; ta.style.opacity = '0';

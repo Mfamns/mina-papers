@@ -1148,3 +1148,23 @@ body.has-tabs{padding-bottom:118px}
 .aitext .aibul{display:inline-block;min-width:16px;color:#E9C27A;font-weight:700}
 .aitext .ain{min-width:20px}
 .aitext .aili{display:inline}
+
+/* اقتباس رد من موقع خارجي */
+.aiquotes{margin-top:4px}
+.aiqlab{font-size:12px;color:#CBB68A;font-weight:700;margin:6px 0 4px}
+.aiqcard{border-color:rgba(201,151,74,.35)}
+.aiqhead{display:flex;align-items:center;gap:8px;margin-bottom:4px}
+.aiqhead b{font-size:12.5px;color:#F0D9A8}
+.aiqhead small{font-size:11px;color:#9C8F7B;flex:1}
+.aiqdel{background:none;border:0;color:#8D8071;font-size:13px;padding:2px 6px}
+.aiqbox{max-height:86vh;overflow:auto}
+.aqrow{margin-top:8px}
+.aiqtext{width:100%;box-sizing:border-box;background:#141210;color:#EFE3CE;border:1px solid rgba(201,151,74,.35);
+  border-radius:12px;padding:10px 12px;font:inherit;font-size:13.5px;line-height:1.8;margin-top:8px;resize:vertical}
+.aiqframe{margin-top:8px;border:1px solid rgba(201,151,74,.25);border-radius:12px;overflow:hidden;max-height:46vh}
+.aiqifr{width:100%;height:44vh;border:0;background:#fff}
+
+/* كروت الموديلات */
+.aimodels{display:flex;flex-direction:column;gap:10px}
+.aimcard .aimbody{min-height:20px;font-size:13px;color:#E8DCC8}
+.aimhint{font-size:12px;color:#8D8071}
