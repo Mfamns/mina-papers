@@ -43,14 +43,14 @@ def label_for(d):
 
 
 def pick_pdf(cands, iid):
-    if iid + '.pdf' in cands:
-        return iid + '.pdf'
+    # أي نسخة معدّلة (-vN أو -full) بتغلب الملف الأصلي، وأعلى رقم إصدار هو اللي بيتنشر
     vers = [c for c in cands if re.match(re.escape(iid) + r'-v\d+\.pdf$', c)]
     if vers:
         return sorted(vers, key=lambda s: int(re.search(r'-v(\d+)\.pdf$', s).group(1)))[-1]
-    for suf in ('-full.pdf',):
-        if iid + suf in cands:
-            return iid + suf
+    if iid + '-full.pdf' in cands:
+        return iid + '-full.pdf'
+    if iid + '.pdf' in cands:
+        return iid + '.pdf'
     return sorted(cands)[0]
 
 
@@ -86,8 +86,10 @@ def main():
             it['sync'] = iid
         else:
             it.pop('sync', None)
-        if not it.get('pages'):
-            it['pages'] = pdf_pages(os.path.join(ROOT, pdf))
+        # عدد الصفحات دايمًا من ملف الـPDF اللي هيتنشر (مش قيمة قديمة متخزنة)
+        n_pages = pdf_pages(os.path.join(ROOT, pdf))
+        if n_pages:
+            it['pages'] = n_pages
         if iid not in old:
             added.append(iid)
         elif old[iid] != it:

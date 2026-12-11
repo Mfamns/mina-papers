@@ -174,63 +174,80 @@
   var flipCur = null;
   var REDUCE = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   function endFlip() { if (flipCur) { try { flipCur.wrap.remove(); } catch (e) {} flipCur = null; } }
+  /* ===== تقليب زي الكتاب: الورقة بتلف حوالين كعب الصفحة، وشكلها بيبان طول الحركة ===== */
+  var FLIPMS = 620;
+  function flipRect() {
+    if (!bodyEl) return null;
+    var rb = bodyEl.getBoundingClientRect();
+    if (!rb.width || !rb.height) return null;
+    if (mode === 'pdf' && (!canvasEl || !canvasEl.width)) return null;
+    return rb;
+  }
   function flipBegin(dir) {
     endFlip();
-    if (!bodyEl) return null;
+    var fr = flipRect();
+    if (!fr) return null;
+    var r = fr;
     if (REDUCE || (doc && doc.frame)) {
-      var r2 = bodyEl.getBoundingClientRect();
-      if (!r2.width || !r2.height) return null;
-      var w2 = document.createElement('div'); w2.className = 'rflip rflipfade';
-      w2.style.cssText = 'left:' + r2.left + 'px;top:' + r2.top + 'px;width:' + r2.width + 'px;height:' + r2.height + 'px;background:#080807;opacity:.85';
-      document.body.appendChild(w2);
-      flipCur = { wrap: w2, leaf: w2, dir: dir };
+      var w2 = document.createElement('div'); w2.className = 'rflip3';
+      w2.style.cssText = 'left:' + r.left + 'px;top:' + r.top + 'px;width:' + r.width + 'px;height:' + r.height + 'px';
+      var sh2 = document.createElement('div'); sh2.className = 'rflipshade'; sh2.style.opacity = '.55';
+      w2.appendChild(sh2); document.body.appendChild(w2);
+      flipCur = { wrap: w2, leaf: sh2, shade: sh2, dir: dir, reduce: true };
       return flipCur;
     }
-    var r = bodyEl.getBoundingClientRect();
-    if (!r.width || !r.height) return null;
-    var cs = getComputedStyle(bodyEl);
-    var wrap = document.createElement('div'); wrap.className = 'rflip';
+    var wrap = document.createElement('div'); wrap.className = 'rflip3';
     wrap.style.cssText = 'left:' + r.left + 'px;top:' + r.top + 'px;width:' + r.width + 'px;height:' + r.height + 'px';
-    var leaf = document.createElement('div'); leaf.className = 'rleafp';
-    leaf.style.background = '#080807';
-    var inner;
+    var leaf = document.createElement('div'); leaf.className = 'rleaf3';
+    var front = document.createElement('div'); front.className = 'rface front';
     if (mode === 'pdf') {
-      if (!canvasEl || !canvasEl.width) return null;
-      inner = new Image();
-      try { inner.src = canvasEl.toDataURL('image/jpeg', 0.6); } catch (e) { return null; }
-      inner.style.cssText = 'display:block;margin:2px auto 0;border-radius:10px;width:' + canvasEl.style.width + ';height:' + canvasEl.style.height;
+      var im = new Image();
+      try { im.src = canvasEl.toDataURL('image/jpeg', 0.55); } catch (e) { return null; }
+      var cr = canvasEl.getBoundingClientRect();
+      im.style.cssText = 'display:block;position:absolute;border-radius:10px;' +
+        'left:' + Math.max(0, cr.left - r.left) + 'px;top:' + Math.max(0, cr.top - r.top) + 'px;' +
+        'width:' + cr.width + 'px;height:' + cr.height + 'px';
+      front.style.background = '#080807';
+      front.appendChild(im);
     } else {
-      inner = pageEl.cloneNode(true); inner.removeAttribute('id');
-      leaf.style.padding = cs.padding;
+      var cs = getComputedStyle(bodyEl);
+      var inner = pageEl.cloneNode(true); inner.removeAttribute('id');
+      var holder = document.createElement('div');
+      holder.style.transform = 'translateY(' + (-bodyEl.scrollTop) + 'px)';
+      holder.appendChild(inner); front.appendChild(holder);
+      front.style.padding = cs.padding;
+      front.style.background = '#080807';
     }
-    var holder = document.createElement('div'); holder.style.transform = 'translateY(' + (-bodyEl.scrollTop) + 'px)';
-    holder.appendChild(inner); leaf.appendChild(holder); wrap.appendChild(leaf);
-    var sh = document.createElement('div'); sh.className = 'rleafsh'; leaf.appendChild(sh);
+    var back = document.createElement('div'); back.className = 'rface back';
+    leaf.appendChild(front); leaf.appendChild(back);
+    var shade = document.createElement('div'); shade.className = 'rflipshade';
+    wrap.appendChild(shade); wrap.appendChild(leaf);
     document.body.appendChild(wrap);
-    flipCur = { wrap: wrap, leaf: leaf, dir: dir };
+    flipCur = { wrap: wrap, leaf: leaf, shade: shade, dir: dir };
     return flipCur;
   }
   function flipGo(f) {
     if (!f || f !== flipCur) return;
-    if (f.wrap && f.wrap.classList.contains('rflipfade')) {
-      var fa = f.wrap.animate([{ opacity: .85 }, { opacity: 0 }], { duration: 260, fill: 'forwards' });
-      var fd = function () { if (flipCur === f) endFlip(); };
-      fa.onfinish = fd; setTimeout(fd, 500);
+    var done = function () { if (flipCur === f) endFlip(); };
+    if (f.reduce) {
+      var fa = f.shade.animate([{ opacity: .55 }, { opacity: 0 }], { duration: 240, fill: 'forwards' });
+      fa.onfinish = done; setTimeout(done, 600);
       return;
     }
     var next = f.dir > 0;
-    f.leaf.style.transformOrigin = next ? 'left center' : 'right center';
-    var to = next ? -118 : 118;
+    /* RTL: كعب الورقة على اليمين للصفحة الجاية، وعلى الشمال للّي فاتت */
+    f.leaf.style.transformOrigin = next ? 'right center' : 'left center';
+    var to = next ? 168 : -168;
     var an = f.leaf.animate([
       { transform: 'rotateY(0deg)', opacity: 1, offset: 0 },
-      { transform: 'rotateY(' + (to * 0.7) + 'deg)', opacity: 1, offset: 0.7 },
+      { transform: 'rotateY(' + (to * 0.45) + 'deg)', opacity: 1, offset: 0.45 },
+      { transform: 'rotateY(' + (to * 0.85) + 'deg)', opacity: 1, offset: 0.85 },
       { transform: 'rotateY(' + to + 'deg)', opacity: 0, offset: 1 }
-    ], { duration: 560, easing: 'cubic-bezier(.45,.05,.3,1)', fill: 'forwards' });
-    var sh = f.leaf.querySelector('.rleafsh');
-    if (sh && sh.animate) sh.animate([{ opacity: 0 }, { opacity: 0.7 }], { duration: 560, fill: 'forwards' });
-    var done = function () { if (flipCur === f) endFlip(); };
-    an.onfinish = done; setTimeout(done, 1000);
+    ], { duration: FLIPMS, easing: 'cubic-bezier(.34,.06,.36,1)', fill: 'forwards' });
+    if (f.shade.animate) f.shade.animate([{ opacity: .42 }, { opacity: 0 }], { duration: FLIPMS, easing: 'ease-out', fill: 'forwards' });
+    an.onfinish = done; setTimeout(done, FLIPMS + 500);
   }
+
   function swipeInit(el) {
     if (!el || el.__swInit) return;
     el.__swInit = 1;
@@ -1574,8 +1591,10 @@
 
   function open(opt) {
     ensureUI();
+    var wasOpen = opened;
     issue = opt;
     opened = true;
+    if (!wasOpen && window.__nav) window.__nav.push(close);
     /* تصفير وضع الأقسام: عدد مقفول الصوت مينفعش يورّث مسار الأقسام من العدد اللي قبله */
     secMode = false; secMan = null; curSec = -1; secWords = []; secCache = {};
     box.hidden = false;
@@ -1647,6 +1666,7 @@
   function close() {
     opened = false;
     box.hidden = true;
+    if (window.__nav) window.__nav.drop(close);
     document.body.classList.remove('locked');
     if (audio) audio.pause();
     if (raf) { cancelAnimationFrame(raf); raf = null; }

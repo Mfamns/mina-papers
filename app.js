@@ -10,7 +10,7 @@
     });
   };
 
-  if (window.pdfjsLib) { pdfjsLib.GlobalWorkerOptions.workerSrc = 'pdf.worker.min.js?v=155'; }
+  if (window.pdfjsLib) { pdfjsLib.GlobalWorkerOptions.workerSrc = 'pdf.worker.min.js?v=158'; }
 
   var DATA = { sections: [], issues: [] };
   var HOURLY_INDEX = 'docs/hourly/index.json';
@@ -109,7 +109,7 @@
         var m = /^([a-z]+)-(\d{4}-\d{2}-\d{2})(.*)\.pdf$/i.exec(n);
         if (!m || GH_SECS.indexOf(m[1].toLowerCase()) < 0) return;
         var id = m[1].toLowerCase() + '-' + m[2], suf = m[3] || '';
-        var rank = suf === '' ? 99 : (/^-v(\d+)$/.test(suf) ? 1 + (+suf.slice(2)) : (/^-full$/.test(suf) ? 1 : 0));
+        var rank = suf === '' ? 1 : (/^-v(\d+)$/.test(suf) ? 100 + (+suf.slice(2)) : (/^-full$/.test(suf) ? 2 : 0));
         if (!best[id] || rank > best[id].rank) best[id] = { id: id, sec: m[1].toLowerCase(), date: m[2], pdf: n, rank: rank };
       });
       var out = Object.keys(best).map(function (id) {
@@ -605,7 +605,6 @@
     var dl = $('#vDownload');
     dl.href = issue.pdf;
     dl.setAttribute('download', issue.pdf.split('/').pop());
-    try { history.pushState({ viewer: 1 }, ''); } catch (e) {}
     $('#stageMsg').hidden = true;
     $('#canvas').style.display = 'none';
     if (renderTask) { try { renderTask.cancel(); } catch (e) {} renderTask = null; }
@@ -677,7 +676,6 @@
     document.body.classList.remove('locked');
     if (pdfDoc) { try { pdfDoc.destroy(); } catch (e) {} pdfDoc = null; }
     loadingIssue = null;
-    if (!fromPop) { try { history.back(); } catch (e) {} }
   }
 
   /* ---------- events ---------- */
@@ -701,7 +699,6 @@
   $('#vPrev').addEventListener('click', function () { renderPage(pageNum - 1); });
   $('#vNext').addEventListener('click', function () { renderPage(pageNum + 1); });
   $('#vRange').addEventListener('input', function (e) { renderPage(parseInt(e.target.value, 10)); });
-  window.addEventListener('popstate', function () { closeViewer(true); });
   window.addEventListener('hashchange', function () {
     var h = decodeURIComponent((location.hash || '').replace(/^#\/?/, ''));
     if (h.indexOf('listen/') !== 0 && h.indexOf('read/') !== 0) return;
@@ -2286,7 +2283,7 @@
       location.reload();
     });
     window.addEventListener('load', function () {
-      navigator.serviceWorker.register('sw.js?v=155').then(function (reg) {
+      navigator.serviceWorker.register('sw.js?v=158').then(function (reg) {
         swReg = reg;
         if (reg.waiting && navigator.serviceWorker.controller) { $('#updateBar').hidden = false; }
         reg.addEventListener('updatefound', function () {
@@ -2306,7 +2303,7 @@
 
 
   /* ---------- كشف النسخة الجديدة بدون ما يقفل ويفتح ---------- */
-  var APP_CACHE = 'mina-papers-v155', UPD_BUSY = false, UPD_SEEN = '';
+  var APP_CACHE = 'mina-papers-v158', UPD_BUSY = false, UPD_SEEN = '';
   function readerOpen() { var r = document.getElementById('reader'); return !!(r && !r.hidden); }
   function idleNow() { return !readerOpen() && audio.paused && !document.querySelector('.dlprog:not([hidden])'); }
   function pollVersion(fromForeground) {
@@ -2354,11 +2351,108 @@
 })();
 
 
-/* ===== فقاعة اللمس (ripple) على أي مربع بيتلمس ===== */
+/* ===== رجوع الموبايل: خطوة خطوة جوه البرنامج، والخروج بس بموافقة ===== */
+(function () {
+  var OVERLAYS = [
+    ['#rdPage', '#rdBack'],
+    ['#aiPage', '#aiBack'],
+    ['#dlSheet', '#dlClose'],
+    ['#tlPost', '#tpBack'],
+    ['#tlView', null],
+    ['#vgView', '#vgClose'],
+    ['#viewer', '#vClose']
+  ];
+  var stack = [], guard = false, backSteps = 0, confirmed = false, busy = false, dlg = null;
+
+  function pushGuard() {
+    if (guard || stack.length) return;
+    try { history.pushState({ instHome: 1 }, ''); guard = true; } catch (e) {}
+  }
+  function push(it) {
+    if (stack.indexOf(it) >= 0) return;
+    stack.push(it);
+    guard = false;
+    try { history.pushState({ instLayer: stack.length }, ''); } catch (e) {}
+  }
+  function runClose(it) {
+    var wasBusy = busy; busy = true;
+    try {
+      if (it.fn) it.fn();
+      else {
+        var b = it.closeSel && document.querySelector(it.closeSel);
+        if (b) b.click(); else if (it.el) it.el.hidden = true;
+      }
+    } catch (e) {}
+    busy = wasBusy;
+  }
+  function drop(it) {
+    var i = stack.indexOf(it);
+    if (i < 0) return;
+    stack.splice(i, 1);
+    if (busy) return;
+    if (i === stack.length) {
+      backSteps++;
+      try { history.back(); } catch (e) {}
+      setTimeout(function () { if (backSteps > 0) backSteps--; }, 800);
+    }
+  }
+  function watch(sel, closeSel) {
+    var el = document.querySelector(sel);
+    if (!el) return;
+    var it = { el: el, closeSel: closeSel };
+    var apply = function () { if (el.hidden) drop(it); else push(it); };
+    new MutationObserver(apply).observe(el, { attributes: true, attributeFilter: ['hidden'] });
+    apply();
+  }
+  OVERLAYS.forEach(function (o) { watch(o[0], o[1]); });
+
+  window.__nav = {
+    push: function (fn) { var it = { fn: fn }; push(it); return it; },
+    drop: function (fn) {
+      for (var i = 0; i < stack.length; i++) if (stack[i].fn === fn) { drop(stack[i]); return; }
+    }
+  };
+
+  function askExit() {
+    if (!dlg) {
+      dlg = document.createElement('div');
+      dlg.className = 'exitdlg';
+      dlg.innerHTML = '<div class="exitbox"><p>انت عايز تخرج من البرنامج؟</p>' +
+        '<div class="exitbtns"><button type="button" class="btn gold" id="exitYes">نعم</button>' +
+        '<button type="button" class="btn" id="exitNo">لأ</button></div></div>';
+      document.body.appendChild(dlg);
+      dlg.querySelector('#exitYes').addEventListener('click', function () {
+        confirmed = true; dlg.hidden = true;
+        try { history.back(); } catch (e) {}
+      });
+      dlg.querySelector('#exitNo').addEventListener('click', function () {
+        dlg.hidden = true; pushGuard();
+      });
+    }
+    dlg.hidden = false;
+  }
+
+  window.addEventListener('popstate', function () {
+    if (backSteps > 0) { backSteps--; return; }
+    if (confirmed) return;
+    if (stack.length) {
+      var it = stack.pop();
+      runClose(it);
+      return;
+    }
+    if (dlg && !dlg.hidden) { dlg.hidden = true; pushGuard(); return; }
+    askExit();
+  });
+
+  pushGuard();
+})();
+
+/* ===== فقاعة اللمس: على أي مربع جوه التطبيق، وفوق أي مكان فاضي بره قارئ البي دي اف ونص الخبر ===== */
 (function () {
   var SEL = '.card,.btn,.row,.install,.vbtn,a.vgrow,button,[data-open],[data-listen],[data-sync]';
+  var NOHOST = '#rBody,#rPdf,.rpage,.rbar,.rfoot,.rsecs,.rjumpbar,.rsheet';
+  function reduced() { return window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches; }
   function burst(el, x, y) {
-    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     var cs = getComputedStyle(el);
     if (cs.position === 'static') el.classList.add('rp-host');
     var r = el.getBoundingClientRect();
@@ -2371,10 +2465,21 @@
     el.appendChild(s);
     setTimeout(function () { if (s.parentNode) s.parentNode.removeChild(s); }, 700);
   }
+  function dot(x, y) {
+    var s = document.createElement('span');
+    s.className = 'rp-dot';
+    s.style.left = x + 'px'; s.style.top = y + 'px';
+    document.body.appendChild(s);
+    setTimeout(function () { if (s.parentNode) s.parentNode.removeChild(s); }, 650);
+  }
   document.addEventListener('pointerdown', function (e) {
     if (e.button && e.button !== 0) return;
-    var el = e.target && e.target.closest ? e.target.closest(SEL) : null;
-    if (!el) return;
-    burst(el, e.clientX, e.clientY);
+    if (reduced()) return;
+    var t = e.target;
+    if (!t || !t.closest) return;
+    var el = t.closest(SEL);
+    if (el) { burst(el, e.clientX, e.clientY); return; }
+    if (t.closest(NOHOST)) return;   /* جوه البي دي اف أو نص الخبر: اللمسة عادية بدون فقاعة */
+    dot(e.clientX, e.clientY);
   }, { passive: true });
 })();
