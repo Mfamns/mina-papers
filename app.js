@@ -499,19 +499,27 @@
     aiAnsPaint(q, 'load');
     try { AI_ABORT = new AbortController(); } catch (e) { AI_ABORT = null; }
     var to = setTimeout(function () { if (AI_ABORT) { try { AI_ABORT.abort(); } catch (e) {} } }, 60000);
-    fetch(AI_API, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ model: 'openai-fast', messages: [{ role: 'system', content: AI_SYS }, { role: 'user', content: q }] }),
-      signal: AI_ABORT ? AI_ABORT.signal : undefined
-    }).then(function (r) {
-      if (!r.ok) throw new Error('http ' + r.status);
-      return r.json();
-    }).then(function (d) {
-      var txt = '';
-      try { txt = d.choices[0].message.content; } catch (e) {}
-      txt = String(txt || '').trim();
-      if (!txt) throw new Error('empty');
+    function once() {
+      return fetch(AI_API, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ model: 'openai-fast', messages: [{ role: 'system', content: AI_SYS }, { role: 'user', content: q }] }),
+        signal: AI_ABORT ? AI_ABORT.signal : undefined
+      }).then(function (r) {
+        if (!r.ok) throw new Error('http ' + r.status);
+        return r.json();
+      }).then(function (d) {
+        var txt = '';
+        try { txt = d.choices[0].message.content; } catch (e) {}
+        txt = String(txt || '').trim();
+        if (!txt) throw new Error('empty');
+        return txt;
+      });
+    }
+    once().catch(function (e) {
+      if (e && e.name === 'AbortError') throw e;
+      return new Promise(function (res) { setTimeout(res, 1400); }).then(once);
+    }).then(function (txt) {
       AI_BUSY = false; clearTimeout(to);
       aiAnsPaint(q, 'ok', txt);
       aiQaSave(q, txt);
