@@ -187,7 +187,8 @@
    "pages": 20,
    "text": "text/spiritual-2026-12-14.html",
    "sync": "spiritual-2026-12-14",
-   "audio": "spiritual-2026-12-14-v3.mp3"
+   "audio": "spiritual-2026-12-14-v3.mp3",
+   "video": "spiritual-2026-12-14.mp4"
   },
   {
    "id": "spiritual-2026-12-13",
@@ -212,7 +213,8 @@
    "audio": "hymn-2026-12-13-v2.mp3",
    "pages": 34,
    "sync": "hymn-2026-12-13",
-   "text": "text/hymn-2026-12-13.html"
+   "text": "text/hymn-2026-12-13.html",
+   "video": "hymn-2026-12-13.mp4"
   },
   {
    "id": "spiritual-2026-12-12",
@@ -286,7 +288,8 @@
    "audio": "daily-2026-12-11-v2.mp3",
    "text": "text/daily-2026-12-11.html",
    "sync": "daily-2026-12-11",
-   "pages": 15
+   "pages": 15,
+   "video": "daily-2026-12-11.mp4"
   },
   {
    "id": "church-2026-12-11",
@@ -332,7 +335,8 @@
    "audio": "science-2026-12-10-v2.mp3",
    "pages": 12,
    "text": "text/science-2026-12-10.html",
-   "sync": "science-2026-12-10"
+   "sync": "science-2026-12-10",
+   "video": "science-2026-12-10.mp4"
   },
   {
    "id": "jobs-2026-12-10",
@@ -366,7 +370,8 @@
    "pdf": "economy-2026-12-10.pdf",
    "audio": "economy-2026-12-10.mp3",
    "pages": 5,
-   "text": ""
+   "text": "",
+   "video": "economy-2026-12-10.mp4"
   },
   {
    "id": "daily-2026-12-10",
@@ -400,7 +405,8 @@
    "pdf": "church-2026-12-10-v3.pdf",
    "audio": "church-2026-12-10.mp3",
    "pages": 7,
-   "text": "text/church-2026-12-10.html"
+   "text": "text/church-2026-12-10.html",
+   "video": "church-2026-12-10.mp4"
   },
   {
    "id": "culture-2026-12-09",

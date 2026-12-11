@@ -1111,6 +1111,40 @@
   }
 
   /* ---------- render ---------- */
+  /* ---------- فيديو العدد: مشغل جوه البرنامج ---------- */
+  function vidOpen(issue) {
+    if (!issue || !issue.video) return;
+    var sh = document.getElementById('vidSheet');
+    if (!sh) {
+      sh = document.createElement('div');
+      sh.id = 'vidSheet';
+      sh.className = 'dlsheet';
+      document.body.appendChild(sh);
+    }
+    var s = sec(issue.section) || {};
+    sh.innerHTML = '<div class="dlbox vidbox">' +
+      '<div class="vidhead"><b>' + esc(s.name || '') + (issue.title ? ' — ' + esc(issue.title) : '') + '</b>' +
+      '<button type="button" class="vbtn" id="vidClose" aria-label="اقفل">✕</button></div>' +
+      '<p class="vidsub">' + esc(issue.label || issue.date) + ' — فيديو العدد</p>' +
+      '<video id="vidEl" src="' + esc(issue.video) + '" controls playsinline preload="metadata"></video>' +
+      '</div>';
+    sh.hidden = false;
+  }
+  function vidClose() {
+    var sh = document.getElementById('vidSheet');
+    if (!sh) return;
+    var v = document.getElementById('vidEl');
+    if (v) { try { v.pause(); v.removeAttribute('src'); v.load(); } catch (e) {} }
+    sh.hidden = true;
+    sh.innerHTML = '';
+  }
+  document.addEventListener('click', function (e) {
+    if (!e.target.closest) return;
+    if (e.target.closest('#vidClose')) { vidClose(); return; }
+    var sh = document.getElementById('vidSheet');
+    if (sh && !sh.hidden && e.target === sh) { vidClose(); return; }
+  });
+
   function card(issue) {
     var s = sec(issue.section);
     if (issue.placeholder) {
@@ -1135,6 +1169,7 @@
       '<button class="btn primary" data-open="' + esc(issue.id) + '">اقرأ' + (isDownloaded(issue) ? ' ✓' : '') + '</button>' +
       (issue.text ? '<button class="btn" data-text="' + esc(issue.id) + '">نص</button>' : '') +
       (issue.audio ? '<button class="btn" data-sync="' + esc(issue.id) + '">اسمع واقرأ</button>' : '') +
+      (issue.video ? '<button class="btn vidbtn" data-vid="' + esc(issue.id) + '">فيديو</button>' : '') +
       '</div></article>';
   }
 
@@ -1143,7 +1178,7 @@
     return '<button class="row" style="--c:' + esc(col(s)) + '" data-open="' + esc(issue.id) + '">' +
       '<span class="dot"></span>' +
       '<span class="row-main"><span class="row-title">' + esc(s.name) + (issue.title ? ' — ' + esc(issue.title) : '') + '</span>' +
-      '<span class="row-sub">' + esc(s.short) + (issue.pages ? '، ' + ar(issue.pages) + ' صفحة' : '') + (issue.audio ? '، 🎧' : '') + '</span></span>' +
+      '<span class="row-sub">' + esc(s.short) + (issue.pages ? '، ' + ar(issue.pages) + ' صفحة' : '') + (issue.audio ? '، 🎧' : '') + (issue.video ? '، 🎬' : '') + '</span></span>' +
       (isNew(issue.id) ? '<span class="newbadge">جديد</span>' : '') +
       '<span class="row-go">اقرأ</span></button>';
   }
@@ -1405,9 +1440,10 @@
 
   /* ---------- events ---------- */
   document.addEventListener('click', function (e) {
-    var t = e.target.closest('[data-open],[data-listen],[data-sync],[data-text],[data-f]');
+    var t = e.target.closest('[data-open],[data-listen],[data-sync],[data-text],[data-vid],[data-f]');
     if (!t) return;
     if (t.hasAttribute('data-f')) { filter = t.getAttribute('data-f'); render(); window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
+    if (t.hasAttribute('data-vid')) { var vi = findIssue(t.getAttribute('data-vid')); if (vi) { markSeen(vi.id); render(); vidOpen(vi); } return; }
     if (t.hasAttribute('data-sync')) { var si = findIssue(t.getAttribute('data-sync')); markSeen(si.id); render(); openSync(si, { preferSync: true }); return; }
     if (t.hasAttribute('data-text')) { var ti = findIssue(t.getAttribute('data-text')); markSeen(ti.id); render(); openSync(ti, { preferSync: false }); return; }
     if (t.hasAttribute('data-listen')) { playIssue(findIssue(t.getAttribute('data-listen'))); return; }

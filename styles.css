@@ -1198,3 +1198,11 @@ body.has-tabs{padding-bottom:118px}
 .aimic{display:inline-flex;align-items:center;gap:6px;justify-content:center}
 .aimic span{font-size:13px}
 .aimic svg{flex:0 0 auto}
+
+/* فيديو العدد */
+.vidbtn{background:linear-gradient(180deg,#E9C27A,#C8974A);color:#171310;font-weight:700}
+.vidbox{padding-bottom:18px}
+.vidhead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px}
+.vidhead b{font-size:14px;color:#F0D9A8}
+.vidsub{margin:0 0 10px;font-size:12px;color:#CBB68A}
+.vidbox video{width:100%;max-height:62vh;border-radius:14px;background:#000;display:block}
