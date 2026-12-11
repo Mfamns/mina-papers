@@ -209,7 +209,7 @@
    "pdf": "economy-2026-12-11-v3.pdf",
    "label": "الجمعة ١١ ديسمبر ٢٠٢٦",
    "title": "",
-   "audio": "economy-2026-12-11.mp3",
+   "audio": "economy-2026-12-11-v2.mp3",
    "text": "text/economy-2026-12-11.html",
    "pages": 4,
    "sync": "economy-2026-12-11"
@@ -247,7 +247,8 @@
    "pdf": "tech-2026-12-11.pdf",
    "pages": 8,
    "text": "text/tech-2026-12-11.html",
-   "audio": "tech-2026-12-11.mp3"
+   "audio": "tech-2026-12-11-v2.mp3",
+   "sync": "tech-2026-12-11"
   },
   {
    "id": "tech-2026-12-10",
