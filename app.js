@@ -2530,6 +2530,14 @@
     if (it) { markSeen(it.id); render(); openSync(it); return true; }
     return false;
   };
+  /* فتح عدد من تاب: بيفتح على نفس الصفحة والوقت اللي كان واقف عليهم */
+  window.__readerOpenIssueAt = function (id, pos) {
+    var it = findIssue(id);
+    if (!it) return false;
+    markSeen(it.id); render();
+    openSync(it, { preferSync: true, page: (pos && pos.page) || 0, t: (pos && pos.t) || 0 });
+    return true;
+  };
 
   /* ===== زرار الريفريش العائم: يحدّث كل حاجة من غير reload ولا تغيير تبويب ===== */
   (function () {

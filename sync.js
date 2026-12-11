@@ -44,6 +44,105 @@
   function prefs() { try { return JSON.parse(localStorage.getItem(PREFS) || '{}'); } catch (e) { return {}; } }
   function setPref(k, v) { var p = prefs(); p[k] = v; try { localStorage.setItem(PREFS, JSON.stringify(p)); } catch (e) {} }
 
+  /* ---------- تابات الأعداد المفتوحة (v178) ---------- */
+  var TABS_KEY = 'mina-tabs-v1', TABS_MAX = 12, tabs = [];
+  function tabsLoad() {
+    try { var a = JSON.parse(localStorage.getItem(TABS_KEY) || '[]'); tabs = Array.isArray(a) ? a : []; }
+    catch (e) { tabs = []; }
+    return tabs;
+  }
+  function tabsSave() {
+    try { localStorage.setItem(TABS_KEY, JSON.stringify(tabs.slice(0, TABS_MAX))); } catch (e) {}
+  }
+  function homeStrip() {
+    var el = document.getElementById('homeTabs');
+    if (!el) {
+      el = document.createElement('div');
+      el.id = 'homeTabs';
+      el.className = 'rtabs hometabs';
+      el.hidden = true;
+      document.body.appendChild(el);
+    }
+    return el;
+  }
+  function tabLabel(opt) {
+    var t = String((opt && (opt.title || opt.label)) || '').trim();
+    if (!t) t = String((opt && opt.id) || 'عدد');
+    return t;
+  }
+  function tabsPaint() {
+    var activeId = (issue && issue.id) || '';
+    var html = tabs.map(function (t) {
+      return '<span class="rtab' + (t.id === activeId ? ' on' : '') + '">' +
+        '<button type="button" class="rtabgo" data-tab="' + esc(t.id) + '">' + esc(t.short || t.title || t.id) + '</button>' +
+        '<button type="button" class="rtabx" data-tabx="' + esc(t.id) + '" aria-label="اقفل العدد">✕</button></span>';
+    }).join('');
+    var inReader = box && !box.hidden;
+    var bar = box && box.querySelector('#rTabs');
+    if (bar) { bar.innerHTML = html; bar.hidden = !tabs.length; }
+    var home = homeStrip();
+    home.innerHTML = html;
+    home.hidden = !tabs.length || inReader;
+    document.body.classList.toggle('has-tabs', tabs.length > 0 && !inReader);
+  }
+  function tabsUpsert(opt) {
+    if (!opt || !opt.id) return;
+    var i = -1;
+    for (var k = 0; k < tabs.length; k++) if (tabs[k].id === opt.id) { i = k; break; }
+    var rec = i >= 0 ? tabs[i] : { id: opt.id, page: 1, t: 0 };
+    rec.title = tabLabel(opt);
+    rec.short = tabLabel(opt);
+    rec.sync = opt.sync || ''; rec.text = opt.text || ''; rec.sections = opt.sections || '';
+    rec.audio = opt.audio || ''; rec.pdf = opt.pdf || '';
+    rec.at = Date.now();
+    if (opt.page) rec.page = opt.page;
+    if (opt.t) rec.t = opt.t;
+    if (i >= 0) tabs.splice(i, 1);
+    tabs.unshift(rec);
+    tabsSave();
+    tabsPaint();
+  }
+  function tabsCapture() {
+    if (!issue || !issue.id) return;
+    var rec = null;
+    for (var k = 0; k < tabs.length; k++) if (tabs[k].id === issue.id) rec = tabs[k];
+    if (!rec) return;
+    try { rec.page = curPageNo() || rec.page || 1; } catch (e) {}
+    try { if (audio && isFinite(audio.currentTime)) rec.t = Math.max(0, audio.currentTime); } catch (e) {}
+    rec.mode = mode;
+    tabsSave();
+  }
+  function tabsSwitch(id) {
+    if (!id) return;
+    var rec = null;
+    for (var k = 0; k < tabs.length; k++) if (tabs[k].id === id) rec = tabs[k];
+    if (!rec) return;
+    if (issue && issue.id === id && box && !box.hidden) { tabsPaint(); return; }
+    tabsCapture();
+    if (window.__readerOpenIssueAt) window.__readerOpenIssueAt(id, { page: rec.page || 0, t: rec.t || 0 });
+    else if (window.__readerOpenIssue) window.__readerOpenIssue(id);
+  }
+  function tabsClose(id) {
+    var wasActive = !!(issue && issue.id === id);
+    tabs = tabs.filter(function (t) { return t.id !== id; });
+    tabsSave();
+    if (wasActive) {
+      if (tabs.length) tabsSwitch(tabs[0].id);
+      else { tabsPaint(); close(); return; }
+    }
+    tabsPaint();
+  }
+  document.addEventListener('click', function (e) {
+    if (!e.target.closest) return;
+    var g = e.target.closest('[data-tab]');
+    if (g) { e.preventDefault(); tabsSwitch(g.getAttribute('data-tab')); return; }
+    var x = e.target.closest('[data-tabx]');
+    if (x) { e.preventDefault(); tabsClose(x.getAttribute('data-tabx')); return; }
+  });
+  tabsLoad();
+  homeStrip();
+  tabsPaint();
+
   /* ---------- بناء الواجهة ---------- */
   function ensureUI() {
     if (box) return;
@@ -77,6 +176,7 @@
       '<button class="rlink" id="rSaved">المحفوظات</button>' +
       '<span id="rTime">٠:٠٠</span>' +
       '</div>' +
+      '<div class="rtabs" id="rTabs" hidden></div>' +
       '<div class="selbar" id="selBar" hidden>' +
       '<button class="sw c1" data-c="1" aria-label="تظليل ذهبي"></button>' +
       '<button class="sw c2" data-c="2" aria-label="تظليل أخضر"></button>' +
@@ -862,8 +962,10 @@
     return best;
   }
 
+  var lastTabSave = 0;
   function tick() {
     if (!opened) return;
+    if (Date.now() - lastTabSave > 2500) { lastTabSave = Date.now(); tabsCapture(); }
     if (mode === 'pdf') {
       if (audio) {
         var tp = Math.max(audio.currentTime - (prefs().offset || 0), 0);
@@ -1729,6 +1831,8 @@
     document.body.classList.add('locked');
     subEl.textContent = opt.sectionName || '';
     titleEl.textContent = opt.title || opt.label || '';
+    tabsUpsert(opt);
+    tabsPaint();
     pageEl.classList.remove('rframepage');
     pageEl.style.height = '';
     pageEl.style.overflow = '';
@@ -1792,8 +1896,10 @@
   }
 
   function close() {
+    tabsCapture();
     opened = false;
     box.hidden = true;
+    tabsPaint();
     if (window.__nav) window.__nav.drop(close);
     document.body.classList.remove('locked');
     if (audio) audio.pause();
