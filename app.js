@@ -325,18 +325,13 @@
   }
   /* ---------- كروت الموديلات: كل موديل بيرد جوه البرنامج من Pollinations ---------- */
   var AIMODELS = [
-    { id: 'openai-fast', name: 'GPT (Luna)', note: 'المتاح مجانًا دلوقتي' },
-    { id: 'mistral', name: 'Mistral', note: '' },
-    { id: 'deepseek', name: 'DeepSeek', note: '' },
-    { id: 'llama', name: 'Llama', note: '' },
-    { id: 'gemini', name: 'Gemini', note: '' },
-    { id: 'claude', name: 'Claude', note: '' }
+    { id: 'openai-fast', name: 'GPT (Luna)', note: 'مجاني، من غير مفتاح' }
   ];
   function aiModelsRender() {
     var box = document.getElementById('aiModels');
     if (!box) return;
 
-    box.innerHTML = '<div class="aiqlab">موديلات ترد جوه البرنامج</div>' + AIMODELS.map(function (m, i) {
+    box.innerHTML = '<div class="aiqlab">الموديل المجاني</div>' + AIMODELS.map(function (m, i) {
       return '<article class="aicard aimcard" data-mcard="' + i + '">' +
         '<div class="aiqhead"><b>' + esc(m.name) + '</b><small>' + esc(m.note || '') + '</small></div>' +
         '<div class="aimbody" data-mbody="' + i + '"><span class="aimhint">اكتب سؤالك فوق واضغط «اسأل الموديل ده».</span></div>' +
@@ -421,6 +416,7 @@
   document.addEventListener('click', function (e) {
     if (!e.target.closest) return;
     if (e.target.closest('#aiCfg')) { e.preventDefault(); aiCfgShow(); return; }
+    if (e.target.closest('#aiAdvToggle')) { var adv = document.getElementById('aiAdv'); if (adv) adv.hidden = !adv.hidden; return; }
     if (e.target.closest('#aiCfgClose')) { aiLockHide(); return; }
     if (e.target.closest('#aiCfgSave')) {
       var pv = (document.getElementById('aiCfgPin') || {}).value || '';
@@ -459,18 +455,22 @@
   /* ---------- إعدادات الذكاء: كود القفل + مفتاح Gemini (على الجهاز بس) ---------- */
   function aiCfgShow() {
     var box = aiLockBox();
-    var pin = aiPinGet(), key = gemKey();
+    var pin = aiPinGet();
     box.dataset.mode = 'cfg';
     box.innerHTML = '<div class="ailockbox">' +
       '<b>إعدادات الذكاء</b>' +
-      '<p>كل حاجة هنا بتتحفظ على الجهاز ده بس. مفيش أي مفتاح بيتكتب في التطبيق ولا بيتبعت لحد.</p>' +
+      '<p>الصفحة بتشتغل بالمحرك المجاني على طول، ومفيش أي مفتاح مطلوب عشان تسأل. كل حاجة هنا بتتحفظ على الجهاز ده بس.</p>' +
       '<label class="aicfgl">كود القفل (٤–٦ أرقام)</label>' +
       '<input id="aiCfgPin" class="aiqtext aipin" inputmode="numeric" maxlength="6" type="password" value="' + esc(pin) + '" placeholder="••••">' +
-      '<label class="aicfgl">مفتاح Gemini</label>' +
-      '<input id="aiCfgKey" class="aiqtext" type="text" autocomplete="off" spellcheck="false" value="' + esc(key) + '" placeholder="AIza...">' +
       '<div class="aibtns"><button type="button" class="aigo2" id="aiCfgSave">احفظ</button>' +
       '<button type="button" class="aigoc" id="aiCfgClose">اقفل</button></div>' +
-      '<div id="aiCfgMsg" class="aistat"></div></div>';
+      '<div id="aiCfgMsg" class="aistat"></div>' +
+      '<button type="button" class="aiadvbtn" id="aiAdvToggle">إعدادات متقدمة</button>' +
+      '<div id="aiAdv" class="aiadv" hidden>' +
+      '<label class="aicfgl">مفتاح اختياري (لو انت عايزه بنفسك)</label>' +
+      '<input id="aiCfgKey" class="aiqtext" type="text" autocomplete="off" spellcheck="false" value="' + esc(gemKey()) + '" placeholder="اختياري">' +
+      '<p class="aiadvnote">ده اختياري بالكامل. لو سبته فاضي الصفحة بتشتغل عادي بالمحرك المجاني.</p>' +
+      '</div></div>';
     box.hidden = false;
   }
   /* ---------- أسئلة جاهزة + فهرس الأعداد في البرومبت ---------- */
@@ -794,66 +794,14 @@
     }
     if (e.target.closest('[data-airetry]')) { aiAsk(); return; }
   });
-  var GEM_KEY = 'gemini_key', GEM_MODEL = 'gemini-2.0-flash';
+  var GEM_KEY = 'gemini_key';
   function gemKey() { try { return localStorage.getItem(GEM_KEY) || ''; } catch (e) { return ''; } }
   function aiAsk() {
     var q = aiQ();
     if (!q) { toastApp('اكتب سؤالك الأول'); return; }
     if (AI_BUSY) return;
-    var key = gemKey();
     aiStore();
-    if (!key) { aiFreeAsk(q); return; }
-    AI_BUSY = true;
-    aiAnsPaint(q, 'load');
-    var url = 'https://generativelanguage.googleapis.com/v1beta/models/' + GEM_MODEL + ':generateContent?key=' + encodeURIComponent(key);
-    var hist = aiQaLoad().slice(0, 10).reverse();
-    var contents = [];
-    hist.forEach(function (h) {
-      if (h.q) contents.push({ role: 'user', parts: [{ text: h.q }] });
-      if (h.a) contents.push({ role: 'model', parts: [{ text: h.a }] });
-    });
-    contents.push({ role: 'user', parts: [{ text: q }] });
-    try { AI_ABORT = new AbortController(); } catch (e) { AI_ABORT = null; }
-    var to = setTimeout(function () { if (AI_ABORT) { try { AI_ABORT.abort(); } catch (e) {} } }, 60000);
-    function once() {
-      return fetch(url, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          systemInstruction: { parts: [{ text: AI_SYS + aiIssuesCtx() + aiIndexCtx(q) }] },
-          contents: contents,
-          generationConfig: { temperature: 0.7, maxOutputTokens: 2048 }
-        }),
-        signal: AI_ABORT ? AI_ABORT.signal : undefined
-      }).then(function (r) {
-        return r.json().catch(function () { return {}; }).then(function (d) {
-          if (!r.ok) {
-            var m = (d && d.error && d.error.message) || ('http ' + r.status);
-            throw { kind: r.status === 400 || r.status === 403 ? 'KEY' : 'HTTP', msg: m };
-          }
-          var t = '';
-          try { t = d.candidates[0].content.parts.map(function (x) { return x.text || ''; }).join(''); } catch (e) {}
-          t = String(t || '').trim();
-          if (!t) throw { kind: 'EMPTY' };
-          return t;
-        });
-      });
-    }
-    once().catch(function (e) {
-      if (e && e.name === 'AbortError') throw e;
-      if (e && e.kind === 'KEY') throw e;
-      return new Promise(function (res) { setTimeout(res, 1200); }).then(once);
-    }).then(function (txt) {
-      AI_BUSY = false; clearTimeout(to);
-      aiAnsPaint(q, 'ok', txt);
-      aiQaSave(q, txt);
-    }).catch(function (e) {
-      AI_BUSY = false; clearTimeout(to);
-      var msg = 'مش قادر أوصل لـGemini دلوقتي. جرّب تاني.';
-      if (e && e.kind === 'KEY') msg = 'المفتاح مرفوض أو مش صح. راجع مفتاح Gemini من «إعدادات الذكاء».';
-      else if (e && e.name === 'AbortError') msg = 'Gemini اتأخر أكتر من دقيقة. جرّب تاني.';
-      aiAnsPaint(q, 'err', msg);
-    });
+    aiFreeAsk(q);
   }
   /* ---------- المحرك المجاني: Pollinations (افتراضي) ---------- */
   function aiFreeAsk(q) {
