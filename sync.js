@@ -57,8 +57,8 @@
       '<button class="vbtn" id="rPlay" aria-label="تشغيل">▶</button>' +
       '<div class="rtitle"><span id="rSection"></span><span id="rTitle"></span></div>' +
       '<button class="vbtn rspd" id="rSpeed" aria-label="السرعة">١×</button>' +
-      '<button class="vbtn riss" id="rIssues" aria-label="الأعداد"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M5 4h11l3 3v13H5z"/><path d="M8.5 9h7M8.5 13h7M8.5 17h4"/></svg></button>' +
-      '<button class="vbtn rtoc" id="rToc" aria-label="العناوين"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>' +
+      '<button class="vbtn riss" id="rIssues" aria-label="الأعداد"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M5 4h11l3 3v13H5z"/><path d="M8.5 9h7M8.5 13h7M8.5 17h4"/></svg><span>الأعداد</span></button>' +
+      '<button class="vbtn rtoc" id="rToc" aria-label="العناوين"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span>العناوين</span></button>' +
       '<button class="vbtn rmode" id="rMode" aria-label="تبديل العرض">PDF</button>' +
       '<button class="vbtn" id="rSet" aria-label="إعدادات">' +
       '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="3.2"/><path d="M12 3v2.2M12 18.8V21M3 12h2.2M18.8 12H21M5.6 5.6l1.6 1.6M16.8 16.8l1.6 1.6M18.4 5.6l-1.6 1.6M7.2 16.8l-1.6 1.6"/></svg></button>' +
