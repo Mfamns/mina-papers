@@ -10,7 +10,7 @@
     });
   };
 
-  if (window.pdfjsLib) { pdfjsLib.GlobalWorkerOptions.workerSrc = 'pdf.worker.min.js?v=170'; }
+  if (window.pdfjsLib) { pdfjsLib.GlobalWorkerOptions.workerSrc = 'pdf.worker.min.js?v=171'; }
 
   var DATA = { sections: [], issues: [] };
   var HOURLY_INDEX = 'docs/hourly/index.json';
@@ -2356,7 +2356,7 @@
       location.reload();
     });
     window.addEventListener('load', function () {
-      navigator.serviceWorker.register('sw.js?v=170').then(function (reg) {
+      navigator.serviceWorker.register('sw.js?v=171').then(function (reg) {
         swReg = reg;
         if (reg.waiting && navigator.serviceWorker.controller) { $('#updateBar').hidden = false; }
         reg.addEventListener('updatefound', function () {
@@ -2376,7 +2376,7 @@
 
 
   /* ---------- كشف النسخة الجديدة بدون ما يقفل ويفتح ---------- */
-  var APP_CACHE = 'mina-papers-v170', UPD_BUSY = false, UPD_SEEN = '';
+  var APP_CACHE = 'mina-papers-v171', UPD_BUSY = false, UPD_SEEN = '';
   function readerOpen() { var r = document.getElementById('reader'); return !!(r && !r.hidden); }
   function idleNow() { return !readerOpen() && audio.paused && !document.querySelector('.dlprog:not([hidden])'); }
   function pollVersion(fromForeground) {
@@ -2417,6 +2417,20 @@
 
   window.MinaApp = {
     pauseAudio: function () { if (!audio.paused) audio.pause(); }
+  };
+
+  /* ===== جسر للقارئ: قائمة الأعداد وفتح عدد تاني من جوه القارئ ===== */
+  window.__readerIssues = function () {
+    return (DATA.issues || []).filter(function (i) { return !i.placeholder; }).map(function (i) {
+      var s = sec(i.section);
+      return { id: i.id, section: i.section, sectionName: s.name, short: s.short,
+        date: i.date, label: i.label || i.date, pages: i.pages || 0, audio: !!i.audio };
+    });
+  };
+  window.__readerOpenIssue = function (id) {
+    var it = findIssue(id);
+    if (it) { markSeen(it.id); render(); openSync(it); return true; }
+    return false;
   };
 
   /* ===== زرار الريفريش العائم: يحدّث كل حاجة من غير reload ولا تغيير تبويب ===== */

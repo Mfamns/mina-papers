@@ -57,6 +57,7 @@
       '<button class="vbtn" id="rPlay" aria-label="تشغيل">▶</button>' +
       '<div class="rtitle"><span id="rSection"></span><span id="rTitle"></span></div>' +
       '<button class="vbtn rspd" id="rSpeed" aria-label="السرعة">١×</button>' +
+      '<button class="vbtn riss" id="rIssues" aria-label="الأعداد"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M5 4h11l3 3v13H5z"/><path d="M8.5 9h7M8.5 13h7M8.5 17h4"/></svg></button>' +
       '<button class="vbtn rtoc" id="rToc" aria-label="العناوين"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>' +
       '<button class="vbtn rmode" id="rMode" aria-label="تبديل العرض">PDF</button>' +
       '<button class="vbtn" id="rSet" aria-label="إعدادات">' +
@@ -87,6 +88,9 @@
       '<button class="stx ghost" data-act="clear">مسح</button>' +
       '</div>' +
       '<div class="rsheet" id="rSheet" hidden></div>' +
+      '<div class="rsheet rissheet" id="rIssuesSheet" hidden><div class="sheet-head"><span>الأعداد</span>' +
+      '<button class="vbtn" id="issClose">✕</button></div><div class="issfilters" id="issSecs"></div>' +
+      '<div class="issfilters" id="issDates"></div><div class="tocbody" id="issBody"></div></div>' +
       '<div class="rsheet rtocsheet" id="rTocSheet" hidden><div class="sheet-head"><span>العناوين</span>' +
       '<button class="vbtn" id="tocClose">✕</button></div><div class="tocbody" id="tocBody"></div></div>';
     document.body.appendChild(box);
@@ -109,6 +113,20 @@
     pdfMsgEl = box.querySelector('#rPdfMsg');
 
     box.querySelector('#rClose').addEventListener('click', close);
+    if (box.querySelector('#rIssues')) box.querySelector('#rIssues').addEventListener('click', function () { issOpen(); });
+    if (box.querySelector('#issClose')) box.querySelector('#issClose').addEventListener('click', function () { box.querySelector('#rIssuesSheet').hidden = true; });
+    if (box.querySelector('#issSecs')) box.querySelector('#issSecs').addEventListener('click', function (ev) {
+      var b3 = ev.target.closest('[data-is]'); if (!b3) return; issSec = b3.getAttribute('data-is'); issPaint();
+    });
+    if (box.querySelector('#issDates')) box.querySelector('#issDates').addEventListener('click', function (ev) {
+      var b3 = ev.target.closest('[data-id]'); if (!b3) return; issDate = b3.getAttribute('data-id'); issPaint();
+    });
+    if (box.querySelector('#issBody')) box.querySelector('#issBody').addEventListener('click', function (ev) {
+      var b3 = ev.target.closest('[data-iss]'); if (!b3) return;
+      var id = b3.getAttribute('data-iss');
+      box.querySelector('#rIssuesSheet').hidden = true;
+      if (window.__readerOpenIssue) window.__readerOpenIssue(id);
+    });
     if (box.querySelector('#rToc')) box.querySelector('#rToc').addEventListener('click', function () { tocOpen(); });
     if (box.querySelector('#tocClose')) box.querySelector('#tocClose').addEventListener('click', function () { box.querySelector('#rTocSheet').hidden = true; });
     if (box.querySelector('#tocBody')) box.querySelector('#tocBody').addEventListener('click', function (ev) {
@@ -370,6 +388,50 @@
     paintSecs();
     tocMark();
     if (ff) flipGo(ff);
+  }
+
+  /* ===== قائمة الأعداد جوه القارئ (v171) ===== */
+  var issSec = 'all', issDate = 'all';
+  function issPaint() {
+    var body = box && box.querySelector('#issBody');
+    if (!body || !window.__readerIssues) return;
+    var all = window.__readerIssues();
+    all.sort(function (a, b) { return a.date < b.date ? 1 : a.date > b.date ? -1 : (a.section > b.section ? 1 : -1); });
+    var dates = [], secs = [];
+    all.forEach(function (i) { if (dates.indexOf(i.date) < 0) dates.push(i.date); if (secs.indexOf(i.section) < 0) secs.push(i.section); });
+    var sc = ['<button class="chip' + (issSec === 'all' ? ' on' : '') + '" data-is="all">كل الأقسام</button>'];
+    secs.forEach(function (id) {
+      var one = null;
+      for (var i = 0; i < all.length; i++) if (all[i].section === id) { one = all[i]; break; }
+      sc.push('<button class="chip' + (issSec === id ? ' on' : '') + '" data-is="' + esc(id) + '">' + esc(one.short) + '</button>');
+    });
+    var dc = ['<button class="chip' + (issDate === 'all' ? ' on' : '') + '" data-id="all">كل التواريخ</button>'];
+    dates.forEach(function (d) {
+      var one = null;
+      for (var i = 0; i < all.length; i++) if (all[i].date === d) { one = all[i]; break; }
+      dc.push('<button class="chip' + (issDate === d ? ' on' : '') + '" data-id="' + esc(d) + '">' + esc(one.label) + '</button>');
+    });
+    var e1 = box.querySelector('#issSecs'), e2 = box.querySelector('#issDates');
+    if (e1) e1.innerHTML = sc.join('');
+    if (e2) e2.innerHTML = dc.join('');
+    var list = all.filter(function (i) {
+      return (issSec === 'all' || i.section === issSec) && (issDate === 'all' || i.date === issDate);
+    });
+    var curId = (issue && issue.id) || '';
+    body.innerHTML = list.length ? list.map(function (i) {
+      return '<button class="tocrow' + (i.id === curId ? ' on' : '') + '" type="button" data-iss="' + esc(i.id) + '">' +
+        '<span class="tocnum">' + esc(i.short.charAt(0)) + '</span>' +
+        '<span class="toctitle">' + esc(i.sectionName) + ' — ' + esc(i.label) + '</span>' +
+        '<span class="isspages">' + (i.pages ? ar(i.pages) + ' صفحة' : '') + (i.audio ? ' 🎧' : '') + '</span></button>';
+    }).join('') : '<p class="sempty">مفيش أعداد بالفلاتر دي</p>';
+  }
+  function issOpen() {
+    var sh = box && box.querySelector('#rIssuesSheet');
+    if (!sh) return;
+    issPaint();
+    sh.hidden = false;
+    var on = sh.querySelector('.tocrow.on');
+    if (on && on.scrollIntoView) { try { on.scrollIntoView({ block: 'center' }); } catch (e) {} }
   }
 
   /* ===== قائمة العناوين المنسدلة في القارئ (v169) ===== */

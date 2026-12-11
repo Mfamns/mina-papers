@@ -1019,3 +1019,12 @@ button.ttrow{width:100%;font:inherit;color:inherit;text-align:start;background:n
 .tocrow.on{background:rgba(233,194,122,.13);border-radius:10px}
 .tocrow.on .toctitle{color:#F4D795;font-weight:600}
 .tocrow.on .tocnum{background:linear-gradient(180deg,#EED39A,#C9974A);color:#171207;border-color:rgba(255,240,205,.6)}
+
+/* ===== قائمة الأعداد جوه القارئ ===== */
+.rissheet{z-index:97}
+.issfilters{display:flex;gap:8px;overflow-x:auto;padding:8px 10px 4px;scrollbar-width:none}
+.issfilters::-webkit-scrollbar{display:none}
+.issfilters .chip{flex:0 0 auto;white-space:nowrap;font-size:12px;padding:5px 10px;border-radius:99px;
+  background:rgba(255,255,255,.04);border:1px solid rgba(216,178,106,.28);color:#EDE6D6;cursor:pointer;font:inherit}
+.issfilters .chip.on{background:linear-gradient(180deg,#E9C27A,#C9974A);color:#161208;border-color:rgba(233,194,122,.85);font-weight:700}
+.isspages{flex:0 0 auto;font-size:11.5px;color:#9b9384;white-space:nowrap}
