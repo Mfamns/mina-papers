@@ -1,7 +1,7 @@
-const CACHE = 'mina-papers-v164';
+const CACHE = 'mina-papers-v165';
 const FEED_CACHE = 'mina-feed-v1';
-const SHELL = ['./', './index.html', './styles.css?v=164', './app.js?v=164', './sync.js?v=164', './manifest.webmanifest?v=164',
-  './pdf.min.js?v=164', './pdf.worker.min.js?v=164',
+const SHELL = ['./', './index.html', './styles.css?v=165', './app.js?v=165', './sync.js?v=165', './manifest.webmanifest?v=165',
+  './pdf.min.js?v=165', './pdf.worker.min.js?v=165',
   './icon-192.png', './mark-96.png', './mark-512.png', './icon-512.png', './favicon.svg', './apple-touch-icon.png',
   './logo-daily.png', './logo-church.png', './logo-science.png', './logo-economy.png', './logo-spiritual.png', './logo-hymn.png'];
 
