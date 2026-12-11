@@ -335,8 +335,7 @@
   function aiModelsRender() {
     var box = document.getElementById('aiModels');
     if (!box) return;
-    box.innerHTML = '';   /* موديلات Pollinations اتشالت — الصفحة بتشتغل على مفتاح Gemini بتاع مينا */
-    return;
+
     box.innerHTML = '<div class="aiqlab">موديلات ترد جوه البرنامج</div>' + AIMODELS.map(function (m, i) {
       return '<article class="aicard aimcard" data-mcard="' + i + '">' +
         '<div class="aiqhead"><b>' + esc(m.name) + '</b><small>' + esc(m.note || '') + '</small></div>' +
@@ -652,11 +651,8 @@
     if (!q) { toastApp('اكتب سؤالك الأول'); return; }
     if (AI_BUSY) return;
     var key = gemKey();
-    if (!key) {
-      aiAnsPaint(q, 'err', 'مفيش مفتاح Gemini محفوظ. ضيفه من «إعدادات الذكاء» فوق، وبعدها اسأل عادي.');
-      return;
-    }
     aiStore();
+    if (!key) { aiFreeAsk(q); return; }
     AI_BUSY = true;
     aiAnsPaint(q, 'load');
     var url = 'https://generativelanguage.googleapis.com/v1beta/models/' + GEM_MODEL + ':generateContent?key=' + encodeURIComponent(key);
@@ -706,6 +702,49 @@
       var msg = 'مش قادر أوصل لـGemini دلوقتي. جرّب تاني.';
       if (e && e.kind === 'KEY') msg = 'المفتاح مرفوض أو مش صح. راجع مفتاح Gemini من «إعدادات الذكاء».';
       else if (e && e.name === 'AbortError') msg = 'Gemini اتأخر أكتر من دقيقة. جرّب تاني.';
+      aiAnsPaint(q, 'err', msg);
+    });
+  }
+  /* ---------- المحرك المجاني: Pollinations (افتراضي) ---------- */
+  function aiFreeAsk(q) {
+    AI_BUSY = true;
+    aiAnsPaint(q, 'load');
+    try { AI_ABORT = new AbortController(); } catch (e) { AI_ABORT = null; }
+    var to = setTimeout(function () { if (AI_ABORT) { try { AI_ABORT.abort(); } catch (e) {} } }, 60000);
+    var hist = aiQaLoad().slice(0, 10).reverse();
+    var msgs = [{ role: 'system', content: AI_SYS }];
+    hist.forEach(function (h) {
+      if (h.q) msgs.push({ role: 'user', content: h.q });
+      if (h.a) msgs.push({ role: 'assistant', content: h.a });
+    });
+    msgs.push({ role: 'user', content: q });
+    function once() {
+      return fetch('https://text.pollinations.ai/openai', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ model: 'openai-fast', messages: msgs }),
+        signal: AI_ABORT ? AI_ABORT.signal : undefined
+      }).then(function (r) {
+        return r.json().catch(function () { return {}; }).then(function (d) {
+          if (!r.ok) throw { kind: ((d && d.error && d.error.code) || ('http' + r.status)) };
+          var t = ''; try { t = d.choices[0].message.content; } catch (e) {}
+          t = String(t || '').trim();
+          if (!t) throw { kind: 'EMPTY' };
+          return t;
+        });
+      });
+    }
+    once().catch(function (e) {
+      if (e && e.name === 'AbortError') throw e;
+      return new Promise(function (res) { setTimeout(res, 1500); }).then(once);
+    }).then(function (txt) {
+      AI_BUSY = false; clearTimeout(to);
+      aiAnsPaint(q, 'ok', txt);
+      aiQaSave(q, txt);
+    }).catch(function (e) {
+      AI_BUSY = false; clearTimeout(to);
+      var msg = 'مش قادر أوصل للخدمة دلوقتي. جرّب تاني.';
+      if (e && e.kind === 'FREE_LIMIT') msg = 'الخدمة المجانية بتسمح برد واحد كل ٤٥ ثانية. استنى شوية وجرّب تاني.';
+      else if (e && e.name === 'AbortError') msg = 'الخدمة اتأخرت أكتر من دقيقة. جرّب تاني.';
       aiAnsPaint(q, 'err', msg);
     });
   }
