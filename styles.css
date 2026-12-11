@@ -1270,3 +1270,8 @@ body.fs-on .rfab{display:none}
 .pgempty { text-align: center; color: #9c9384; padding: 40px 16px; font-size: 15px; }
 .pginbrief { margin-bottom: 14px; }
 .pgpage { font-size: 12px; color: #F0D9A8; opacity: .9; }
+.tlsrcstrip { display: flex; gap: 8px; overflow-x: auto; padding: 10px 12px 4px; align-items: center; flex-wrap: nowrap; }
+.tlsrclbl { font-size: 12px; color: #9c9384; white-space: nowrap; }
+.tlsrcchip { font-size: 12px; color: #F0D9A8; background: rgba(216,178,106,.10); border: 1px solid rgba(216,178,106,.28); border-radius: 999px; padding: 3px 10px; white-space: nowrap; text-decoration: none; }
+.tlsrc { font-size: 11px; color: #F0D9A8; background: rgba(216,178,106,.14); border: 1px solid rgba(216,178,106,.32); border-radius: 999px; padding: 1px 8px; }
+.tlsrcic { font-size: 10px; opacity: .75; margin-inline-end: 4px; }

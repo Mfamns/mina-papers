@@ -2075,6 +2075,69 @@
   }
 
   var PLATS = { telegram: ['تيليجرام', '\u2708', 'ptg'], tiktok: ['تيك توك', '\u266A', 'ptk'], youtube: ['يوتيوب', '\u25B6', 'pyt'], facebook: ['فيسبوك', 'f', 'pfb'] };
+  /* ---------- مصادر أخبار الكنيسة (sources/church-sources.json) ---------- */
+  var CHSRC = null, CHSRC_AT = 0;
+  function churchSrcLoad(force) {
+    if (!force && CHSRC && Date.now() - CHSRC_AT < 300000) return Promise.resolve(CHSRC);
+    return fetch('sources/church-sources.json?v=' + Date.now(), { cache: 'no-store' })
+      .then(function (r) { return r.ok ? r.json() : []; })
+      .then(function (d) {
+        var l = Array.isArray(d) ? d : (d && Array.isArray(d.sources) ? d.sources : []);
+        CHSRC = l.filter(function (s) { return s && (s.name || s.url); });
+        CHSRC_AT = Date.now();
+        return CHSRC;
+      })
+      .catch(function () { CHSRC = CHSRC || []; return CHSRC; });
+  }
+  function normUrl(u) {
+    return String(u || '').toLowerCase().replace(/^https?:\/\//, '').replace(/^www\./, '').replace(/[?#].*$/, '').replace(/\/+$/, '');
+  }
+  function urlMatch(pUrl, sUrl) {
+    var a = normUrl(pUrl), b = normUrl(sUrl);
+    if (!a || !b) return false;
+    return a === b || a.indexOf(b + '/') === 0 || b.indexOf(a + '/') === 0;
+  }
+  function srcNameFor(p) {
+    if (!CHSRC || !CHSRC.length || !p) return '';
+    var link = p.link || p.url || '', hay = String(p.text || '') + ' ' + String(p.channel || '') + ' ' + String(p.source || '');
+    for (var i = 0; i < CHSRC.length; i++) {
+      var s = CHSRC[i];
+      if (s.hashtag && hay.indexOf(s.hashtag) >= 0) return s.name || s.url;
+    }
+    for (var j = 0; j < CHSRC.length; j++) {
+      if (CHSRC[j].url && link && urlMatch(link, CHSRC[j].url)) return CHSRC[j].name || CHSRC[j].url;
+    }
+    return '';
+  }
+  function paintSrcStrip() {
+    var el = document.getElementById('tlSrcStrip');
+    if (!el) return;
+    var all = CHSRC || [];
+    if (!all.length) { el.hidden = true; el.innerHTML = ''; return; }
+    /* الأساسية دايمًا، والثانوية تظهر بس لما يكون ليها بوست في التايم لاين */
+    var posts = (FEED && FEED.posts) || [];
+    var seen = {}, list = [];
+    all.forEach(function (s) {
+      if (s.available === false) return;                  /* مصدر محجوب/مش متاح: مسجّل في الملف بس مش معروض */
+      var key = normUrl(s.url) || ('n:' + (s.name || ''));
+      if (seen[key]) return;                              /* نفس اللينك مسجل مرتين: يظهر مرة واحدة */
+      seen[key] = 1;
+      if ((s.tier || 'basic') === 'secondary') {
+        var has = false;
+        for (var i = 0; i < posts.length; i++) if (srcNameFor(posts[i]) === (s.name || s.url)) { has = true; break; }
+        if (!has) return;                                 /* الثانوية تظهر لما يطلع منها خبر بس */
+      }
+      list.push(s);
+    });
+    if (!list.length) { el.hidden = true; el.innerHTML = ''; return; }
+    el.hidden = false;
+    el.innerHTML = '<span class="tlsrclbl">مصادر الكنيسة (' + ar(list.length) + ')</span>' + list.map(function (s) {
+      var u = s.url || '';
+      var ic = s.type === 'youtube' ? '▶' : s.type === 'facebook' ? 'f' : s.type === 'telegram' ? '✈' : '🌐';
+      return '<a class="tlsrcchip" href="' + esc(u || '#') + '"' + (u ? ' target="_blank" rel="noopener"' : '') + ' title="' + esc(s.note || '') + '"><span class="tlsrcic">' + ic + '</span>' + esc(s.name || u) + '</a>';
+    }).join('');
+  }
+
   function tlPaint() {
     if (!FEED) return;
     syncPending();
@@ -2146,7 +2209,7 @@
               ? '<img class="tlprev" loading="lazy" src="' + esc(p.thumb || p.image) + '" data-thumb="' + esc(p.thumb || p.image) + '" data-full="' + esc(p.image) + '" data-shown="0" alt="">'
               : '<img loading="lazy" src="' + esc(p.image) + '" alt="">')
             : '<div class="tlph" aria-hidden="true"></div>')) +
-          '<div class="tlmeta">' + bd(postPlat(p)) + '<span class="tlch">' + esc(ch.name) + '</span><span class="tlat">' + tlWhen(p.at) + '</span>' +
+          '<div class="tlmeta">' + bd(postPlat(p)) + '<span class="tlch">' + esc(ch.name) + '</span>' + (srcNameFor(p) ? '<span class="tlsrc">' + esc(srcNameFor(p)) + '</span>' : '') + '<span class="tlat">' + tlWhen(p.at) + '</span>' +
           (tlSeen().indexOf(p.id) < 0 ? '<span class="newbadge">جديد</span>' : '') + '</div>' +
           '<p>' + esc(p.text.slice(0, 160)) + '</p>' +
           '<button class="tlfull" type="button" data-fullbtn="' + esc(p.id) + '">النص الكامل من المصدر</button></article>';
@@ -2169,6 +2232,7 @@
   }
   function tlOpen() {
     $('#tlView').hidden = false;
+    churchSrcLoad().then(function () { paintSrcStrip(); if (FEED) tlPaint(); });
     if (FEED) { tlPaint(); return; }
     fetch('feed.json?v=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (d) {
       FEED = d; FEED.channels = FEED.channels || []; FEED.posts = FEED.posts || [];

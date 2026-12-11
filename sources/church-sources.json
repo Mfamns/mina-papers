@@ -1,0 +1,681 @@
+[
+  {
+    "name": "إيبارشية البحيرة",
+    "url": "https://facebook.com/ebarshet.elbehira",
+    "type": "facebook",
+    "hashtag": "#إيبارشية_البحيرة",
+    "note": "صفحة الإيبارشية الرسمية — زيارات الراعي، رسامات وتدشينات، بيانات ومناسبات — مش متحقق — محجوب",
+    "tier": "basic",
+    "available": false
+  },
+  {
+    "name": "إيبارشية دمياط وكفر الشيخ والبراري",
+    "url": "https://facebook.com/set.demiana.elbarary",
+    "type": "facebook",
+    "hashtag": "#إيبارشية_دمياط_وكفر_الشيخ_والبراري",
+    "note": "صفحة دير القديسة دميانة بالبراري (تابعة للإيبارشية) — بيانات ومناسبات — خبر متحقق",
+    "tier": "basic"
+  },
+  {
+    "name": "إيبارشية طنطا",
+    "url": "https://facebook.com/coptictanta",
+    "type": "facebook",
+    "hashtag": "#إيبارشية_طنطا",
+    "note": "صفحة الإيبارشية الرسمية — زيارات الراعي، رسامات وتدشينات، بيانات ومناسبات — اتفحصت ومفيش جديد",
+    "tier": "basic"
+  },
+  {
+    "name": "إيبارشية المنصورة",
+    "url": "https://facebook.com/mansoura.ebrasheia",
+    "type": "facebook",
+    "hashtag": "#إيبارشية_المنصورة",
+    "note": "صفحة الإيبارشية الرسمية — زيارات الراعي، رسامات وتدشينات، بيانات ومناسبات — خبر متحقق",
+    "tier": "basic"
+  },
+  {
+    "name": "إيبارشية ميت غمر ودقادوس وبلاد الشرقية",
+    "url": "https://facebook.com/mg.copts",
+    "type": "facebook",
+    "hashtag": "#إيبارشية_ميت_غمر_ودقادوس_وبلاد_الشرقية",
+    "note": "صفحة الإيبارشية الرسمية — زيارات الراعي، رسامات وتدشينات، بيانات ومناسبات — اتفحصت ومفيش جديد",
+    "tier": "basic"
+  },
+  {
+    "name": "الكرسي الأورشليمي والشرق الأدني",
+    "url": "https://facebook.com/copticpatrichatejerusalem",
+    "type": "facebook",
+    "hashtag": "#الكرسي_الأورشليمي_والشرق_الأدني",
+    "note": "صفحة الكرسي الأورشليمي الرسمية — أخبار الكرسي والشرق الأدنى — اتفحصت ومفيش جديد",
+    "tier": "basic"
+  },
+  {
+    "name": "إيبارشية مراكز الشرقية والعاشر من رمضان",
+    "url": "https://facebook.com/sharqia10",
+    "type": "facebook",
+    "hashtag": "#إيبارشية_مراكز_الشرقية_والعاشر_من_رمضان",
+    "note": "صفحة الإيبارشية الرسمية — زيارات الراعي، رسامات وتدشينات، بيانات ومناسبات — خبر متحقق",
+    "tier": "basic"
+  },
+  {
+    "name": "إيبارشية بورسعيد",
+    "url": "https://facebook.com/pscopts",
+    "type": "facebook",
+    "hashtag": "#إيبارشية_بورسعيد",
+    "note": "صفحة الإيبارشية الرسمية — زيارات الراعي، رسامات وتدشينات، بيانات ومناسبات — اتفحصت — بوست بدون نص مقروء",
+    "tier": "basic"
+  },
+  {
+    "name": "إيبارشية الزقازيق ومنيا القمح",
+    "url": "https://facebook.com/zmcoptic",
+    "type": "facebook",
+    "hashtag": "#إيبارشية_الزقازيق_ومنيا_القمح",
+    "note": "صفحة الإيبارشية الرسمية — زيارات الراعي، رسامات وتدشينات، بيانات ومناسبات — اتفحصت ومفيش جديد",
+    "tier": "basic"
+  },
+  {
+    "name": "إيبارشية الوادي الجديد والواحات",
+    "url": "https://facebook.com/wadydiocesemediacenter",
+    "type": "facebook",
+    "hashtag": "#إيبارشية_الوادي_الجديد_والواحات",
+    "note": "صفحة الإيبارشية الرسمية — زيارات الراعي، رسامات وتدشينات، بيانات ومناسبات — اتفحصت ومفيش جديد",
+    "tier": "basic"
+  },
+  {
+    "name": "إيبارشية البحر الأحمر",
+    "url": "https://facebook.com/copticorthodoxredseaofficial",
+    "type": "facebook",
+    "hashtag": "#إيبارشية_البحر_الأحمر",
+    "note": "صفحة الإيبارشية الرسمية — زيارات الراعي، رسامات وتدشينات، بيانات ومناسبات — خبر متحقق",
+    "tier": "basic"
+  },
+  {
+    "name": "إيبارشية إسنا وأرمنت",
+    "url": "https://facebook.com/copticesna",
+    "type": "facebook",
+    "hashtag": "#إيبارشية_إسنا_وأرمنت",
+    "note": "صفحة الإيبارشية الرسمية — زيارات الراعي، رسامات وتدشينات، بيانات ومناسبات — خبر متحقق",
+    "tier": "basic"
+  },
+  {
+    "name": "إيبارشية قنا وقفط",
+    "url": "https://facebook.com/kenametro",
+    "type": "facebook",
+    "hashtag": "#إيبارشية_قنا_وقفط",
+    "note": "صفحة الإيبارشية الرسمية — زيارات الراعي، رسامات وتدشينات، بيانات ومناسبات — اتفحصت ومفيش جديد",
+    "tier": "basic"
+  },
+  {
+    "name": "إيبارشية نقادة وقوص",
+    "url": "https://facebook.com/copticnaqus",
+    "type": "facebook",
+    "hashtag": "#إيبارشية_نقادة_وقوص",
+    "note": "صفحة الإيبارشية الرسمية — زيارات الراعي، رسامات وتدشينات، بيانات ومناسبات — اتفحصت ومفيش جديد",
+    "tier": "basic"
+  },
+  {
+    "name": "إيبارشية دشنا",
+    "url": "https://facebook.com/dishnacopticchurch",
+    "type": "facebook",
+    "hashtag": "#إيبارشية_دشنا",
+    "note": "صفحة الإيبارشية الرسمية — زيارات الراعي، رسامات وتدشينات، بيانات ومناسبات — مش متحقق — محجوب",
+    "tier": "basic",
+    "available": false
+  },
+  {
+    "name": "إيبارشية نجع حمادي",
+    "url": "https://facebook.com/avabedaba",
+    "type": "facebook",
+    "hashtag": "#إيبارشية_نجع_حمادي",
+    "note": "صفحة الإيبارشية الرسمية — زيارات الراعي، رسامات وتدشينات، بيانات ومناسبات — اتفحصت ومفيش جديد",
+    "tier": "basic"
+  },
+  {
+    "name": "إيبارشية البلينا وبرديس",
+    "url": "https://facebook.com/akhbar.anba.wisa",
+    "type": "facebook",
+    "hashtag": "#إيبارشية_البلينا_وبرديس",
+    "note": "صفحة الإيبارشية الرسمية — زيارات الراعي، رسامات وتدشينات، بيانات ومناسبات — اتفحصت ومفيش جديد",
+    "tier": "basic"
+  },
+  {
+    "name": "إيبارشية أخميم وساقلته",
+    "url": "https://facebook.com/motranit.akhmem",
+    "type": "facebook",
+    "hashtag": "#إيبارشية_أخميم_وساقلته",
+    "note": "صفحة الإيبارشية الرسمية — زيارات الراعي، رسامات وتدشينات، بيانات ومناسبات — مش متحقق — محتوى مش متاح",
+    "tier": "basic",
+    "available": false
+  },
+  {
+    "name": "إيبارشية سوهاج والمنشأة والمراغة",
+    "url": "https://facebook.com/mutrania.sohag",
+    "type": "facebook",
+    "hashtag": "#إيبارشية_سوهاج_والمنشأة_والمراغة",
+    "note": "صفحة الإيبارشية الرسمية — زيارات الراعي، رسامات وتدشينات، بيانات ومناسبات — اتفحصت ومفيش جديد",
+    "tier": "basic"
+  },
+  {
+    "name": "إيبارشية جرجا",
+    "url": "https://facebook.com/girgadiocese",
+    "type": "facebook",
+    "hashtag": "#إيبارشية_جرجا",
+    "note": "صفحة الإيبارشية الرسمية — زيارات الراعي، رسامات وتدشينات، بيانات ومناسبات — مش متحقق — محتوى مش متاح",
+    "tier": "basic",
+    "available": false
+  },
+  {
+    "name": "إيبارشية طما",
+    "url": "https://facebook.com/motraneittema",
+    "type": "facebook",
+    "hashtag": "#إيبارشية_طما",
+    "note": "صفحة الإيبارشية الرسمية — زيارات الراعي، رسامات وتدشينات، بيانات ومناسبات — اتفحصت ومفيش جديد",
+    "tier": "basic"
+  },
+  {
+    "name": "إيبارشية أبو تيج وصدفا والغنايم",
+    "url": "https://facebook.com/%D8%A7%D9%84%D9%85%D8%B1%D9%83%D8%B2-%D8%A7%D9%84%D8%A7%D8%B9%D9%84%D8%A7%D9%85%D9%89-%D9%84%D8%A7%D9%8A%D8%A8%D8%A7%D8%B1%D8%B4%D9%8A%D8%A9-%D8%A7%D8%A8%D9%88%D8%AA%D9%8A%D8%AC-%D9%88%D8%B5%D8%AF%D9%81%D8%A7-%D9%88%D8%A7%D9%84%D8%BA%D9%86%D8%A7%D9%8A%D9%85-290103198358103",
+    "type": "facebook",
+    "hashtag": "#إيبارشية_أبو_تيج_وصدفا_والغنايم",
+    "note": "صفحة الإيبارشية الرسمية — زيارات الراعي، رسامات وتدشينات، بيانات ومناسبات — خبر متحقق",
+    "tier": "basic"
+  },
+  {
+    "name": "إيبارشية أسيوط وساحل سليم والبداري",
+    "url": "https://facebook.com/coptic.media.center.assiut",
+    "type": "facebook",
+    "hashtag": "#إيبارشية_أسيوط_وساحل_سليم_والبداري",
+    "note": "صفحة الإيبارشية الرسمية — زيارات الراعي، رسامات وتدشينات، بيانات ومناسبات — خبر متحقق",
+    "tier": "basic"
+  },
+  {
+    "name": "إيبارشية أبنوب والفتح وأسيوط الجديدة",
+    "url": "https://facebook.com/copticsp",
+    "type": "facebook",
+    "hashtag": "#إيبارشية_أبنوب_والفتح_وأسيوط_الجديدة",
+    "note": "صفحة الإيبارشية الرسمية — زيارات الراعي، رسامات وتدشينات، بيانات ومناسبات — مش متحقق — محتاج فحص",
+    "tier": "basic"
+  },
+  {
+    "name": "إيبارشية ديروط وصنبو",
+    "url": "https://facebook.com/dairoutdiocese",
+    "type": "facebook",
+    "hashtag": "#إيبارشية_ديروط_وصنبو",
+    "note": "صفحة الإيبارشية الرسمية — زيارات الراعي، رسامات وتدشينات، بيانات ومناسبات — اتفحصت ومفيش جديد",
+    "tier": "basic"
+  },
+  {
+    "name": "إيبارشية القوصية ومير",
+    "url": "https://facebook.com/bishqussia",
+    "type": "facebook",
+    "hashtag": "#إيبارشية_القوصية_ومير",
+    "note": "صفحة الإيبارشية الرسمية — زيارات الراعي، رسامات وتدشينات، بيانات ومناسبات — اتفحصت ومفيش جديد",
+    "tier": "basic"
+  },
+  {
+    "name": "إيبارشية دير المحرق",
+    "url": "https://facebook.com/dermoharak",
+    "type": "facebook",
+    "hashtag": "#إيبارشية_دير_المحرق",
+    "note": "صفحة إيبارشية الدير الرسمية — أخبار الدير والإيبارشية — اتفحصت ومفيش جديد",
+    "tier": "basic"
+  },
+  {
+    "name": "إيبارشية ملوي وأنصنا والأشمونين",
+    "url": "https://facebook.com/avva.demetrious",
+    "type": "facebook",
+    "hashtag": "#إيبارشية_ملوي_وأنصنا_والأشمونين",
+    "note": "صفحة الإيبارشية الرسمية — زيارات الراعي، رسامات وتدشينات، بيانات ومناسبات — اتفحصت — بوست بدون نص مقروء",
+    "tier": "basic"
+  },
+  {
+    "name": "إيبارشية أبو قرقاص",
+    "url": "https://facebook.com/bishopphilopateer",
+    "type": "facebook",
+    "hashtag": "#إيبارشية_أبو_قرقاص",
+    "note": "صفحة الإيبارشية الرسمية — زيارات الراعي، رسامات وتدشينات، بيانات ومناسبات — اتفحصت — بوست بدون نص مقروء",
+    "tier": "basic"
+  },
+  {
+    "name": "إيبارشية سمالوط وطحا",
+    "url": "https://facebook.com/samaloutdiocese",
+    "type": "facebook",
+    "hashtag": "#إيبارشية_سمالوط_وطحا",
+    "note": "صفحة الإيبارشية الرسمية — زيارات الراعي، رسامات وتدشينات، بيانات ومناسبات — اتفحصت ومفيش جديد",
+    "tier": "basic"
+  },
+  {
+    "name": "إيبارشية مغاغة والعدوة",
+    "url": "https://facebook.com/maghaghadiocese",
+    "type": "facebook",
+    "hashtag": "#إيبارشية_مغاغة_والعدوة",
+    "note": "صفحة الإيبارشية الرسمية — زيارات الراعي، رسامات وتدشينات، بيانات ومناسبات — اتفحصت ومفيش جديد",
+    "tier": "basic"
+  },
+  {
+    "name": "إيبارشية بني مزار والبهنسا",
+    "url": "https://facebook.com/bishopric.banemazar.bhnsa",
+    "type": "facebook",
+    "hashtag": "#إيبارشية_بني_مزار_والبهنسا",
+    "note": "صفحة الإيبارشية الرسمية — زيارات الراعي، رسامات وتدشينات، بيانات ومناسبات — اتفحصت ومفيش جديد",
+    "tier": "basic"
+  },
+  {
+    "name": "إيبارشية بني سويف",
+    "url": "https://facebook.com/%D8%A7%D9%84%D8%B5%D9%81%D8%AD%D8%A9-%D8%A7%D9%84%D8%B1%D8%B3%D9%85%D9%8A%D8%A9-%D9%84%D8%A5%D9%8A%D8%A8%D8%A7%D8%B1%D8%B4%D9%8A%D8%A9-%D8%A8%D9%86%D9%8A-%D8%B3%D9%88%D9%8A%D9%81-%D9%84%D9%84%D8%A3%D9%82%D8%A8%D8%A7%D8%B7-%D8%A7%D9%84%D8%A3%D8%B1%D8%AB%D9%88%D8%B0%D9%83%D8%B3-1304570452893878",
+    "type": "facebook",
+    "hashtag": "#إيبارشية_بني_سويف",
+    "note": "صفحة الإيبارشية الرسمية — زيارات الراعي، رسامات وتدشينات، بيانات ومناسبات — اتفحصت — بوست بدون نص مقروء",
+    "tier": "basic"
+  },
+  {
+    "name": "إيبارشية ببا والفشن وسمسطا",
+    "url": "https://facebook.com/copticsbeba",
+    "type": "facebook",
+    "hashtag": "#إيبارشية_ببا_والفشن_وسمسطا",
+    "note": "صفحة الإيبارشية الرسمية — زيارات الراعي، رسامات وتدشينات، بيانات ومناسبات — اتفحصت — بوست بدون نص مقروء",
+    "tier": "basic"
+  },
+  {
+    "name": "إيبارشية شبرا الخيمة",
+    "url": "https://facebook.com/icskd",
+    "type": "facebook",
+    "hashtag": "#إيبارشية_شبرا_الخيمة",
+    "note": "صفحة الإيبارشية الرسمية — زيارات الراعي، رسامات وتدشينات، بيانات ومناسبات — اتفحصت ومفيش جديد",
+    "tier": "basic"
+  },
+  {
+    "name": "إيبارشية شبين القناطر",
+    "url": "https://facebook.com/bishopnofer",
+    "type": "facebook",
+    "hashtag": "#إيبارشية_شبين_القناطر",
+    "note": "صفحة الإيبارشية الرسمية — زيارات الراعي، رسامات وتدشينات، بيانات ومناسبات — مش متحقق — محتوى مش متاح",
+    "tier": "basic",
+    "available": false
+  },
+  {
+    "name": "إيبارشية وسط الجيزة",
+    "url": "https://facebook.com/giza.news",
+    "type": "facebook",
+    "hashtag": "#إيبارشية_وسط_الجيزة",
+    "note": "صفحة الإيبارشية الرسمية — زيارات الراعي، رسامات وتدشينات، بيانات ومناسبات — اتفحصت ومفيش جديد",
+    "tier": "basic"
+  },
+  {
+    "name": "إيبارشية أطفيح",
+    "url": "https://facebook.com/atfehdioceseofficialpage",
+    "type": "facebook",
+    "hashtag": "#إيبارشية_أطفيح",
+    "note": "صفحة الإيبارشية الرسمية — زيارات الراعي، رسامات وتدشينات، بيانات ومناسبات — اتفحصت — بوست بدون نص مقروء",
+    "tier": "basic"
+  },
+  {
+    "name": "إيبارشية 6 أكتوبر وأوسيم",
+    "url": "https://facebook.com/october.awseem.off.page",
+    "type": "facebook",
+    "hashtag": "#إيبارشية_6_أكتوبر_وأوسيم",
+    "note": "صفحة الإيبارشية الرسمية — زيارات الراعي، رسامات وتدشينات، بيانات ومناسبات — اتفحصت ومفيش جديد",
+    "tier": "basic"
+  },
+  {
+    "name": "إيبارشية برج العرب والعامرية",
+    "url": "https://facebook.com/ebrashya.burgalarb.alamryia",
+    "type": "facebook",
+    "hashtag": "#إيبارشية_برج_العرب_والعامرية",
+    "note": "صفحة الإيبارشية الرسمية — زيارات الراعي، رسامات وتدشينات، بيانات ومناسبات — اتفحصت ومفيش جديد",
+    "tier": "basic"
+  },
+  {
+    "name": "كنائس وسط القاهرة",
+    "url": "https://facebook.com/cairodchurch",
+    "type": "facebook",
+    "hashtag": "#كنائس_وسط_القاهرة",
+    "note": "صفحة قطاع كنائس رسمية — أنشطة وزيارات وبيانات القطاع — خبر متحقق",
+    "tier": "basic"
+  },
+  {
+    "name": "كنائس شرق السكة الحديد",
+    "url": "https://facebook.com/anba.martyros.1",
+    "type": "facebook",
+    "hashtag": "#كنائس_شرق_السكة_الحديد",
+    "note": "صفحة قطاع كنائس رسمية — أنشطة وزيارات وبيانات القطاع — خبر متحقق",
+    "tier": "basic"
+  },
+  {
+    "name": "كنائس شبرا الشمالية",
+    "url": "https://facebook.com/nschurches",
+    "type": "facebook",
+    "hashtag": "#كنائس_شبرا_الشمالية",
+    "note": "صفحة قطاع كنائس رسمية — أنشطة وزيارات وبيانات القطاع — مش متحقق — محتاج فحص",
+    "tier": "basic"
+  },
+  {
+    "name": "كنائس منطقة القبة",
+    "url": "https://facebook.com/thechurchesofkobbaterritory",
+    "type": "facebook",
+    "hashtag": "#كنائس_منطقة_القبة",
+    "note": "صفحة قطاع كنائس رسمية — أنشطة وزيارات وبيانات القطاع — مش متحقق — محتوى مش متاح",
+    "tier": "basic",
+    "available": false
+  },
+  {
+    "name": "كنائس المنتزة بالإسكندرية",
+    "url": "https://facebook.com/st.mark.alexandria",
+    "type": "facebook",
+    "hashtag": "#كنائس_المنتزة_بالإسكندرية",
+    "note": "صفحة قطاع كنائس رسمية — أنشطة وزيارات وبيانات القطاع — اتفحصت ومفيش جديد",
+    "tier": "basic"
+  },
+  {
+    "name": "كنائس وسط الإسكندرية",
+    "url": "https://facebook.com/st.mark.alexandria",
+    "type": "facebook",
+    "hashtag": "#كنائس_وسط_الإسكندرية",
+    "note": "صفحة قطاع كنائس رسمية — أنشطة وزيارات وبيانات القطاع — خبر متحقق",
+    "tier": "basic",
+    "dupe": true
+  },
+  {
+    "name": "إيبارشية لوس انجلوس وجنوب كاليفورنيا وهاواي",
+    "url": "https://facebook.com/lacopts",
+    "type": "facebook",
+    "hashtag": "#إيبارشية_لوس_انجلوس_وجنوب_كاليفورنيا_وهاواي",
+    "note": "صفحة الإيبارشية الرسمية في المهجر — أخبار الراعي والخدمة والبيانات — اتفحصت ومفيش جديد",
+    "tier": "basic"
+  },
+  {
+    "name": "إيبارشية تورينو وروما ايطاليا",
+    "url": "https://facebook.com/dcotorinoroma",
+    "type": "facebook",
+    "hashtag": "#إيبارشية_تورينو_وروما_ايطاليا",
+    "note": "صفحة الإيبارشية الرسمية في المهجر — أخبار الراعي والخدمة والبيانات — اتفحصت — بوست بدون نص مقروء",
+    "tier": "basic"
+  },
+  {
+    "name": "إيبارشية النمسا والقطاع الألماني بسويسرا",
+    "url": "https://facebook.com/kopten.at",
+    "type": "facebook",
+    "hashtag": "#إيبارشية_النمسا_والقطاع_الألماني_بسويسرا",
+    "note": "صفحة الإيبارشية الرسمية في المهجر — أخبار الراعي والخدمة والبيانات — اتفحصت ومفيش جديد",
+    "tier": "basic"
+  },
+  {
+    "name": "إيبارشية الدول الاسكندنافية",
+    "url": "https://facebook.com/scandcopts",
+    "type": "facebook",
+    "hashtag": "#إيبارشية_الدول_الاسكندنافية",
+    "note": "صفحة الإيبارشية الرسمية في المهجر — أخبار الراعي والخدمة والبيانات — اتفحصت ومفيش جديد",
+    "tier": "basic"
+  },
+  {
+    "name": "إيبارشية بوليفيا",
+    "url": "https://facebook.com/orthodoxbolivia",
+    "type": "facebook",
+    "hashtag": "#إيبارشية_بوليفيا",
+    "note": "صفحة الإيبارشية الرسمية في المهجر — أخبار الراعي والخدمة والبيانات — اتفحصت — بوست بدون نص مقروء",
+    "tier": "basic"
+  },
+  {
+    "name": "إيبارشية سويسرا الفرنسية وجنوب فرنسا",
+    "url": "https://facebook.com/eglisecopte.ch",
+    "type": "facebook",
+    "hashtag": "#إيبارشية_سويسرا_الفرنسية_وجنوب_فرنسا",
+    "note": "صفحة الإيبارشية الرسمية في المهجر — أخبار الراعي والخدمة والبيانات — اتفحصت ومفيش جديد",
+    "tier": "basic"
+  },
+  {
+    "name": "إيبارشية بنسلفانيا وديلاوير وميريلاند وويست فيرجينيا",
+    "url": "https://facebook.com/diocesesofpennsylvania",
+    "type": "facebook",
+    "hashtag": "#إيبارشية_بنسلفانيا_وديلاوير_وميريلاند_وويست_فيرجينيا",
+    "note": "صفحة الإيبارشية الرسمية في المهجر — أخبار الراعي والخدمة والبيانات — اتفحصت — بوست بدون نص مقروء",
+    "tier": "basic"
+  },
+  {
+    "name": "إيبارشية نورث وساوث كارولينا وكنتاكي",
+    "url": "https://facebook.com/carolinadiocese",
+    "type": "facebook",
+    "hashtag": "#إيبارشية_نورث_وساوث_كارولينا_وكنتاكي",
+    "note": "صفحة الإيبارشية الرسمية في المهجر — أخبار الراعي والخدمة والبيانات — اتفحصت ومفيش جديد",
+    "tier": "basic"
+  },
+  {
+    "name": "إيبارشية أوهايو وميتشيجان وإنديانا",
+    "url": "https://facebook.com/omicopts",
+    "type": "facebook",
+    "hashtag": "#إيبارشية_أوهايو_وميتشيجان_وإنديانا",
+    "note": "صفحة الإيبارشية الرسمية في المهجر — أخبار الراعي والخدمة والبيانات — اتفحصت ومفيش جديد",
+    "tier": "basic"
+  },
+  {
+    "name": "إيبارشية أوتاوا ومونرتيال وشرق كندا",
+    "url": "https://facebook.com/eccopts",
+    "type": "facebook",
+    "hashtag": "#إيبارشية_أوتاوا_ومونرتيال_وشرق_كندا",
+    "note": "صفحة الإيبارشية الرسمية في المهجر — أخبار الراعي والخدمة والبيانات — اتفحصت ومفيش جديد",
+    "tier": "basic"
+  },
+  {
+    "name": "إيبارشية نيوجيرسي وأمريكا الشمالية",
+    "url": "https://facebook.com/copticarchna",
+    "type": "facebook",
+    "hashtag": "#إيبارشية_نيوجيرسي_وأمريكا_الشمالية",
+    "note": "صفحة الإيبارشية الرسمية في المهجر — أخبار الراعي والخدمة والبيانات — اتفحصت ومفيش جديد",
+    "tier": "basic"
+  },
+  {
+    "name": "الموقع الرسمي للكنيسة القبطية الأرثوذكسية — الأخبار اليومية",
+    "url": "https://copticorthodox.church/ar/news/",
+    "type": "site",
+    "hashtag": "#الكنيسة_القبطية",
+    "note": "أخبار البطريركية الرسمية: لقاءات البابا، قرارات، رسامات، تدشينات، بيانات — المصدر الأساسي (السايت ماب محمي)",
+    "tier": "basic"
+  },
+  {
+    "name": "دليل الإيبارشيات الرسمي",
+    "url": "https://copticorthodox.church/en/dioceses/",
+    "type": "site",
+    "hashtag": "#الإيبارشيات",
+    "note": "المرجع الرسمي لأسماء الإيبارشيات ورعاتها (مش أخبار)",
+    "tier": "basic"
+  },
+  {
+    "name": "قناة CTV على تيليجرام",
+    "url": "https://t.me/s/ctv_egypt",
+    "type": "telegram",
+    "hashtag": "#CTV",
+    "note": "بث ومقابلات وبرامج وأحيانًا أخبار كنسية",
+    "tier": "basic"
+  },
+  {
+    "name": "قناة مي سات على تيليجرام",
+    "url": "https://t.me/s/MesatOfficial",
+    "type": "telegram",
+    "hashtag": "#مي_سات",
+    "note": "بث الصلوات والتسابيح والعظات الأسبوعية",
+    "tier": "basic"
+  },
+  {
+    "name": "يوتيوب — إيبارشية المنصورة",
+    "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCYli67capfng5EBaa0oABLQ",
+    "type": "youtube",
+    "hashtag": "#إيبارشية_المنصورة",
+    "note": "قداسات ومناسبات الإيبارشية (فيديو RSS)",
+    "tier": "basic"
+  },
+  {
+    "name": "يوتيوب — إيبارشية قنا",
+    "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UChC_xA_AJW9RF1fXai_Z-Bg",
+    "type": "youtube",
+    "hashtag": "#إيبارشية_قنا",
+    "note": "قداسات ومناسبات الإيبارشية (فيديو RSS)",
+    "tier": "basic"
+  },
+  {
+    "name": "يوتيوب — إيبارشية باريس",
+    "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UChakWkDk18Ip1iN2qv2bCfQ",
+    "type": "youtube",
+    "hashtag": "#إيبارشية_باريس",
+    "note": "أنشطة الإيبارشية في المهجر (فيديو RSS)",
+    "tier": "basic"
+  },
+  {
+    "name": "يوتيوب — إيبارشية لندن",
+    "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCfg5O5z81r3c_DIAarKf0JQ",
+    "type": "youtube",
+    "hashtag": "#إيبارشية_لندن",
+    "note": "أنشطة الإيبارشية في المهجر (فيديو RSS)",
+    "tier": "basic"
+  },
+  {
+    "name": "يوتيوب — إيبارشية دشنا",
+    "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCAe6sIXDHwZHJFSayO1gYdA",
+    "type": "youtube",
+    "hashtag": "#إيبارشية_دشنا",
+    "note": "أنشطة الإيبارشية (فيديو RSS)",
+    "tier": "basic"
+  },
+  {
+    "name": "يوتيوب — إيبارشية جنوب الولايات المتحدة",
+    "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCJ4JXq5FoWke8LZ6BnRsbrQ",
+    "type": "youtube",
+    "hashtag": "#إيبارشية_جنوب_أمريكا",
+    "note": "أنشطة الإيبارشية في المهجر (فيديو RSS)",
+    "tier": "basic"
+  },
+  {
+    "name": "يوتيوب — الكرسي الأورشليمي",
+    "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCSTjZGX8r8O-kSi_LwBf2PA",
+    "type": "youtube",
+    "hashtag": "#الكرسي_الأورشليمي",
+    "note": "أنشطة الكرسي (فيديو RSS)",
+    "tier": "basic"
+  },
+  {
+    "name": "القناة الرسمية للكنيسة القبطية (يوتيوب)",
+    "url": "https://www.youtube.com/channel/UCSTjZGX8r8O-kSi_LwBf2PA",
+    "type": "youtube",
+    "hashtag": "#الكنيسة_القبطية",
+    "note": "العظة الأسبوعية",
+    "tier": "basic"
+  },
+  {
+    "name": "CTV Coptic TV (يوتيوب)",
+    "url": "https://www.youtube.com/channel/UCnCuxMZGeE2KRIxUuXcNiRQ",
+    "type": "youtube",
+    "hashtag": "#CTV",
+    "note": "قناة الكنيسة التلفزيونية",
+    "tier": "basic"
+  },
+  {
+    "name": "Aghapy TV (يوتيوب)",
+    "url": "https://www.youtube.com/channel/UC97YtaFaO3lUTcG4dCmgr5Q",
+    "type": "youtube",
+    "hashtag": "#أغابي",
+    "note": "قناة أغابي",
+    "tier": "basic"
+  },
+  {
+    "name": "Koogi TV (يوتيوب)",
+    "url": "https://www.youtube.com/channel/UCnrQkTHL-J97r_ggZ2LyTTA",
+    "type": "youtube",
+    "hashtag": "#كوجي",
+    "note": "قناة كوجي",
+    "tier": "basic"
+  },
+  {
+    "name": "وطني",
+    "url": "https://www.wataninet.com/",
+    "type": "site",
+    "hashtag": "#وطني",
+    "note": "صحافة قبطية يومية",
+    "tier": "basic"
+  },
+  {
+    "name": "الأقباط متحدون",
+    "url": "https://www.copts-united.com/",
+    "type": "site",
+    "hashtag": "#الأقباط_متحدون",
+    "note": "بيانات وأخبار الإيبارشيات والأديرة — بعض المقالات مش بتترندر",
+    "tier": "basic"
+  },
+  {
+    "name": "البوابة نيوز",
+    "url": "https://www.albawabhnews.com/category/16",
+    "type": "site",
+    "hashtag": "#البوابة_نيوز",
+    "note": "صحافة قبطية",
+    "tier": "secondary"
+  },
+  {
+    "name": "اليوم السابع",
+    "url": "https://www.youm7.com/",
+    "type": "site",
+    "hashtag": "#اليوم_السابع",
+    "note": "صحافة قبطية",
+    "tier": "secondary"
+  },
+  {
+    "name": "الوفد",
+    "url": "https://www.alwafd.news/",
+    "type": "site",
+    "hashtag": "#الوفد",
+    "note": "صحافة قبطية",
+    "tier": "secondary"
+  },
+  {
+    "name": "مبتدا",
+    "url": "https://www.mobtada.com/",
+    "type": "site",
+    "hashtag": "#مبتدا",
+    "note": "صحافة قبطية",
+    "tier": "secondary"
+  },
+  {
+    "name": "القاهرة مباشر",
+    "url": "https://www.cairomubasher.com/",
+    "type": "site",
+    "hashtag": "#القاهرة_مباشر",
+    "note": "صحافة قبطية",
+    "tier": "secondary"
+  },
+  {
+    "name": "فيتوجيت",
+    "url": "https://www.vetogate.com/",
+    "type": "site",
+    "hashtag": "#فيتوجيت",
+    "note": "صحافة قبطية",
+    "tier": "secondary"
+  },
+  {
+    "name": "المصري اليوم",
+    "url": "https://www.almasryalyoum.com/",
+    "type": "site",
+    "hashtag": "#المصري_اليوم",
+    "note": "صحافة قبطية",
+    "tier": "secondary"
+  },
+  {
+    "name": "الأقباط اليوم",
+    "url": "https://www.coptstoday.com/",
+    "type": "site",
+    "hashtag": "#الأقباط_اليوم",
+    "note": "صحافة قبطية",
+    "tier": "secondary"
+  },
+  {
+    "name": "صدى البلد",
+    "url": "https://www.elbalad.news/",
+    "type": "site",
+    "hashtag": "#صدى_البلد",
+    "note": "صحافة قبطية",
+    "tier": "secondary"
+  },
+  {
+    "name": "الوطن",
+    "url": "https://www.elwatannews.com",
+    "type": "site",
+    "hashtag": "#الوطن",
+    "note": "صحافة قبطية",
+    "tier": "secondary"
+  }
+]
