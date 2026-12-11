@@ -1113,7 +1113,7 @@
     if (!d0) return Promise.resolve(d0);
     if (!issuePages || (d0.pages && d0.pages.length === issuePages)) return Promise.resolve(d0);
     if (!opt.sync) return Promise.resolve(repageDoc(d0, issuePages));
-    return fetch('sync/' + opt.sync + '.json?v=242')
+    return fetch('sync/' + opt.sync + '.json?v=243')
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (sd) {
         if (sd && sd.pages && sd.pages.length === issuePages) return alignBySync(d0, sd);
@@ -1255,8 +1255,21 @@
         }
       }).catch(function () {});
     }
-    pdfLoading = pdfBytes(doc.pdf)
-      .then(function (buf) { return pdfjsLib.getDocument({ data: buf, disableFontFace: true }).promise; })
+    /* الملفات الكبيرة بتتقرا بالـrange: pdf.js بيجيب أجزاء الصفحات اللي بتتقرا بس */
+    var BIG = 8 * 1048576;
+    var headLen = function () {
+      return fetch(doc.pdf, { method: 'HEAD', cache: 'no-store' })
+        .then(function (r) { return +(r.headers.get('content-length') || 0); })
+        .catch(function () { return 0; });
+    };
+    pdfLoading = headLen().then(function (len) {
+      if (len > BIG && !known) {
+        if (pdfMsgEl) pdfMsgEl.textContent = 'بيفتح الكتاب صفحة صفحة…';
+        return pdfjsLib.getDocument({ url: doc.pdf, disableFontFace: true, disableRange: false, disableStream: false, rangeChunkSize: 262144 }).promise;
+      }
+      return pdfBytes(doc.pdf)
+        .then(function (buf) { return pdfjsLib.getDocument({ data: buf, disableFontFace: true }).promise; });
+    })
       .then(function (d) { pdfDoc = d; return d; })
       .catch(function () {
         /* لو الكاش فشل، جرّب الرابط مباشرة */
@@ -2036,7 +2049,7 @@
   }
   function applySyncSecs(opt) {
     var id = opt.id;
-    fetch('sync/' + opt.sync + '.json?v=242')
+    fetch('sync/' + opt.sync + '.json?v=243')
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (sd) {
         if (!sd || !sd.sections || !sd.sections.length) return;
@@ -2313,7 +2326,7 @@
     var secsEl = box.querySelector('#rSecs');
     secsEl.hidden = false;
     if (modeBtn) modeBtn.hidden = false;
-    fetch('sync/' + opt.sync + '.json?v=242')
+    fetch('sync/' + opt.sync + '.json?v=243')
       .then(function (r) { if (!r.ok) throw new Error('no sync'); return r.json(); })
       .then(function (d) {
         d.pdf = opt.pdf || '';
