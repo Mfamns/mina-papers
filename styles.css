@@ -1140,3 +1140,11 @@ body.has-tabs{padding-bottom:118px}
 .ptr.armed{border-color:#E9C27A;color:#F7EEDD}
 .ptri{width:12px;height:12px;border-radius:50%;border:2px solid rgba(216,178,106,.35);border-top-color:#E9C27A;flex:0 0 auto}
 .ptr.busy .ptri{animation:spin 800ms linear infinite}
+
+/* رد «اسأل هنا» منسّق: عناوين ونقط RTL */
+.aitext{display:block;font-size:14px;color:#F1E7D6;line-height:1.95;max-height:46vh;overflow:auto}
+.aitext .aih{display:block;font-size:14.5px;color:#F0D9A8;margin:8px 0 4px;font-weight:700}
+.aitext .aip{display:block;margin:0 0 6px}
+.aitext .aibul{display:inline-block;min-width:16px;color:#E9C27A;font-weight:700}
+.aitext .ain{min-width:20px}
+.aitext .aili{display:inline}

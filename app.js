@@ -432,7 +432,15 @@
   /* ---------- «اسأل هنا»: رد فوري جوه البرنامج عن طريق Pollinations (مجاني، من غير مفتاح) ---------- */
   var AI_QA = 'ai_qa', AI_BUSY = false, AI_ABORT = null;
   var AI_API = 'https://text.pollinations.ai/openai';
-  var AI_SYS = 'انت مساعد مصري بيرد بالعربي المصري البسيط. ردّك يكون مختصر ومفيد، من غير مقدمات ولا حشو، وبجُمل قصيرة.';
+  var AI_SYS = [
+    'انت مساعد مصري بيرد بالعربي المصري البسيط، وبتحترم التسمية القبطية الأرثوذكسية في أي كلام ديني أو تاريخي.',
+    'قواعد الأسماء (إلزامية):',
+    '- يوحنا المعمدان أو القديس يوحنا المعمدان. ممنوع تمامًا: «النبي يحيى» أو «يحيى».',
+    '- السيد المسيح أو ربنا يسوع المسيح. ممنوع تمامًا: «النبي عيسى» أو «عيسى».',
+    '- السيدة العذراء مريم، القديسة إليصابات، القديس بولس الرسول، القديس أثناسيوس الرسولي... وهكذا لكل الأسماء.',
+    '- ممنوع أي لقب أو صياغة إسلامية (النبي فلان، صلى الله عليه، عليه السلام، الرسول بمعنى النبي محمد).',
+    'قواعد الشكل: ردّك منسّق بسطور قصيرة؛ استخدم عناوين قصيرة تبدأ بـ«## »، ونقط تبدأ بـ«- »، وتشديد بـ**كده** لما تحتاج. ممنوع جداول، وممنوع مقدمات أو اعتذارات، وابدأ بالإجابة على طول.'
+  ].join('\n');
   function aiQaLoad() { try { var a = JSON.parse(localStorage.getItem(AI_QA) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
   function aiQaSave(q, a) {
     try {
@@ -442,6 +450,25 @@
     } catch (e) {}
   }
   function aiAnsBox() { return $('#aiAns'); }
+  function aiFmt(txt) {
+    var s = esc(String(txt || ''));
+    var lines = s.split(/\n+/), out = [];
+    lines.forEach(function (ln) {
+      var t = ln.replace(/^\s+|\s+$/g, '');
+      if (!t) return;
+      var h = t.match(/^#{1,4}\s*(.+)$/);
+      if (h) { out.push('<b class="aih">' + aiInl(h[1]) + '</b>'); return; }
+      var b = t.match(/^[-*•]\s*(.+)$/);
+      if (b) { out.push('<span class="aibul">•</span><span class="aili">' + aiInl(b[1]) + '</span>'); return; }
+      var n = t.match(/^(\d{1,2})[.)]\s*(.+)$/);
+      if (n) { out.push('<span class="aibul ain">' + n[1] + '.</span><span class="aili">' + aiInl(n[2]) + '</span>'); return; }
+      out.push('<span class="aip">' + aiInl(t) + '</span>');
+    });
+    return out.join('');
+  }
+  function aiInl(s) {
+    return s.replace(/\*\*([^*]{1,120})\*\*/g, '<b>$1</b>').replace(/`([^`]{1,120})`/g, '<b>$1</b>');
+  }
   function aiAnsPaint(q, state, body) {
     var box = aiAnsBox(); if (!box) return;
     box.hidden = false;
@@ -459,7 +486,7 @@
       return;
     }
     box.innerHTML = '<article class="aicard aiaskcard">' + head +
-      '<div class="aitext">' + esc(body) + '</div>' +
+      '<div class="aitext">' + aiFmt(body) + '</div>' +
       '<div class="aibtns"><button type="button" class="aigoc" id="aiCopyAns">انسخ الرد</button>' +
       '<button type="button" class="aigoc" id="aiHide">اقفل</button></div></article>';
   }
@@ -2053,14 +2080,20 @@
     $('#lastList').innerHTML = html;
     $('#lastCount').textContent = ar(list.length) + ' عدد';
   }
+  function closeViews(keep) {
+    ['tlView', 'tlPost', 'vgView', 'lastView', 'aiPage', 'rdPage'].forEach(function (id) {
+      if (id === keep) return;
+      var el = document.getElementById(id);
+      if (el) el.hidden = true;
+    });
+  }
   function lastOpen() {
     $('#lastView').hidden = false;
     lastRender();
     window.scrollTo(0, 0);
   }
   if ($('#tabLast')) $('#tabLast').addEventListener('click', function () {
-    $('#tlView').hidden = true; $('#tlPost').hidden = true;
-    var v = $('#vgView'); if (v) v.hidden = true;
+    closeViews('lastView');
     lastOpen();
   });
   if ($('#lastBack')) $('#lastBack').addEventListener('click', function () { $('#lastView').hidden = true; });
@@ -2076,10 +2109,10 @@
     .observe($('#lastView'), { attributes: true, attributeFilter: ['hidden'] });
 
   var tabAiB = $('#tabAi');
-  if (tabAiB) tabAiB.addEventListener('click', function () { aiOpen(); });
+  if (tabAiB) tabAiB.addEventListener('click', function () { closeViews('aiPage'); aiOpen(); });
   if ($('#aiQ')) $('#aiQ').addEventListener('input', function () { clearTimeout(window.__aiT); window.__aiT = setTimeout(aiStore, 700); });
   var tabVg = $('#tabVg');
-  if (tabVg) tabVg.addEventListener('click', function () { $('#tlView').hidden = true; $('#tlPost').hidden = true; var lv = $('#lastView'); if (lv) lv.hidden = true; vgOpen(); });
+  if (tabVg) tabVg.addEventListener('click', function () { closeViews('vgView'); vgOpen(); });
   if ($('#vgView')) new MutationObserver(tabs).observe($('#vgView'), { attributes: true, attributeFilter: ['hidden'] });
   var vgCloseBtn = $('#vgClose');
   if (vgCloseBtn) vgCloseBtn.addEventListener('click', function () { $('#vgView').hidden = true; });
@@ -2094,8 +2127,8 @@
   }
   if ($('#lastView')) new MutationObserver(tabs).observe($('#lastView'), { attributes: true, attributeFilter: ['hidden'] });
   if ($('#tlView')) new MutationObserver(tabs).observe($('#tlView'), { attributes: true, attributeFilter: ['hidden'] });
-  $('#tabTl').addEventListener('click', function () { var lv = $('#lastView'); if (lv) lv.hidden = true; tlOpen(); });
-  $('#tabPapers').addEventListener('click', function () { $('#tlView').hidden = true; $('#tlPost').hidden = true; var v=$('#vgView'); if(v) v.hidden = true; var lv2 = $('#lastView'); if (lv2) lv2.hidden = true; window.scrollTo(0, 0); });
+  $('#tabTl').addEventListener('click', function () { closeViews('tlView'); tlOpen(); });
+  $('#tabPapers').addEventListener('click', function () { closeViews(null); window.scrollTo(0, 0); });
   $('#tpBack').addEventListener('click', function () { $('#tlPost').hidden = true; });
   $('#tpShare').addEventListener('click', function () {
     if (!CURPOST) return;
