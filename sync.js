@@ -925,6 +925,7 @@
   }
   function pdfPageForTime(t) {
     var a = pdfTimes(); if (!a) return 1;
+    if (!(t > 0.6)) return 1;
     var n = 1;
     for (var i = 0; i < a.length; i++) if (t >= a[i] - 0.15) n = i + 1;
     return n;
@@ -1100,7 +1101,7 @@
       if (audio) {
         var tp = Math.max(audio.currentTime - (prefs().offset || 0), 0);
         if (audio.duration) { progFill.style.width = (tp / audio.duration * 100) + '%'; timeEl.textContent = fmt(tp); }
-        if (pdfDoc && !audio.paused && pdfTimes() && Date.now() > pdfHold && prefs().pdfAuto === true) {
+        if (pdfDoc && !audio.paused && audio.currentTime > 0.6 && pdfTimes() && Date.now() > pdfHold && prefs().pdfAuto === true) {
           var want = pdfPageForTime(tp);
           if (want !== pdfPage && !pdfBusy && Date.now() - pdfFlipAt > 1500) { pdfFlipAt = Date.now(); showPdfPage(want); }
         }
@@ -1169,6 +1170,22 @@
   function play() {
     if (!audio) return;
     if (secMode && curSec < 0) { secForPage(); return; }
+    /* لو الملف واقف على آخره من مرة سابقة: نبدأ من الأول — عشان الصفحة متقلبش لآخر العدد */
+    try {
+      var dur0 = audio.duration || 0;
+      if (dur0 && audio.currentTime >= dur0 - 2) {
+        audio.currentTime = 0;
+        if (mode === 'pdf') { pdfHold = 0; showPdfPage(1); }
+      }
+    } catch (e) {}
+    /* في وضع الـPDF: التشغيل يبدأ من أول الصفحة المعروضة، مش من مكان محفوظ في آخر العدد */
+    if (mode === 'pdf' && pdfTimes() && pdfDoc) {
+      var pn0 = pdfPage || 1;
+      var tA = pdfTimeForPage(pn0);
+      var tB = pdfTimeForPage(pn0 + 1);
+      if (!tB) tB = (audio.duration || 0) + 1;
+      if (!(audio.currentTime >= tA - 0.6 && audio.currentTime <= tB + 0.6)) { try { audio.currentTime = tA + 0.05; } catch (e) {} }
+    }
     /* التشغيل من أول القسم اللي في أول الصفحة اللي واقف عليها */
     if (timed && doc && doc.pages && doc.pages.length) {
       var t0 = pageStartTime(curPage), t1 = null;
@@ -1975,7 +1992,10 @@
       audio = document.createElement('audio');
       audio.preload = 'metadata';
       document.body.appendChild(audio);
-      audio.addEventListener('play', function () { btn.textContent = '⏸'; });
+      audio.addEventListener('play', function () {
+        btn.textContent = '⏸';
+        if (mode === 'pdf' && audio.currentTime < 1) { pdfHold = 0; if (pdfDoc) showPdfPage(1); }
+      });
       audio.addEventListener('pause', function () { btn.textContent = '▶'; });
       audio.addEventListener('ended', function () {
         btn.textContent = '▶';
