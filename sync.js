@@ -1058,35 +1058,27 @@
     for (var f2 = 0; f2 < anchors[0].i; f2++) flat[f2].page = anchors[0].page;
     var mx = 1;
     for (var k3 = 0; k3 < flat.length; k3++) { if (flat[k3].page < mx) flat[k3].page = mx; else mx = flat[k3].page; }
-    /* حدود الصفحات + تحريك لأقرب نهاية جملة */
-    var bounds = [0];
-    for (var pi = 2; pi <= N; pi++) {
-      var idx = -1;
-      for (var k4 = bounds[bounds.length - 1]; k4 < W; k4++) { if (flat[k4].page >= pi) { idx = k4; break; } }
-      bounds.push(idx < 0 ? W : idx);
+    /* حدود الصفحات من العناوين: كل صفحة تبدأ من أول عنوان تابع ليها في المزامنة */
+    var bounds = new Array(N + 1);
+    bounds[0] = 0; bounds[N] = W;
+    for (var pp = 2; pp <= N; pp++) {
+      var found = -1;
+      for (var ai2 = 0; ai2 < anchors.length; ai2++) { if (anchors[ai2].page === pp) { found = anchors[ai2].i; break; } }
+      bounds[pp - 1] = found;
     }
-    var avg = W / N, rad = Math.max(4, Math.round(avg * 0.22));
-    var isEnd = function (k) { var f3 = flat[k]; if (!f3) return false; var w = (f3.w && f3.w.w) || ''; return /[.!؟…»"”]$/.test(w) || !!f3.be; };
-    var snapped = 0, fallback = 0;
-    for (var bi = 1; bi < N; bi++) {
-      var b0 = bounds[bi], prev = bounds[bi - 1];
-      if (b0 >= W) { bounds[bi] = W; continue; }
-      if (isEnd(b0 - 1)) continue;
-      var lo = Math.max(prev + 2, b0 - rad), hi = Math.min(W - (N - bi) - 1, b0 + rad), pick = -1, bestD = 1e9;
-      for (var kk = lo; kk <= hi; kk++) {
-        if (!isEnd(kk)) continue;
-        var dist = Math.abs(kk - b0);
-        if (dist < bestD) { bestD = dist; pick = kk; }
-      }
-      if (pick > 0 && (pick - prev) >= avg * 0.45 && (W - pick) >= (N - bi) * avg * 0.45) { snapped++; bounds[bi] = pick; }
-      else fallback++;
+    for (var pq = 1; pq < N; pq++) {
+      if (bounds[pq] >= 0) continue;
+      var lo4 = pq - 1; while (lo4 > 0 && bounds[lo4] < 0) lo4--;
+      var hi5 = pq + 1; while (hi5 < N && bounds[hi5] < 0) hi5++;
+      var pa = lo4, pb = (hi5 >= N ? N : hi5);
+      var rel2 = (pq - pa) / Math.max(1, pb - pa);
+      bounds[pq] = Math.round(bounds[pa] + rel2 * (bounds[pb] - bounds[pa]));
     }
-    for (var bi2 = 1; bi2 < N; bi2++) { if (bounds[bi2] <= bounds[bi2 - 1]) bounds[bi2] = Math.min(W, bounds[bi2 - 1] + 1); }
+    var avg = W / N;
     /* مفيش صفحة فاضية ولا صفحة أقصر من ٣٠٪ من المتوسط */
-    var minSize = Math.max(1, Math.round(avg * 0.3)), fixed = 0;
+    var minSize = Math.max(1, Math.round(avg * 0.3)), fixed = 0, snapped = 0, fallback = 0;
     if (W >= N * minSize) {
       var before = bounds.slice();
-      bounds[0] = 0; bounds[N] = W;
       for (var fw = 1; fw < N; fw++) if (bounds[fw] < bounds[fw - 1] + minSize) bounds[fw] = bounds[fw - 1] + minSize;
       for (var bw = N - 1; bw >= 1; bw--) {
         var hi4 = bounds[bw + 1] - minSize;
@@ -1121,7 +1113,7 @@
     if (!d0) return Promise.resolve(d0);
     if (!issuePages || (d0.pages && d0.pages.length === issuePages)) return Promise.resolve(d0);
     if (!opt.sync) return Promise.resolve(repageDoc(d0, issuePages));
-    return fetch('sync/' + opt.sync + '.json?v=231')
+    return fetch('sync/' + opt.sync + '.json?v=232')
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (sd) {
         if (sd && sd.pages && sd.pages.length === issuePages) return alignBySync(d0, sd);
@@ -2035,7 +2027,7 @@
   }
   function applySyncSecs(opt) {
     var id = opt.id;
-    fetch('sync/' + opt.sync + '.json?v=231')
+    fetch('sync/' + opt.sync + '.json?v=232')
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (sd) {
         if (!sd || !sd.sections || !sd.sections.length) return;
@@ -2307,7 +2299,7 @@
     var secsEl = box.querySelector('#rSecs');
     secsEl.hidden = false;
     if (modeBtn) modeBtn.hidden = false;
-    fetch('sync/' + opt.sync + '.json?v=231')
+    fetch('sync/' + opt.sync + '.json?v=232')
       .then(function (r) { if (!r.ok) throw new Error('no sync'); return r.json(); })
       .then(function (d) {
         d.pdf = opt.pdf || '';
