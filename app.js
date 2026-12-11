@@ -10,7 +10,7 @@
     });
   };
 
-  if (window.pdfjsLib) { pdfjsLib.GlobalWorkerOptions.workerSrc = 'pdf.worker.min.js?v=154'; }
+  if (window.pdfjsLib) { pdfjsLib.GlobalWorkerOptions.workerSrc = 'pdf.worker.min.js?v=155'; }
 
   var DATA = { sections: [], issues: [] };
   var HOURLY_INDEX = 'docs/hourly/index.json';
@@ -80,6 +80,77 @@
       })
       .catch(function () { return []; });
   }
+  /* ---------- فهرس الأعداد من ملفات الريبو نفسها (GitHub API عام + كاش) ---------- */
+  var GH_OWNER = 'Mfamns', GH_REPO = 'mina-papers';
+  var GH_FILES = 'mina-gh-files', GH_AT = 'mina-gh-at', GH_EVERY = 10 * 60 * 1000;
+  var GH_SECS = ['daily', 'church', 'science', 'tech', 'economy', 'spiritual', 'hymn', 'culture', 'jobs'];
+  function ghCache() { try { return JSON.parse(localStorage.getItem(GH_FILES) || 'null'); } catch (e) { return null; } }
+  function ghApi(path) {
+    return fetch('https://api.github.com/repos/' + GH_OWNER + '/' + GH_REPO + '/contents/' + path + '?ref=main',
+      { headers: { Accept: 'application/vnd.github+json' } })
+      .then(function (r) { if (!r.ok) throw new Error('gh ' + r.status); return r.json(); });
+  }
+  function ghLabel(d) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(d || '');
+    if (!m) return d;
+    var dt = new Date(+m[1], +m[2] - 1, +m[3]);
+    var DAYS = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
+    var MON = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
+    var an = function (n) { return String(n).replace(/[0-9]/g, function (x) { return '٠١٢٣٤٥٦٧٨٩'[+x]; }); };
+    return DAYS[dt.getDay()] + ' ' + an(+m[3]) + ' ' + MON[+m[2] - 1] + ' ' + an(+m[1]);
+  }
+  function ghBuild() {
+    return Promise.all([ghApi(''), ghApi('text').catch(function () { return []; })]).then(function (res) {
+      var root = Array.isArray(res[0]) ? res[0] : [], txt = Array.isArray(res[1]) ? res[1] : [];
+      var has = {}, textHas = {}, best = {};
+      root.forEach(function (f) { if (f && f.name) has[f.name] = 1; });
+      txt.forEach(function (f) { if (f && f.name) textHas[f.name] = 1; });
+      Object.keys(has).forEach(function (n) {
+        var m = /^([a-z]+)-(\d{4}-\d{2}-\d{2})(.*)\.pdf$/i.exec(n);
+        if (!m || GH_SECS.indexOf(m[1].toLowerCase()) < 0) return;
+        var id = m[1].toLowerCase() + '-' + m[2], suf = m[3] || '';
+        var rank = suf === '' ? 99 : (/^-v(\d+)$/.test(suf) ? 1 + (+suf.slice(2)) : (/^-full$/.test(suf) ? 1 : 0));
+        if (!best[id] || rank > best[id].rank) best[id] = { id: id, sec: m[1].toLowerCase(), date: m[2], pdf: n, rank: rank };
+      });
+      var out = Object.keys(best).map(function (id) {
+        var b = best[id];
+        return { id: id, section: b.sec, date: b.date, pdf: b.pdf,
+          audio: has[id + '.mp3'] ? id + '.mp3' : '',
+          text: textHas[id + '.html'] ? 'text/' + id + '.html' : '' };
+      });
+      try { localStorage.setItem(GH_FILES, JSON.stringify(out)); localStorage.setItem(GH_AT, String(Date.now())); } catch (e) {}
+      return out;
+    });
+  }
+  function ghMerge(list) {
+    if (!list || !list.length) return 0;
+    DATA.issues = DATA.issues || [];
+    var by = {}, added = 0;
+    DATA.issues.forEach(function (i) { by[i.id] = i; });
+    list.forEach(function (g) {
+      var it = by[g.id];
+      if (it) {
+        if (g.pdf && it.pdf !== g.pdf && /-v\d+|-full/.test(g.pdf)) it.pdf = g.pdf;
+        if (g.audio && !it.audio) it.audio = g.audio;
+        if (g.text && !it.text) it.text = g.text;
+      } else {
+        by[g.id] = { id: g.id, section: g.section, date: g.date, label: ghLabel(g.date), title: '',
+          pdf: g.pdf, audio: g.audio, text: g.text, pages: null, fromRepo: true };
+        DATA.issues.push(by[g.id]);
+        added++;
+      }
+    });
+    if (added) { sortIssues(); render(); }
+    return added;
+  }
+  function ghSync(force) {
+    var last = 0;
+    try { last = +localStorage.getItem(GH_AT) || 0; } catch (e) {}
+    var cached = ghCache();
+    if (!force && cached && Date.now() - last < GH_EVERY) { ghMerge(cached); return; }
+    ghBuild().then(ghMerge).catch(function () { if (cached) ghMerge(cached); });
+  }
+
   function mergeHourly(list) {
     DATA.issues = (DATA.issues || []).filter(function (i) { return i.section !== HOURLY_SEC; }).concat(list || []);
     sortIssues();
@@ -361,7 +432,7 @@
       (issue.srcUpd ? '<p class="meta upd">آخر تحديث للمصدر ' + esc(issue.srcUpd) + '</p>' : '') +
       '<div class="actions">' +
       '<button class="btn primary" data-open="' + esc(issue.id) + '">اقرأ' + (isDownloaded(issue) ? ' ✓' : '') + '</button>' +
-      '<button class="btn" data-text="' + esc(issue.id) + '">نص</button>' +
+      (issue.text ? '<button class="btn" data-text="' + esc(issue.id) + '">نص</button>' : '') +
       (issue.audio ? '<button class="btn" data-sync="' + esc(issue.id) + '">اسمع واقرأ</button>' : '') +
       '</div></article>';
   }
@@ -2215,7 +2286,7 @@
       location.reload();
     });
     window.addEventListener('load', function () {
-      navigator.serviceWorker.register('sw.js?v=154').then(function (reg) {
+      navigator.serviceWorker.register('sw.js?v=155').then(function (reg) {
         swReg = reg;
         if (reg.waiting && navigator.serviceWorker.controller) { $('#updateBar').hidden = false; }
         reg.addEventListener('updatefound', function () {
@@ -2235,7 +2306,7 @@
 
 
   /* ---------- كشف النسخة الجديدة بدون ما يقفل ويفتح ---------- */
-  var APP_CACHE = 'mina-papers-v154', UPD_BUSY = false, UPD_SEEN = '';
+  var APP_CACHE = 'mina-papers-v155', UPD_BUSY = false, UPD_SEEN = '';
   function readerOpen() { var r = document.getElementById('reader'); return !!(r && !r.hidden); }
   function idleNow() { return !readerOpen() && audio.paused && !document.querySelector('.dlprog:not([hidden])'); }
   function pollVersion(fromForeground) {
@@ -2278,7 +2349,8 @@
     pauseAudio: function () { if (!audio.paused) audio.pause(); }
   };
 
-  loadData();
+  loadData().then(function () { ghSync(); });
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) ghSync(); });
 })();
 
 

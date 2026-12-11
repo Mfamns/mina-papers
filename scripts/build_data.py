@@ -97,6 +97,18 @@ def main():
     gone = [k for k in old if k not in found]
     issues.sort(key=lambda i: (i['date'], i.get('at') or ''), reverse=True)
     data['issues'] = issues
+    # «آخر تحديث» بيتحسب من أحدث عدد، مش من قيمة ثابتة
+    if issues:
+        from datetime import datetime, timezone, timedelta
+        now = datetime.now(timezone(timedelta(hours=2)))
+        newest = issues[0]['date']
+        y, m, dd = [int(x) for x in newest.split('-')]
+        stamp = '%s %s %s · %s:%s %s' % (
+            ar(dd), MONTHS[m - 1], ar(y),
+            ar(now.hour % 12 or 12), ar('%02d' % now.minute), 'ص' if now.hour < 12 else 'م')
+        data['updatedLabel'] = stamp
+        data['updated'] = now.isoformat(timespec='seconds')
+        print('updatedLabel:', stamp)
     print('أعداد على الريبو: %d | جديد: %s | اتغيّر: %s | اختفى: %s' % (len(issues), added or '-', changed or '-', gone or '-'))
     for i in issues[:4]:
         print('  %-24s pdf=%-30s صوت=%-26s نص=%s' % (i['id'], i['pdf'], i['audio'] or '—', 'نعم' if i['text'] else '—'))
