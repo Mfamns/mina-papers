@@ -1187,7 +1187,7 @@ body.has-tabs{padding-bottom:118px}
 .aiadvnote{margin:0;font-size:11.5px;color:#9C8A66;line-height:1.6}
 
 /* شات صفحة الذكاء */
-.aichat{display:flex;flex-direction:column;gap:10px;max-height:52vh;overflow:auto;-webkit-overflow-scrolling:touch;padding-inline-end:2px}
+.aichat{display:flex;flex-direction:column;gap:10px;max-height:52vh;overflow:auto;-webkit-overflow-scrolling:touch;padding-inline-end:2px;flex:0 0 auto}
 .aimsg .aimacts{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
 .aimsg .aimacts button{font-size:11.5px;padding:6px 10px;border-radius:9px;background:rgba(216,178,106,.1);color:#EBD9B4;border:1px solid rgba(216,178,106,.35)}
 #aiMic.on{background:linear-gradient(180deg,#E9C27A,#C8974A);color:#171310}
