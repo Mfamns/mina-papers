@@ -2482,6 +2482,76 @@
     if (e.target.closest('#ttOpenBtn')) { e.preventDefault(); ttFeedOpen(); return; }
     if (e.target.closest('#ttClose')) { e.preventDefault(); ttFeedClose(); return; }
   });
+  /* ---------- «أخبار الصفحات»: كروت من data/pages-feed.json ---------- */
+  var PGFEED = 'data/pages-feed.json', PG_CACHE = null, PG_AT = 0;
+  function pgTime(ts) {
+    if (!ts) return '';
+    var d = new Date(ts);
+    if (isNaN(d.getTime())) return String(ts);
+    var days = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
+    var mons = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
+    var hh = d.getHours(), mm = d.getMinutes();
+    var ap = hh < 12 ? 'ص' : 'م';
+    var h12 = hh % 12; if (h12 === 0) h12 = 12;
+    return days[d.getDay()] + ' ' + ar(d.getDate()) + ' ' + mons[d.getMonth()] + ' — ' + ar(h12) + ':' + (mm < 10 ? '٠' + ar(mm) : ar(mm)) + ' ' + ap;
+  }
+  function pgLoad(force) {
+    if (!force && PG_CACHE && Date.now() - PG_AT < 120000) return Promise.resolve(PG_CACHE);
+    return fetch(PGFEED + '?v=' + Date.now(), { cache: 'no-store' })
+      .then(function (r) { if (!r.ok) throw new Error('nofeed'); return r.json(); })
+      .then(function (d) {
+        var list = Array.isArray(d) ? d : (d && Array.isArray(d.posts) ? d.posts : []);
+        list = list.filter(function (p) { return p && (p.image || p.text || p.caption); });
+        list.sort(function (a, b) { return String(b.ts || '').localeCompare(String(a.ts || '')); });
+        PG_CACHE = list.slice(0, 50); PG_AT = Date.now();
+        return PG_CACHE;
+      })
+      .catch(function () { PG_CACHE = PG_CACHE || []; return PG_CACHE; });
+  }
+  function pgCard(p) {
+    var img = p.image ? '<img class="pgimg" src="' + esc(p.image) + '" alt="" loading="lazy" onerror="this.classList.add(\'pgimgbad\')">' : '';
+    var txt = p.text ? '<div class="pgtext">' + esc(p.text).replace(/\n+/g, '<br>') + '</div>' : '';
+    var cap = p.caption ? '<div class="pgcap">' + esc(p.caption) + '</div>' : '';
+    var tag = p.hashtag ? '<span class="pgtag">' + esc(p.hashtag) + '</span>' : '';
+    var when = p.ts ? '<span class="pgwhen">' + esc(pgTime(p.ts)) + '</span>' : '';
+    var inner = '<div class="pgmedia">' + img + '</div>' +
+      '<div class="pgbody">' + txt + cap + '<div class="pgfoot">' + tag + when + '</div></div>';
+    var href = p.link || '';
+    return href
+      ? '<a class="pgcard" href="' + esc(href) + '" target="_blank" rel="noopener">' + inner + '</a>'
+      : '<div class="pgcard">' + inner + '</div>';
+  }
+  function pgRender() {
+    var host = document.getElementById('pgFeed');
+    if (!host) return;
+    host.innerHTML = '<p class="pgempty">بيحمّل أخبار الصفحات…</p>';
+    pgLoad(true).then(function (list) {
+      if (!list.length) { host.innerHTML = '<p class="pgempty">مفيش أخبار صفحات لسه — أول ما تنزل هتظهر هنا.</p>'; return; }
+      host.innerHTML = list.map(pgCard).join('');
+    });
+  }
+  function pgOpen() {
+    var v = document.getElementById('pgView');
+    if (!v) return;
+    ['tlView', 'tlPost', 'vgView', 'lastView', 'aiPage', 'rdPage', 'ttView'].forEach(function (id) {
+      var el = document.getElementById(id); if (el) el.hidden = true;
+    });
+    v.hidden = false;
+    window.scrollTo(0, 0);
+    pgRender();
+  }
+  function pgClose() {
+    var v = document.getElementById('pgView');
+    if (v) v.hidden = true;
+  }
+  document.addEventListener('click', function (e) {
+    if (!e.target.closest) return;
+    if (e.target.closest('#pgOpenBtn')) { e.preventDefault(); pgOpen(); return; }
+    if (e.target.closest('#pgClose')) { e.preventDefault(); pgClose(); return; }
+  });
+  window.__pgFeed = function () { return pgLoad(true); };
+  if ((location.hash || '') === '#pages') setTimeout(function () { try { pgOpen(); } catch (e) {} }, 400);
+
   function ttStrip() {
     var host = $('#ttStrip');
     if (!host) return;
@@ -2683,7 +2753,7 @@
     $('#lastCount').textContent = ar(list.length) + ' عدد';
   }
   function closeViews(keep) {
-    ['tlView', 'tlPost', 'vgView', 'lastView', 'aiPage', 'rdPage', 'ttView'].forEach(function (id) {
+    ['tlView', 'tlPost', 'vgView', 'lastView', 'aiPage', 'rdPage', 'ttView', 'pgView'].forEach(function (id) {
       if (id === keep) return;
       var el = document.getElementById(id);
       if (el) el.hidden = true;

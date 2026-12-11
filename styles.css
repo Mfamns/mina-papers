@@ -1252,3 +1252,19 @@ body.fs-on .rfab{display:none}
   border:1px solid rgba(201,151,74,.35);backdrop-filter:blur(6px);color:#EBD9B4;font-size:12px}
 .rpdfmini[hidden]{display:none}
 .rpminix{width:26px;height:26px;border-radius:50%;border:1px solid rgba(201,151,74,.5);background:rgba(233,194,122,.12);color:#F0D9A8;font-size:13px}
+
+/* ---------- «أخبار الصفحات» ---------- */
+.pgopenbtn { margin-inline-end: 6px; }
+.pgfeed { padding: 12px 12px 90px; display: flex; flex-direction: column; gap: 14px; }
+.pgcard { display: block; background: #12100e; border: 1px solid rgba(216,178,106,.28); border-radius: 16px; overflow: hidden; text-decoration: none; color: inherit; }
+.pgcard:active { border-color: rgba(216,178,106,.55); }
+.pgmedia { background: #0b0a09; }
+.pgimg { display: block; width: 100%; height: auto; object-fit: contain; }
+.pgimgbad { min-height: 80px; }
+.pgbody { padding: 10px 12px 12px; }
+.pgtext { font-size: 15px; line-height: 1.85; color: #EFE3CE; margin-bottom: 8px; }
+.pgcap { font-size: 14px; line-height: 1.8; color: #cbbfa8; margin-bottom: 8px; }
+.pgfoot { display: flex; justify-content: space-between; gap: 8px; align-items: center; flex-wrap: wrap; }
+.pgtag { font-size: 12px; color: #F0D9A8; background: rgba(216,178,106,.12); border: 1px solid rgba(216,178,106,.3); border-radius: 999px; padding: 2px 10px; }
+.pgwhen { font-size: 12px; color: #9c9384; }
+.pgempty { text-align: center; color: #9c9384; padding: 40px 16px; font-size: 15px; }
