@@ -328,6 +328,7 @@
     var t = $('#aiQ');
     if (t && !t.value) { try { t.value = localStorage.getItem(AI_KEY) || ''; } catch (e) {} }
     aiHist();
+    aiQaRestore();
     page.hidden = false;
     var tb = $('#tabAi'); if (tb) { ['tabPapers', 'tabLast', 'tabTl', 'tabVg'].forEach(function (id) { var b = $('#' + id); if (b) b.classList.remove('on'); }); tb.classList.add('on'); }
   }
@@ -405,6 +406,14 @@
       aiCopyText(q, function () { toastApp('اتنسخ — الصقه في أي نموذج'); });
       return;
     }
+    if (e.target.closest('#aiAsk')) { e.preventDefault(); aiAsk(); return; }
+    if (e.target.closest('#aiRetry')) { e.preventDefault(); aiAsk(); return; }
+    if (e.target.closest('#aiHide')) { e.preventDefault(); var ab = aiAnsBox(); if (ab) ab.hidden = true; return; }
+    if (e.target.closest('#aiCopyAns')) {
+      var lastA = (aiQaLoad()[0] || {}).a || '';
+      if (lastA) aiCopyText(lastA, function () { toastApp('اتنسخ الرد ✓'); });
+      return;
+    }
     if (e.target.closest('#aiAll')) { e.preventDefault(); aiOpenAll(); return; }
     var op = e.target.closest('[data-aiopen]');
     if (op) { e.preventDefault(); aiOpenSite(AISITES[+op.getAttribute('data-aiopen')]); return; }
@@ -420,6 +429,78 @@
     var hc = e.target.closest('[data-aih]');
     if (hc) { e.preventDefault(); var tq = $('#aiQ'); if (tq) { tq.value = hc.getAttribute('data-aih'); aiHist(); } return; }
   });
+  /* ---------- «اسأل هنا»: رد فوري جوه البرنامج عن طريق Pollinations (مجاني، من غير مفتاح) ---------- */
+  var AI_QA = 'ai_qa', AI_BUSY = false, AI_ABORT = null;
+  var AI_API = 'https://text.pollinations.ai/openai';
+  var AI_SYS = 'انت مساعد مصري بيرد بالعربي المصري البسيط. ردّك يكون مختصر ومفيد، من غير مقدمات ولا حشو، وبجُمل قصيرة.';
+  function aiQaLoad() { try { var a = JSON.parse(localStorage.getItem(AI_QA) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
+  function aiQaSave(q, a) {
+    try {
+      var list = aiQaLoad().filter(function (x) { return x.q !== q; });
+      list.unshift({ q: q, a: a, at: Date.now() });
+      localStorage.setItem(AI_QA, JSON.stringify(list.slice(0, 10)));
+    } catch (e) {}
+  }
+  function aiAnsBox() { return $('#aiAns'); }
+  function aiAnsPaint(q, state, body) {
+    var box = aiAnsBox(); if (!box) return;
+    box.hidden = false;
+    var head = '<div class="aiansq">' + esc(q) + '</div>';
+    if (state === 'load') {
+      box.innerHTML = '<article class="aicard aiaskcard">' + head +
+        '<div class="aistat"><span class="aispin" aria-hidden="true"></span>بيفكر…</div></article>';
+      return;
+    }
+    if (state === 'err') {
+      box.innerHTML = '<article class="aicard aiaskcard">' + head +
+        '<div class="aistat err">' + esc(body || 'مش قادر أوصل للخدمة دلوقتي.') + '</div>' +
+        '<div class="aibtns"><button type="button" class="aigo2" id="aiRetry">جرّب تاني</button>' +
+        '<button type="button" class="aigoc" id="aiHide">اقفل</button></div></article>';
+      return;
+    }
+    box.innerHTML = '<article class="aicard aiaskcard">' + head +
+      '<div class="aitext">' + esc(body) + '</div>' +
+      '<div class="aibtns"><button type="button" class="aigoc" id="aiCopyAns">انسخ الرد</button>' +
+      '<button type="button" class="aigoc" id="aiHide">اقفل</button></div></article>';
+  }
+  function aiAsk() {
+    var q = aiQ();
+    if (!q) { toastApp('اكتب سؤالك الأول'); return; }
+    if (AI_BUSY) return;
+    aiStore();
+    AI_BUSY = true;
+    aiAnsPaint(q, 'load');
+    try { AI_ABORT = new AbortController(); } catch (e) { AI_ABORT = null; }
+    var to = setTimeout(function () { if (AI_ABORT) { try { AI_ABORT.abort(); } catch (e) {} } }, 60000);
+    fetch(AI_API, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ model: 'openai-fast', messages: [{ role: 'system', content: AI_SYS }, { role: 'user', content: q }] }),
+      signal: AI_ABORT ? AI_ABORT.signal : undefined
+    }).then(function (r) {
+      if (!r.ok) throw new Error('http ' + r.status);
+      return r.json();
+    }).then(function (d) {
+      var txt = '';
+      try { txt = d.choices[0].message.content; } catch (e) {}
+      txt = String(txt || '').trim();
+      if (!txt) throw new Error('empty');
+      AI_BUSY = false; clearTimeout(to);
+      aiAnsPaint(q, 'ok', txt);
+      aiQaSave(q, txt);
+    }).catch(function (e) {
+      AI_BUSY = false; clearTimeout(to);
+      var msg = (e && e.name === 'AbortError') ? 'الخدمة اتأخرت أكتر من دقيقة. جرّب تاني.' : 'مش قادر أوصل للخدمة دلوقتي. اتأكد من النت وجرّب تاني.';
+      aiAnsPaint(q, 'err', msg);
+    });
+  }
+  function aiQaRestore() {
+    var list = aiQaLoad();
+    if (!list.length) return;
+    var box = aiAnsBox(); if (!box || !box.hidden) return;
+    aiAnsPaint(list[0].q, 'ok', list[0].a);
+  }
+
   function aiFallbackCopy(t, ok) {
     var ta = document.createElement('textarea'); ta.value = t; ta.style.position = 'fixed'; ta.style.opacity = '0';
     document.body.appendChild(ta); ta.select();

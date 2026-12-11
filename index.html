@@ -10,13 +10,13 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="جرايد مينا">
-<link rel="manifest" href="manifest.webmanifest?v=177">
+<link rel="manifest" href="manifest.webmanifest?v=178">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=177">
+<link rel="stylesheet" href="styles.css?v=178">
 </head>
 <body>
 <header class="top">
@@ -74,7 +74,7 @@
   <span id="updated"></span>
   <span class="dotsep">·</span>
   <span id="netState">متصل</span>
-  <span class="ver" id="verStamp">نسخة 177</span>
+  <span class="ver" id="verStamp">نسخة 178</span>
   <button id="refreshBtn" class="refresh" type="button">تحديث</button>
   <span id="grSpin" class="grspin" hidden aria-hidden="true"></span>
 </footer>
@@ -127,9 +127,11 @@
   <div class="aibody">
     <textarea id="aiQ" class="aiq" rows="3" placeholder="اكتب سؤالك مرة واحدة…"></textarea>
     <div class="airow">
-      <button id="aiAll" class="btn primary aiall" type="button">افتح الكل</button>
+      <button id="aiAsk" class="btn primary aiall" type="button">اسأل هنا</button>
+      <button id="aiAll" class="btn aiall" type="button">افتح الكل</button>
       <button id="aiCopy" class="btn aicopy2" type="button">انسخ السؤال</button>
     </div>
+    <div id="aiAns" class="aians" hidden></div>
     <div id="aiHist" class="aihist"></div>
     <div id="aiGrid" class="aigrid"></div>
     <p class="aifoot">كل نموذج بيفتح في تاب جديد. السؤال بيتنسخ مع كل فتحة، فلو الموقع مفتحوش متعبّى الصقه (لصق) وخلاص. مفيش حسابات ولا تسجيل دخول من هنا.</p>
@@ -190,8 +192,8 @@
   <button id="tabAi" class="tab" type="button"><i>&#10022;</i><span>ذكاء</span></button>
   <button id="tabVg" class="tab" type="button"><i>&#9654;</i><em class="nbadge" id="tabVgBadge" hidden></em><span>موجز الأخبار</span></button>
 </nav>
-<script src="pdf.min.js?v=177"></script>
-<script src="sync.js?v=177"></script>
-<script src="app.js?v=177"></script>
+<script src="pdf.min.js?v=178"></script>
+<script src="sync.js?v=178"></script>
+<script src="app.js?v=178"></script>
 </body>
 </html>
