@@ -1,4 +1,4 @@
-const CACHE = 'mina-papers-v241';
+const CACHE = 'mina-papers-v242';
 const FEED_CACHE = 'mina-feed-v1';
 const SHELL = ['./', './index.html', './styles.css?v=173', './app.js?v=173', './sync.js?v=173', './manifest.webmanifest?v=173',
   './pdf.min.js?v=173', './pdf.worker.min.js?v=173',
