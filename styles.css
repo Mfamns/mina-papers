@@ -1042,3 +1042,23 @@ button.ttrow{width:100%;font:inherit;color:inherit;text-align:start;background:n
 .tkcover img{width:100%;height:100%;object-fit:cover;display:block}
 .tkph{font-size:40px;color:#25F4EE;text-shadow:2px 2px 0 #FE2C55;opacity:.85}
 .tkcard h3{font-size:15.5px}
+
+/* ===== صفحة ذكاء اصطناعي ===== */
+.airow{display:flex;gap:8px}
+.aiall{flex:1;min-height:50px;font-size:15px}
+.aicopy2{flex:0 0 auto;min-height:50px;padding:0 16px;background:var(--panel);border:1px solid var(--line-2);color:var(--beige);border-radius:12px;font-size:13.5px}
+.aihist{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.aihlab{font-size:11.5px;color:var(--muted)}
+.aihchip{background:rgba(216,178,106,.08);border:1px solid rgba(216,178,106,.3);color:#E8DCC4;border-radius:16px;
+  padding:6px 11px;font-size:11.5px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.aicard{background:linear-gradient(180deg,rgba(28,25,21,.96),rgba(18,16,14,.96));border:1px solid var(--line-2);border-radius:14px;
+  padding:14px;display:flex;flex-direction:column;gap:5px;align-items:flex-start}
+.aicard.pf{border-color:rgba(216,178,106,.42);box-shadow:inset 0 0 0 1px rgba(216,178,106,.12)}
+.aicard b{color:#F3E9D8;font-size:16px}
+.aicard small{color:var(--muted);font-size:12px;line-height:1.7}
+.aicard .aistat{font-style:normal;font-size:11px;color:#CBB68A;line-height:1.6}
+.aibtns{display:flex;gap:8px;width:100%;margin-top:8px}
+.aibtns button{flex:1;min-height:46px;border-radius:12px;font-size:13.5px;font-weight:600;font-family:inherit}
+.aigo2{background:linear-gradient(180deg,#F0D9A8,#D8B26A);color:#171310;border:0}
+.aigoc{flex:0 0 auto!important;padding:0 16px;background:rgba(216,178,106,.1);color:#EBD9B4;border:1px solid rgba(216,178,106,.4)}
+.tksub{font-size:11.5px;color:var(--muted);margin:0 0 6px}

@@ -10,13 +10,13 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="جرايد مينا">
-<link rel="manifest" href="manifest.webmanifest?v=173">
+<link rel="manifest" href="manifest.webmanifest?v=174">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=173">
+<link rel="stylesheet" href="styles.css?v=174">
 </head>
 <body>
 <header class="top">
@@ -74,7 +74,7 @@
   <span id="updated"></span>
   <span class="dotsep">·</span>
   <span id="netState">متصل</span>
-  <span class="ver" id="verStamp">نسخة 173</span>
+  <span class="ver" id="verStamp">نسخة 174</span>
   <button id="refreshBtn" class="refresh" type="button">تحديث</button>
   <span id="grSpin" class="grspin" hidden aria-hidden="true"></span>
 </footer>
@@ -123,13 +123,16 @@
   <div id="vgList" class="vglist"></div>
 </div>
 <div id="aiPage" class="aipage" hidden>
-  <div class="tlbar"><button id="aiBack" type="button" class="vbtn">→</button><b>نماذج الذكاء</b><span></span></div>
+  <div class="tlbar"><button id="aiBack" type="button" class="vbtn">→</button><b>ذكاء اصطناعي</b><span></span></div>
   <div class="aibody">
-    <p class="aihint">اكتب سؤالك هنا، انسخه، والصقه في أي نموذج من اللي تحت. الصفحة دي بتفتح من الموجز، والرجوع بيرجّعك للموجز.</p>
-    <textarea id="aiQ" class="aiq" rows="4" placeholder="اكتب سؤالك هنا…"></textarea>
-    <button id="aiCopy" class="btn primary aicopy" type="button">انسخ السؤال</button>
+    <textarea id="aiQ" class="aiq" rows="3" placeholder="اكتب سؤالك مرة واحدة…"></textarea>
+    <div class="airow">
+      <button id="aiAll" class="btn primary aiall" type="button">افتح الكل</button>
+      <button id="aiCopy" class="btn aicopy2" type="button">انسخ السؤال</button>
+    </div>
+    <div id="aiHist" class="aihist"></div>
     <div id="aiGrid" class="aigrid"></div>
-    <p class="aifoot">المواقع بتتفتح في تاب جديد لأنها بتمنع العرض جوه تطبيقات تانية.</p>
+    <p class="aifoot">كل نموذج بيفتح في تاب جديد. السؤال بيتنسخ مع كل فتحة، فلو الموقع مفتحوش متعبّى الصقه (لصق) وخلاص. مفيش حسابات ولا تسجيل دخول من هنا.</p>
   </div>
 </div>
 <div id="rdPage" class="aipage" hidden>
@@ -184,10 +187,11 @@
   <button id="tabPapers" class="tab on" type="button"><i>&#9776;</i><span>الجرائد</span></button>
   <button id="tabLast" class="tab" type="button"><i>&#9733;</i><span>آخر عدد</span></button>
   <button id="tabTl" class="tab" type="button"><i>&#9672;</i><span>التايم لاين</span></button>
+  <button id="tabAi" class="tab" type="button"><i>&#10022;</i><span>ذكاء</span></button>
   <button id="tabVg" class="tab" type="button"><i>&#9654;</i><em class="nbadge" id="tabVgBadge" hidden></em><span>موجز الأخبار</span></button>
 </nav>
-<script src="pdf.min.js?v=173"></script>
-<script src="sync.js?v=173"></script>
-<script src="app.js?v=173"></script>
+<script src="pdf.min.js?v=174"></script>
+<script src="sync.js?v=174"></script>
+<script src="app.js?v=174"></script>
 </body>
 </html>

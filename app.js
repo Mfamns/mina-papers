@@ -274,23 +274,80 @@
 
   /* ---------- صفحة نماذج الذكاء الاصطناعي ---------- */
   var AISITES = [
-    { n: 'LM Arena', u: 'https://lmarena.ai/', d: 'أكتر من نموذج بيردّوا على نفس السؤال جنب بعض — ده اللي بيوصف مينا', tag: 'الأهم' },
-    { n: 'DuckDuckGo AI Chat', u: 'https://duck.ai/', d: 'شات مجهول من غير حساب، وفيه أكتر من نموذج تختار منهم', tag: 'من غير حساب' },
-    { n: 'Perplexity', u: 'https://www.perplexity.ai/', d: 'بيدوّر في الويب وبيجيب مصادر مع الإجابة', tag: 'بحث' },
-    { n: 'Copilot', u: 'https://copilot.microsoft.com/', d: 'نموذج مايكروسوفت، بيفتح للاستخدام الأساسي', tag: '' }
+    { n: 'ChatGPT', u: 'https://chatgpt.com/', q: 'https://chatgpt.com/?q=', pf: 1, tag: 'بالسؤال', d: 'الأشهر — بيفتح والسؤال متعبّى جوه' },
+    { n: 'Claude', u: 'https://claude.ai/new', q: 'https://claude.ai/new?q=', pf: 1, tag: 'بالسؤال', d: 'الأقوى في الكتابة الطويلة — بيفتح بالسؤال' },
+    { n: 'Perplexity', u: 'https://www.perplexity.ai/', q: 'https://www.perplexity.ai/?q=', pf: 1, tag: 'بالسؤال', d: 'بيدوّر في الويب وبيجيب المصادر' },
+    { n: 'Gemini', u: 'https://gemini.google.com/app', pf: 0, d: 'جوجل — مابياخدش السؤال في اللينك' },
+    { n: 'Qwen', u: 'https://chat.qwen.ai/', pf: 0, d: 'مجاني وقوي في العربي — مابياخدش السؤال في اللينك' },
+    { n: 'Krea', u: 'https://www.krea.ai/', pf: 0, d: 'صور وتصميم بالذكاء الاصطناعي' },
+    { n: 'hyv', u: 'https://hyv.me/', pf: 0, d: 'مساعد شخصي بيشتغل على واتساب وتيليجرام' },
+    { n: 'LM Arena', u: 'https://lmarena.ai/', pf: 0, tag: 'مقارنة', d: 'نموذجين بيردّوا على نفس السؤال جنب بعض' }
   ];
+  var AI_KEY = 'ai_last_q', AI_HIST = 'ai_hist';
+  function aiQ() { var t = $('#aiQ'); return t ? (t.value || '').trim() : ''; }
+  function aiStore() {
+    var q = aiQ(); if (!q) return;
+    try {
+      localStorage.setItem(AI_KEY, q);
+      var h = JSON.parse(localStorage.getItem(AI_HIST) || '[]');
+      h = [q].concat(h.filter(function (x) { return x !== q; })).slice(0, 4);
+      localStorage.setItem(AI_HIST, JSON.stringify(h));
+    } catch (e) {}
+    aiHist();
+  }
+  function aiHist() {
+    var box = $('#aiHist'); if (!box) return;
+    var h = [];
+    try { h = JSON.parse(localStorage.getItem(AI_HIST) || '[]'); } catch (e) {}
+    var cur = aiQ();
+    h = h.filter(function (x) { return x !== cur; }).slice(0, 3);
+    box.innerHTML = h.length ? '<span class="aihlab">آخر الأسئلة:</span>' + h.map(function (x) {
+      return '<button type="button" class="aihchip" data-aih="' + esc(x) + '">' + esc(x.slice(0, 34)) + (x.length > 34 ? '…' : '') + '</button>';
+    }).join('') : '';
+  }
+  function aiCopyText(t, ok) {
+    if (!t) { toastApp('اكتب سؤالك الأول'); return; }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(function () { if (ok) ok(); }, function () { aiFallbackCopy(t, ok || function () {}); });
+    else aiFallbackCopy(t, ok || function () {});
+  }
+  function aiRender() {
+    var g = $('#aiGrid'); if (!g) return;
+    g.innerHTML = AISITES.map(function (s, i) {
+      return '<article class="aicard' + (s.pf ? ' pf' : '') + '">' +
+        '<b>' + esc(s.n) + '</b>' + (s.tag ? '<i class="aitag">' + esc(s.tag) + '</i>' : '') +
+        '<small>' + esc(s.d) + '</small>' +
+        '<div class="aibtns">' +
+          '<button type="button" class="aigo2" data-aiopen="' + i + '">' + (s.pf ? 'افتح بالسؤال' : 'انسخ وافتح') + '</button>' +
+          '<button type="button" class="aigoc" data-aicopy="' + i + '">انسخ</button>' +
+        '</div></article>';
+    }).join('');
+  }
   function aiOpen() {
     var page = $('#aiPage'); if (!page) return;
-    if (!$('#aiGrid').children.length) {
-      $('#aiGrid').innerHTML = AISITES.map(function (s) {
-        return '<a class="aicard" href="' + s.u + '" target="_blank" rel="noopener">' +
-          '<b>' + s.n + '</b>' + (s.tag ? '<i class="aitag">' + s.tag + '</i>' : '') +
-          '<small>' + s.d + '</small><span class="aigo">افتح</span></a>';
-      }).join('');
-    }
+    if (!$('#aiGrid').children.length) aiRender();
+    var t = $('#aiQ');
+    if (t && !t.value) { try { t.value = localStorage.getItem(AI_KEY) || ''; } catch (e) {} }
+    aiHist();
     page.hidden = false;
+    var tb = $('#tabAi'); if (tb) { ['tabPapers', 'tabLast', 'tabTl', 'tabVg'].forEach(function (id) { var b = $('#' + id); if (b) b.classList.remove('on'); }); tb.classList.add('on'); }
   }
-  function aiClose() { var p = $('#aiPage'); if (p) p.hidden = true; }
+  function aiClose() { var p = $('#aiPage'); if (p) p.hidden = true; var tb = $('#tabAi'); if (tb) tb.classList.remove('on'); var tp = $('#tabPapers'); if (tp) tp.classList.add('on'); }
+  function aiOpenSite(s) {
+    var q = aiQ();
+    if (!q) { toastApp('اكتب سؤالك الأول'); return; }
+    aiStore();
+    if (s.pf) { window.open(s.q + encodeURIComponent(q), '_blank', 'noopener'); aiCopyText(q); }
+    else { aiCopyText(q); window.open(s.u, '_blank', 'noopener'); }
+  }
+  function aiOpenAll() {
+    var q = aiQ();
+    if (!q) { toastApp('اكتب سؤالك الأول'); return; }
+    aiStore();
+    var pf = AISITES.filter(function (s) { return s.pf; });
+    pf.forEach(function (s) { window.open(s.q + encodeURIComponent(q), '_blank', 'noopener'); });
+    aiCopyText(q);
+    toastApp('فتحت ' + ar(pf.length) + ' نماذج بالسؤال — والباقي السؤال في الحافظة، افتحهم والصقه');
+  }
 
   /* ---------- معاينة الخبر جوه التطبيق (مفيش تاب جديد) ---------- */
   var RDPOST = null, RDTO = null;
@@ -342,12 +399,26 @@
       return;
     }
     if (e.target.closest('#aiCopy')) {
-      var q = ($('#aiQ').value || '').trim();
+      var q = aiQ();
       if (!q) { toastApp('اكتب سؤالك الأول'); return; }
-      var ok = function () { toastApp('اتنسخ — الصقه في أي نموذج'); };
-      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(q).then(ok, function () { aiFallbackCopy(q, ok); });
-      else aiFallbackCopy(q, ok);
+      aiStore();
+      aiCopyText(q, function () { toastApp('اتنسخ — الصقه في أي نموذج'); });
+      return;
     }
+    if (e.target.closest('#aiAll')) { e.preventDefault(); aiOpenAll(); return; }
+    var op = e.target.closest('[data-aiopen]');
+    if (op) { e.preventDefault(); aiOpenSite(AISITES[+op.getAttribute('data-aiopen')]); return; }
+    var cp = e.target.closest('[data-aicopy]');
+    if (cp) {
+      e.preventDefault();
+      var q2 = aiQ();
+      if (!q2) { toastApp('اكتب سؤالك الأول'); return; }
+      aiStore();
+      aiCopyText(q2, function () { toastApp('اتنسخ السؤال ✓'); });
+      return;
+    }
+    var hc = e.target.closest('[data-aih]');
+    if (hc) { e.preventDefault(); var tq = $('#aiQ'); if (tq) { tq.value = hc.getAttribute('data-aih'); aiHist(); } return; }
   });
   function aiFallbackCopy(t, ok) {
     var ta = document.createElement('textarea'); ta.value = t; ta.style.position = 'fixed'; ta.style.opacity = '0';
@@ -500,7 +571,7 @@
             return '<article class="card tkcard" style="--c:#25F4EE;--c2:#FE2C55">' +
               '<div class="tkcover">' + (v.cover ? '<img src="' + esc(v.cover) + '" alt="" loading="lazy">' : '<span class="tkph">♪</span>') + '</div>' +
               '<h3>' + esc(v.caption || ('مديح ' + ar(i + 1))) + '</h3>' +
-              '<p class="meta">' + esc(d.updatedLabel || '') + '</p>' +
+              '<p class="tksub">' + esc(v.sub || d.updatedLabel || '') + '</p>' +
               '<div class="actions"><a class="btn primary" href="' + esc(v.url) + '" target="_blank" rel="noopener">افتح على تيك توك</a></div>' +
               '</article>';
           }).join('') : '<p class="empty">مفيش فيديوهات لسه</p>';
@@ -1868,6 +1939,9 @@
   if ($('#lastView')) new MutationObserver(function () { if (!$('#lastView').hidden) lastRender(); })
     .observe($('#lastView'), { attributes: true, attributeFilter: ['hidden'] });
 
+  var tabAiB = $('#tabAi');
+  if (tabAiB) tabAiB.addEventListener('click', function () { aiOpen(); });
+  if ($('#aiQ')) $('#aiQ').addEventListener('input', function () { clearTimeout(window.__aiT); window.__aiT = setTimeout(aiStore, 700); });
   var tabVg = $('#tabVg');
   if (tabVg) tabVg.addEventListener('click', function () { $('#tlView').hidden = true; $('#tlPost').hidden = true; var lv = $('#lastView'); if (lv) lv.hidden = true; vgOpen(); });
   if ($('#vgView')) new MutationObserver(tabs).observe($('#vgView'), { attributes: true, attributeFilter: ['hidden'] });
