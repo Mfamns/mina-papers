@@ -420,7 +420,6 @@
     var curId = (issue && issue.id) || '';
     body.innerHTML = list.length ? list.map(function (i) {
       return '<button class="tocrow' + (i.id === curId ? ' on' : '') + '" type="button" data-iss="' + esc(i.id) + '">' +
-        '<span class="tocnum">' + esc(i.short.charAt(0)) + '</span>' +
         '<span class="toctitle">' + esc(i.sectionName) + ' — ' + esc(i.label) + '</span>' +
         '<span class="isspages">' + (i.pages ? ar(i.pages) + ' صفحة' : '') + (i.audio ? ' 🎧' : '') + '</span></button>';
     }).join('') : '<p class="sempty">مفيش أعداد بالفلاتر دي</p>';
