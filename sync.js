@@ -39,6 +39,7 @@
   var sections = [];            // أقسام العدد للتنقل
   var timed = false;            // النص ده متزامن مع الصوت كلمة بكلمة؟
   /* وضع «صوت لكل عنوان»: كل قسم له ملفه وتوقيتاته الخاصة */
+  var issuePages = 0;
   var secMode = false, secMan = null, secDir = '', curSec = -1, secWords = [], secCache = {}, playAll = true;
   var PREFS = 'mina-prefs-v1';
   function prefs() { try { return JSON.parse(localStorage.getItem(PREFS) || '{}'); } catch (e) { return {}; } }
@@ -514,7 +515,7 @@
       var hf = hdir ? flipBegin(hdir) : null;
       curPage = n;
       pageEl.innerHTML = doc.htmlPages[n - 1];
-      pageEl2.textContent = 'صفحة ' + ar(n) + ' من ' + ar(doc.htmlPages.length);
+      pageEl2.textContent = pageLabel(n, doc.htmlPages.length);
       bodyEl.scrollTop = 0;
       curIdx = -1;
       if (hf) flipGo(hf);
@@ -557,7 +558,7 @@
       if (b.type === 'h3') return '<h4 class="rh rh3">' + inner + '</h4>';
       return '<p class="rp">' + inner + '</p>';
     }).join('');
-    pageEl2.textContent = 'صفحة ' + ar(n) + ' من ' + ar(doc.pages.length);
+    pageEl2.textContent = pageLabel(n, doc.pages.length);
     bodyEl.scrollTop = 0;
     curIdx = -1;
     paintSecs();
@@ -903,7 +904,19 @@
   }
   function paintSecPage() {
     if (!secMode || !pageEl2) return;
-    pageEl2.textContent = 'صفحة ' + ar(secPageNo()) + ' من ' + ar(secPageTotal());
+    pageEl2.textContent = pageLabel(secPageNo(), secPageTotal());
+  }
+
+  /* رقم الصفحة المعروض: من عدد صفحات العدد الحقيقي (الـPDF)، مش من تقسيم النص */
+  function pageLabel(n, total) {
+    var t = issuePages || total;
+    if (t && total && t !== total) {
+      var m = Math.round(n / total * t);
+      if (m < 1) m = 1;
+      if (m > t) m = t;
+      return 'صفحة ' + ar(m) + ' من ' + ar(t);
+    }
+    return 'صفحة ' + ar(n) + ' من ' + ar(total);
   }
 
   function build(d) {
@@ -1777,7 +1790,7 @@
   }
   function applySyncSecs(opt) {
     var id = opt.id;
-    fetch('sync/' + opt.sync + '.json?v=228')
+    fetch('sync/' + opt.sync + '.json?v=229')
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (sd) {
         if (!sd || !sd.sections || !sd.sections.length) return;
@@ -1995,6 +2008,7 @@
     ensureUI();
     var wasOpen = opened;
     issue = opt;
+    issuePages = (+opt.pages) || 0;
     opened = true;
     if (!wasOpen && window.__nav) window.__nav.push(close);
     /* تصفير وضع الأقسام: عدد مقفول الصوت مينفعش يورّث مسار الأقسام من العدد اللي قبله */
@@ -2046,7 +2060,7 @@
     var secsEl = box.querySelector('#rSecs');
     secsEl.hidden = false;
     if (modeBtn) modeBtn.hidden = false;
-    fetch('sync/' + opt.sync + '.json?v=228')
+    fetch('sync/' + opt.sync + '.json?v=229')
       .then(function (r) { if (!r.ok) throw new Error('no sync'); return r.json(); })
       .then(function (d) {
         d.pdf = opt.pdf || '';

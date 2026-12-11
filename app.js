@@ -225,7 +225,7 @@
     if (audio && !audio.paused) audio.pause();
     var s = sec(issue.section);
     if (window.MinaSync) window.MinaSync.open({
-      id: issue.id, sync: issue.sync || '', text: issue.text || '', sections: issue.sections || '', audio: issue.audio || '', pdf: issue.pdf || '',
+      id: issue.id, sync: issue.sync || '', text: issue.text || '', sections: issue.sections || '', audio: issue.audio || '', pdf: issue.pdf || '', pages: issue.pages || 0,
       preferSync: !!(opts && opts.preferSync),
       title: (issue.title ? s.short + ' — ' + issue.title : s.short),
       sectionName: s.name, label: issue.label || issue.date, logo: s.logo || '',
