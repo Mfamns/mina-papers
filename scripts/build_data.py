@@ -72,7 +72,7 @@ def main():
         pdf = pick_pdf(found[iid], iid)
         it = dict(old.get(iid) or {})
         it.update({'id': iid, 'section': sec, 'date': d, 'pdf': pdf})
-        it.setdefault('label', label_for(d))
+        it['label'] = label_for(d)   # الاسم دايمًا محسوب من التاريخ (التوقيت المحلي) — مفيش ليبل قديم متخزن
         it.setdefault('title', '')
         mp3 = iid + '.mp3'
         it['audio'] = mp3 if os.path.exists(os.path.join(ROOT, mp3)) else ''

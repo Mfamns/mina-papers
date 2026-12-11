@@ -10,7 +10,7 @@
     });
   };
 
-  if (window.pdfjsLib) { pdfjsLib.GlobalWorkerOptions.workerSrc = 'pdf.worker.min.js?v=167'; }
+  if (window.pdfjsLib) { pdfjsLib.GlobalWorkerOptions.workerSrc = 'pdf.worker.min.js?v=168'; }
 
   var DATA = { sections: [], issues: [] };
   var HOURLY_INDEX = 'docs/hourly/index.json';
@@ -93,11 +93,11 @@
   function ghLabel(d) {
     var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(d || '');
     if (!m) return d;
-    var dt = new Date(+m[1], +m[2] - 1, +m[3]);
+    var dt = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3]));   /* UTC عشان اسم اليوم ميزحش مع توقيت الجهاز */
     var DAYS = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
     var MON = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
     var an = function (n) { return String(n).replace(/[0-9]/g, function (x) { return '٠١٢٣٤٥٦٧٨٩'[+x]; }); };
-    return DAYS[dt.getDay()] + ' ' + an(+m[3]) + ' ' + MON[+m[2] - 1] + ' ' + an(+m[1]);
+    return DAYS[dt.getUTCDay()] + ' ' + an(+m[3]) + ' ' + MON[+m[2] - 1] + ' ' + an(+m[1]);
   }
   function ghBuild() {
     return Promise.all([ghApi(''), ghApi('text').catch(function () { return []; })]).then(function (res) {
@@ -2356,7 +2356,7 @@
       location.reload();
     });
     window.addEventListener('load', function () {
-      navigator.serviceWorker.register('sw.js?v=167').then(function (reg) {
+      navigator.serviceWorker.register('sw.js?v=168').then(function (reg) {
         swReg = reg;
         if (reg.waiting && navigator.serviceWorker.controller) { $('#updateBar').hidden = false; }
         reg.addEventListener('updatefound', function () {
@@ -2376,7 +2376,7 @@
 
 
   /* ---------- كشف النسخة الجديدة بدون ما يقفل ويفتح ---------- */
-  var APP_CACHE = 'mina-papers-v167', UPD_BUSY = false, UPD_SEEN = '';
+  var APP_CACHE = 'mina-papers-v168', UPD_BUSY = false, UPD_SEEN = '';
   function readerOpen() { var r = document.getElementById('reader'); return !!(r && !r.hidden); }
   function idleNow() { return !readerOpen() && audio.paused && !document.querySelector('.dlprog:not([hidden])'); }
   function pollVersion(fromForeground) {
