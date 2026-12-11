@@ -1078,8 +1078,8 @@
       var t = audio ? audio.currentTime - (prefs().offset || 0) : 0;
       loadPdf();
       var go = function () {
-        if (textOnly) { showPdfPage(curPage || pdfPage || 1); return; }
-        showPdfPage(pdfTimes() ? pdfPageForTime(Math.max(t, 0)) : (pdfPage || 1));
+        if (textOnly) { showPdfPage(pdfPageOf(curPage || pdfPage || 1)); return; }
+        showPdfPage(pdfTimes() ? pdfPageOf(pdfPageForTime(Math.max(t, 0))) : (pdfPage || 1));
       };
       if (pdfDoc) go(); else if (pdfLoading) pdfLoading.then(go);
     } else {
