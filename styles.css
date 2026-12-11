@@ -1131,3 +1131,12 @@ body.has-tabs{padding-bottom:118px}
 .aistat{display:flex;align-items:center;gap:8px;font-size:12.5px;color:#CBB68A}
 .aistat.err{color:#E2A184}
 .aispin{width:14px;height:14px;border-radius:50%;border:2px solid rgba(216,178,106,.3);border-top-color:#E9C27A;animation:spin 800ms linear infinite;display:inline-block}
+
+/* سحب لتحت للتحديث */
+.ptr{position:fixed;top:0;left:50%;transform:translate(-50%,-54px);z-index:70;display:flex;align-items:center;gap:8px;
+  padding:8px 14px;border-radius:0 0 12px 12px;background:#171310;border:1px solid rgba(201,151,74,.42);
+  color:#E9C27A;font-size:12px;opacity:0;pointer-events:none;transition:opacity .15s ease}
+.ptr.on{opacity:1}
+.ptr.armed{border-color:#E9C27A;color:#F7EEDD}
+.ptri{width:12px;height:12px;border-radius:50%;border:2px solid rgba(216,178,106,.35);border-top-color:#E9C27A;flex:0 0 auto}
+.ptr.busy .ptri{animation:spin 800ms linear infinite}

@@ -508,6 +508,61 @@
     ta.remove();
   }
 
+  /* ---------- سحب لتحت = تحديث شامل من غير ما تسيب التاب (v179) ---------- */
+  (function pullRefresh() {
+    var startY = 0, dy = 0, active = false, ind = null, busy = false;
+    function bar() {
+      if (!ind) {
+        ind = document.createElement('div');
+        ind.className = 'ptr';
+        ind.innerHTML = '<span class="ptri"></span><b>اسحب لتحديث البرنامج</b>';
+        document.body.appendChild(ind);
+      }
+      return ind;
+    }
+    function reset() {
+      var b = bar();
+      b.classList.remove('on', 'armed', 'busy');
+      b.style.transform = 'translate(-50%,-54px)';
+      b.querySelector('b').textContent = 'اسحب لتحديث البرنامج';
+      dy = 0; active = false;
+    }
+    function blocked() {
+      if (busy) return true;
+      if (document.body.classList.contains('locked')) return true;
+      if (window.scrollY > 0) return true;
+      var sel = '.aipage:not([hidden]),.tlview:not([hidden]),.dlsheet:not([hidden]),.reader:not([hidden]),.exitdlg:not([hidden])';
+      return !!document.querySelector(sel);
+    }
+    document.addEventListener('touchstart', function (e) {
+      if (e.touches.length !== 1 || blocked()) return;
+      startY = e.touches[0].clientY; active = true; dy = 0;
+    }, { passive: true });
+    document.addEventListener('touchmove', function (e) {
+      if (!active) return;
+      dy = e.touches[0].clientY - startY;
+      if (dy <= 0) { if (ind) reset(); return; }
+      var b = bar(), d = Math.min(dy, 130);
+      b.style.transform = 'translate(-50%,' + (d - 54) + 'px)';
+      b.classList.add('on');
+      b.classList.toggle('armed', dy > 80);
+      b.querySelector('b').textContent = dy > 80 ? 'سيب لتحديث البرنامج' : 'اسحب لتحديث البرنامج';
+    }, { passive: true });
+    document.addEventListener('touchend', function () {
+      if (!active) return;
+      active = false;
+      if (dy > 80 && !busy) {
+        busy = true;
+        var b = bar();
+        b.classList.add('on', 'busy');
+        b.querySelector('b').textContent = 'بيحدّث…';
+        b.style.transform = 'translate(-50%,10px)';
+        var done = function () { setTimeout(function () { busy = false; reset(); }, 700); };
+        try { globalRefresh().then(done, done); } catch (e) { done(); }
+      } else reset();
+    }, { passive: true });
+  })();
+
   /* ---------- تحديث شامل من غير ما أسيب الشاشة اللي أنا فيها ---------- */
   var GR = false;
   function grSpin(on) { var el = $('#grSpin'); if (el) el.hidden = !on; }
