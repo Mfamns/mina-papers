@@ -473,6 +473,37 @@
       '<div id="aiCfgMsg" class="aistat"></div></div>';
     box.hidden = false;
   }
+  /* ---------- أسئلة جاهزة + فهرس الأعداد في البرومبت ---------- */
+  var AI_CHIPS = ['ايه قراءات النهاردة؟', 'لخص لي آخر عدد اقتصادي', 'ايه الجديد في العلوم؟', 'مين يوحنا المعمدان؟', 'اكتبلي دعاء قصير للصبح'];
+  function aiChipsRender() {
+    var box = document.getElementById('aiChips');
+    if (!box) return;
+    box.innerHTML = AI_CHIPS.map(function (c) {
+      return '<button type="button" class="aihchip" data-aichip="' + esc(c) + '">' + esc(c) + '</button>';
+    }).join('');
+  }
+  function aiIssuesCtx() {
+    try {
+      var list = (DATA && DATA.issues ? DATA.issues : []).filter(function (i) { return !i.placeholder; });
+      var secs = {};
+      (DATA.sections || []).forEach(function (s) { secs[s.id] = s.short || s.name; });
+      var lines = list.slice(0, 14).map(function (i) {
+        return '- ' + (secs[i.section] || i.section) + ' — ' + (i.label || i.date) + (i.title ? ' — ' + i.title : '') + (i.pages ? ' (' + i.pages + ' صفحة)' : '');
+      });
+      return lines.length ? '\n\nأعداد موجودة على تطبيق جرايد مينا دلوقتي (استشهد بيها بالاسم والتاريخ لما السؤال يخصها):\n' + lines.join('\n') : '';
+    } catch (e) { return ''; }
+  }
+  document.addEventListener('click', function (e) {
+    if (!e.target.closest) return;
+    var c = e.target.closest('[data-aichip]');
+    if (c) {
+      var q = c.getAttribute('data-aichip');
+      var t = document.getElementById('aiQ');
+      if (t) t.value = q;
+      aiAsk();
+    }
+  });
+
   function aiOpen() {
     var page = $('#aiPage'); if (!page) return;
     if (aiPinGet() && !aiUnlocked()) { aiLockShow('enter'); return; }
@@ -483,6 +514,7 @@
     aiQaRestore();
     aiQuoteRender();
     aiModelsRender();
+    aiChipsRender();
     page.hidden = false;
     var tb = $('#tabAi'); if (tb) { ['tabPapers', 'tabLast', 'tabTl', 'tabVg'].forEach(function (id) { var b = $('#' + id); if (b) b.classList.remove('on'); }); tb.classList.add('on'); }
   }
@@ -561,6 +593,7 @@
       return;
     }
     if (e.target.closest('#aiAsk')) { e.preventDefault(); aiAsk(); return; }
+    if (e.target.closest('#aiMic')) { e.preventDefault(); aiVoice(); return; }
     if (e.target.closest('#aiRetry')) { e.preventDefault(); aiAsk(); return; }
     if (e.target.closest('#aiHide')) { e.preventDefault(); var ab = aiAnsBox(); if (ab) ab.hidden = true; return; }
     if (e.target.closest('#aiCopyAns')) {
@@ -623,27 +656,98 @@
   function aiInl(s) {
     return s.replace(/\*\*([^*]{1,120})\*\*/g, '<b>$1</b>').replace(/`([^`]{1,120})`/g, '<b>$1</b>');
   }
-  function aiAnsPaint(q, state, body) {
-    var box = aiAnsBox(); if (!box) return;
-    box.hidden = false;
-    var head = '<div class="aiansq">' + esc(q) + '</div>';
-    if (state === 'load') {
-      box.innerHTML = '<article class="aicard aiaskcard">' + head +
-        '<div class="aistat"><span class="aispin" aria-hidden="true"></span>بيفكر…</div></article>';
-      return;
+  var aiCurEl = null;
+  function aiChatHost() {
+    var c = document.getElementById('aiChat');
+    if (!c) {
+      c = document.createElement('div');
+      c.id = 'aiChat';
+      c.className = 'aichat';
+      var ans = document.getElementById('aiAns');
+      if (ans && ans.parentNode) ans.parentNode.insertBefore(c, ans);
+      else document.querySelector('.aibody').appendChild(c);
     }
-    if (state === 'err') {
-      box.innerHTML = '<article class="aicard aiaskcard">' + head +
-        '<div class="aistat err">' + esc(body || 'مش قادر أوصل للخدمة دلوقتي.') + '</div>' +
-        '<div class="aibtns"><button type="button" class="aigo2" id="aiRetry">جرّب تاني</button>' +
-        '<button type="button" class="aigoc" id="aiHide">اقفل</button></div></article>';
-      return;
-    }
-    box.innerHTML = '<article class="aicard aiaskcard">' + head +
-      '<div class="aitext">' + aiFmt(body) + '</div>' +
-      '<div class="aibtns"><button type="button" class="aigoc" id="aiCopyAns">انسخ الرد</button>' +
-      '<button type="button" class="aigoc" id="aiHide">اقفل</button></div></article>';
+    return c;
   }
+  function aiAnsPaint(q, state, body) {
+    var chat = aiChatHost();
+    if (state === 'load' || !aiCurEl) {
+      var el = document.createElement('article');
+      el.className = 'aicard aimsg';
+      el.innerHTML = '<div class="aiansq">' + esc(q) + '</div>' +
+        '<div class="aimbody"><div class="aistat"><span class="aispin"></span>بيفكر…</div></div>' +
+        '<div class="aimacts"></div>';
+      chat.appendChild(el);
+      aiCurEl = el;
+    }
+    if (state === 'load') { chat.scrollTop = chat.scrollHeight; return; }
+    var b = aiCurEl.querySelector('.aimbody');
+    var a = aiCurEl.querySelector('.aimacts');
+    if (state === 'err') {
+      b.innerHTML = '<div class="aistat err">' + esc(body || 'مش قادر أوصل للخدمة دلوقتي.') + '</div>';
+      a.innerHTML = '<button type="button" class="aigoc" data-airetry>جرّب تاني</button>' +
+        '<button type="button" class="aigoc" data-aidel>امسح</button>';
+    } else {
+      b.innerHTML = '<div class="aitext">' + aiFmt(body) + '</div>';
+      a.innerHTML = '<button type="button" class="aigoc" data-aispeak>اقرأ بصوت</button>' +
+        '<button type="button" class="aigoc" data-aicopyans>انسخ</button>' +
+        '<button type="button" class="aigoc" data-aidel>امسح</button>';
+      aiCurEl.dataset.txt = body;
+    }
+    chat.scrollTop = chat.scrollHeight;
+  }
+  function aiSpeak(txt) {
+    try {
+      if (!('speechSynthesis' in window)) { toastApp('الصوت مش مدعوم على الجهاز ده'); return; }
+      speechSynthesis.cancel();
+      var u = new SpeechSynthesisUtterance(txt);
+      u.lang = 'ar-EG'; u.rate = 1.0;
+      speechSynthesis.speak(u);
+    } catch (e) { toastApp('مش قادر أشغّل الصوت'); }
+  }
+  var aiRec = null;
+  function aiVoice() {
+    var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR) { toastApp('الإدخال بالصوت مش مدعوم في المتصفح ده'); return; }
+    if (aiRec) { try { aiRec.stop(); } catch (e) {} aiRec = null; return; }
+    try {
+      aiRec = new SR();
+      aiRec.lang = 'ar-EG';
+      aiRec.interimResults = true;
+      aiRec.continuous = false;
+      var t = document.getElementById('aiQ');
+      aiRec.onresult = function (ev) {
+        var txt = '';
+        for (var i = 0; i < ev.results.length; i++) txt += ev.results[i][0].transcript;
+        if (t) { t.value = txt; }
+      };
+      aiRec.onerror = function () { toastApp('مش قادر أسمع — جرّب تاني'); aiRec = null; };
+      aiRec.onend = function () { aiRec = null; var b = document.getElementById('aiMic'); if (b) b.classList.remove('on'); };
+      aiRec.start();
+      var mb = document.getElementById('aiMic'); if (mb) mb.classList.add('on');
+      toastApp('اتكلم…');
+    } catch (e) { aiRec = null; toastApp('مش قادر أفتح المايك'); }
+  }
+  document.addEventListener('click', function (e) {
+    if (!e.target.closest) return;
+    if (e.target.closest('[data-aispeak]')) {
+      var el = e.target.closest('.aimsg');
+      if (el) aiSpeak(el.dataset.txt || (el.querySelector('.aitext') || {}).innerText || '');
+      return;
+    }
+    if (e.target.closest('[data-aicopyans]')) {
+      var el2 = e.target.closest('.aimsg');
+      var txt = el2 ? (el2.dataset.txt || (el2.querySelector('.aitext') || {}).innerText || '') : '';
+      if (txt) aiCopyText(txt, function () { toastApp('اتنسخ الرد ✓'); });
+      return;
+    }
+    if (e.target.closest('[data-aidel]')) {
+      var el3 = e.target.closest('.aimsg');
+      if (el3) { el3.remove(); if (aiCurEl === el3) aiCurEl = null; }
+      return;
+    }
+    if (e.target.closest('[data-airetry]')) { aiAsk(); return; }
+  });
   var GEM_KEY = 'gemini_key', GEM_MODEL = 'gemini-2.0-flash';
   function gemKey() { try { return localStorage.getItem(GEM_KEY) || ''; } catch (e) { return ''; } }
   function aiAsk() {
@@ -670,7 +774,7 @@
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          systemInstruction: { parts: [{ text: AI_SYS }] },
+          systemInstruction: { parts: [{ text: AI_SYS + aiIssuesCtx() }] },
           contents: contents,
           generationConfig: { temperature: 0.7, maxOutputTokens: 2048 }
         }),
@@ -712,7 +816,7 @@
     try { AI_ABORT = new AbortController(); } catch (e) { AI_ABORT = null; }
     var to = setTimeout(function () { if (AI_ABORT) { try { AI_ABORT.abort(); } catch (e) {} } }, 60000);
     var hist = aiQaLoad().slice(0, 10).reverse();
-    var msgs = [{ role: 'system', content: AI_SYS }];
+    var msgs = [{ role: 'system', content: AI_SYS + aiIssuesCtx() }];
     hist.forEach(function (h) {
       if (h.q) msgs.push({ role: 'user', content: h.q });
       if (h.a) msgs.push({ role: 'assistant', content: h.a });
