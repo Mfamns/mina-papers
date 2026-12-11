@@ -3,8 +3,8 @@
   "name": "جرايد مينا",
   "tagline": "كل أعدادك اليومية في مكان واحد"
  },
- "updated": "2026-12-11T08:34:36+02:00",
- "updatedLabel": "١٤ ديسمبر ٢٠٢٦ · ٨:٣٤ ص",
+ "updated": "2026-12-11T08:36:30+02:00",
+ "updatedLabel": "١٤ ديسمبر ٢٠٢٦ · ٨:٣٦ ص",
  "sections": [
   {
    "id": "daily",
@@ -224,6 +224,18 @@
    "text": "text/daily-2026-12-11.html",
    "sync": "daily-2026-12-11",
    "pages": 15
+  },
+  {
+   "id": "church-2026-12-11",
+   "section": "church",
+   "date": "2026-12-11",
+   "pdf": "church-2026-12-11.pdf",
+   "label": "الجمعة ١١ ديسمبر ٢٠٢٦",
+   "title": "",
+   "audio": "church-2026-12-11.mp3",
+   "text": "text/church-2026-12-11.html",
+   "sync": "church-2026-12-11",
+   "pages": 7
   },
   {
    "id": "tech-2026-12-10",
