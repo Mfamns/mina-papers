@@ -10,7 +10,7 @@
     });
   };
 
-  if (window.pdfjsLib) { pdfjsLib.GlobalWorkerOptions.workerSrc = 'pdf.worker.min.js?v=172'; }
+  if (window.pdfjsLib) { pdfjsLib.GlobalWorkerOptions.workerSrc = 'pdf.worker.min.js?v=173'; }
 
   var DATA = { sections: [], issues: [] };
   var HOURLY_INDEX = 'docs/hourly/index.json';
@@ -483,9 +483,33 @@
       chips.push('<button class="chip' + (filter === s.id ? ' on' : '') + '" data-f="' + esc(s.id) + '" style="--c:' + esc(col(s)) + '">' +
         esc(s.short) + ' <b>' + ar(counts[s.id] || 0) + '</b></button>');
     });
+    chips.push('<button class="chip' + (filter === 'tiktok' ? ' on' : '') + '" data-f="tiktok" style="--c:#25F4EE">تيك توك <b>' + ar(9) + '</b></button>');
     $('#filters').innerHTML = chips.join('');
     $('#filters').style.display = DATA.issues.length ? '' : 'none';
 
+    /* قسم تيك توك: كروت فيديو مش أعداد */
+    if (filter === 'tiktok') {
+      $('#cards').innerHTML = '<p class="empty">بيحمّل فيديوهات تيك توك…</p>';
+      $('#archiveList').innerHTML = '';
+      var arch0 = $('#archiveList').parentNode; if (arch0) arch0.style.display = 'none';
+      fetch('docs/feed/tiktok.json?x=' + Date.now(), { cache: 'no-store' })
+        .then(function (r) { return r.json(); })
+        .then(function (d) {
+          var items = (d && d.items) || [];
+          $('#cards').innerHTML = items.length ? items.map(function (v, i) {
+            return '<article class="card tkcard" style="--c:#25F4EE;--c2:#FE2C55">' +
+              '<div class="tkcover">' + (v.cover ? '<img src="' + esc(v.cover) + '" alt="" loading="lazy">' : '<span class="tkph">♪</span>') + '</div>' +
+              '<h3>' + esc(v.caption || ('مديح ' + ar(i + 1))) + '</h3>' +
+              '<p class="meta">' + esc(d.updatedLabel || '') + '</p>' +
+              '<div class="actions"><a class="btn primary" href="' + esc(v.url) + '" target="_blank" rel="noopener">افتح على تيك توك</a></div>' +
+              '</article>';
+          }).join('') : '<p class="empty">مفيش فيديوهات لسه</p>';
+        })
+        .catch(function () { $('#cards').innerHTML = '<p class="empty">مش قادر أجيب الفيديوهات دلوقتي</p>'; });
+      $('#latestLabel').textContent = 'مدايح مينا على تيك توك';
+      paintBg();
+      return;
+    }
     var list = DATA.issues.filter(function (i) { return filter === 'all' || i.section === filter; });
     var dates = [];
     list.forEach(function (i) { if (dates.indexOf(i.date) < 0) dates.push(i.date); });
@@ -2356,7 +2380,7 @@
       location.reload();
     });
     window.addEventListener('load', function () {
-      navigator.serviceWorker.register('sw.js?v=172').then(function (reg) {
+      navigator.serviceWorker.register('sw.js?v=173').then(function (reg) {
         swReg = reg;
         if (reg.waiting && navigator.serviceWorker.controller) { $('#updateBar').hidden = false; }
         reg.addEventListener('updatefound', function () {
@@ -2376,7 +2400,7 @@
 
 
   /* ---------- كشف النسخة الجديدة بدون ما يقفل ويفتح ---------- */
-  var APP_CACHE = 'mina-papers-v172', UPD_BUSY = false, UPD_SEEN = '';
+  var APP_CACHE = 'mina-papers-v173', UPD_BUSY = false, UPD_SEEN = '';
   function readerOpen() { var r = document.getElementById('reader'); return !!(r && !r.hidden); }
   function idleNow() { return !readerOpen() && audio.paused && !document.querySelector('.dlprog:not([hidden])'); }
   function pollVersion(fromForeground) {
