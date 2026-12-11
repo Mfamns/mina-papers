@@ -10,7 +10,7 @@
     });
   };
 
-  if (window.pdfjsLib) { pdfjsLib.GlobalWorkerOptions.workerSrc = 'pdf.worker.min.js?v=165'; }
+  if (window.pdfjsLib) { pdfjsLib.GlobalWorkerOptions.workerSrc = 'pdf.worker.min.js?v=166'; }
 
   var DATA = { sections: [], issues: [] };
   var HOURLY_INDEX = 'docs/hourly/index.json';
@@ -147,8 +147,8 @@
     var last = 0;
     try { last = +localStorage.getItem(GH_AT) || 0; } catch (e) {}
     var cached = ghCache();
-    if (!force && cached && Date.now() - last < GH_EVERY) { ghMerge(cached); return; }
-    ghBuild().then(ghMerge).catch(function () { if (cached) ghMerge(cached); });
+    if (!force && cached && Date.now() - last < GH_EVERY) { ghMerge(cached); return Promise.resolve(); }
+    return ghBuild().then(ghMerge).catch(function () { if (cached) ghMerge(cached); });
   }
 
   function mergeHourly(list) {
@@ -2356,7 +2356,7 @@
       location.reload();
     });
     window.addEventListener('load', function () {
-      navigator.serviceWorker.register('sw.js?v=165').then(function (reg) {
+      navigator.serviceWorker.register('sw.js?v=166').then(function (reg) {
         swReg = reg;
         if (reg.waiting && navigator.serviceWorker.controller) { $('#updateBar').hidden = false; }
         reg.addEventListener('updatefound', function () {
@@ -2376,7 +2376,7 @@
 
 
   /* ---------- كشف النسخة الجديدة بدون ما يقفل ويفتح ---------- */
-  var APP_CACHE = 'mina-papers-v165', UPD_BUSY = false, UPD_SEEN = '';
+  var APP_CACHE = 'mina-papers-v166', UPD_BUSY = false, UPD_SEEN = '';
   function readerOpen() { var r = document.getElementById('reader'); return !!(r && !r.hidden); }
   function idleNow() { return !readerOpen() && audio.paused && !document.querySelector('.dlprog:not([hidden])'); }
   function pollVersion(fromForeground) {
@@ -2418,6 +2418,43 @@
   window.MinaApp = {
     pauseAudio: function () { if (!audio.paused) audio.pause(); }
   };
+
+  /* ===== زرار الريفريش العائم: يحدّث كل حاجة من غير reload ولا تغيير تبويب ===== */
+  (function () {
+    var fab = document.getElementById('fabRefresh'), note = document.getElementById('fabNote');
+    if (!fab) return;
+    var busy = false, hideT = null;
+    function say(t, keep) {
+      if (!note) return;
+      if (hideT) { clearTimeout(hideT); hideT = null; }
+      note.textContent = t || '';
+      note.classList.toggle('on', !!t);
+      if (t && !keep) hideT = setTimeout(function () { note.classList.remove('on'); }, 2800);
+    }
+    fab.addEventListener('click', function () {
+      if (busy) return;
+      if (navigator.onLine === false) { say('مفيش نت دلوقتي — جرّب لما الاتصال يرجع'); return; }
+      busy = true; fab.classList.add('busy'); say('بيتحدث…', true);
+      var t0 = Date.now();
+      var jobs = [loadData(), ghSync(true)];
+      try { jobs.push(loadHourly().then(mergeHourly)); } catch (e) {}
+      try {
+        if ('serviceWorker' in navigator && navigator.serviceWorker.getRegistration) {
+          navigator.serviceWorker.getRegistration().then(function (r) { if (r) r.update(); }).catch(function () {});
+        }
+      } catch (e) {}
+      Promise.all(jobs).then(function () {
+        var wait = Math.max(0, 700 - (Date.now() - t0));
+        setTimeout(function () {
+          busy = false; fab.classList.remove('busy');
+          say('آخر تحديث: ' + hhmm(new Date()));
+        }, wait);
+      }).catch(function () {
+        busy = false; fab.classList.remove('busy');
+        say('مش قادر أحدّث دلوقتي — جرّب تاني');
+      });
+    });
+  })();
 
   loadData().then(function () { ghSync(); });
   document.addEventListener('visibilitychange', function () { if (!document.hidden) ghSync(); });

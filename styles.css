@@ -992,3 +992,18 @@ button.ttrow{width:100%;font:inherit;color:inherit;text-align:start;background:n
 .lasthead{display:flex;align-items:center;gap:8px;font-size:12.5px;color:#9b9384;padding:10px 2px 2px}
 .lasthead b{color:#E9C27A;font-weight:600}
 .lastcount{font-size:12px;color:#9b9384;margin-inline-start:auto}
+
+/* ===== زرار الريفريش العائم ===== */
+#fabRefresh{position:fixed;inset-inline-end:14px;bottom:calc(74px + env(safe-area-inset-bottom));z-index:76;
+  width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;
+  background:linear-gradient(180deg,#EED39A,#C9974A);color:#171207;border:1px solid rgba(255,240,205,.55);
+  box-shadow:0 10px 26px rgba(0,0,0,.5),0 0 0 4px rgba(216,169,78,.10);-webkit-tap-highlight-color:transparent}
+#fabRefresh svg{width:23px;height:23px}
+#fabRefresh.busy svg{animation:fabspin .9s linear infinite}
+#fabRefresh:active{transform:scale(.94)}
+@keyframes fabspin{to{transform:rotate(360deg)}}
+#fabNote{position:fixed;inset-inline-end:14px;bottom:calc(134px + env(safe-area-inset-bottom));z-index:76;
+  background:rgba(18,15,11,.96);border:1px solid rgba(216,178,106,.42);color:#EDE6D6;font-size:12.5px;
+  padding:7px 12px;border-radius:12px;opacity:0;transform:translateY(4px);transition:opacity .18s,transform .18s;pointer-events:none;white-space:nowrap}
+#fabNote.on{opacity:1;transform:translateY(0)}
+@media (prefers-reduced-motion:reduce){#fabRefresh.busy svg{animation:none;opacity:.6}}
