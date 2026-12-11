@@ -119,6 +119,18 @@
  ],
  "issues": [
   {
+   "id": "science-2026-12-12",
+   "section": "science",
+   "date": "2026-12-12",
+   "label": "السبت ١٢ ديسمبر ٢٠٢٦",
+   "title": "العدد الخامس",
+   "pdf": "science-2026-12-12.pdf",
+   "pages": 14,
+   "audio": "science-2026-12-12-v2.mp3",
+   "sync": "science-2026-12-12",
+   "text": "text/science-2026-12-12.html"
+  },
+  {
    "id": "science-2026-12-09",
    "section": "science",
    "date": "2026-12-09",
@@ -361,7 +373,7 @@
    "date": "2026-12-10",
    "label": "الخميس ١٠ ديسمبر ٢٠٢٦",
    "title": "العدد الرابع",
-   "pdf": "daily-2026-12-10.pdf",
+   "pdf": "daily-2026-12-10-v2.pdf",
    "audio": "daily-2026-12-10-v2.mp3",
    "pages": 15,
    "text": "text/daily-2026-12-10.html",
