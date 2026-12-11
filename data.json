@@ -119,6 +119,28 @@
  ],
  "issues": [
   {
+   "id": "science-2026-12-11",
+   "section": "science",
+   "date": "2026-12-11",
+   "label": "الجمعة ١١ ديسمبر ٢٠٢٦",
+   "title": "العدد الرابع",
+   "pdf": "science-2026-12-11.pdf",
+   "pages": 12,
+   "audio": "science-2026-12-11-v2.mp3",
+   "sync": "science-2026-12-11"
+  },
+  {
+   "id": "hymn-2026-12-09",
+   "section": "hymn",
+   "date": "2026-12-09",
+   "label": "الثلاثاء ٩ ديسمبر ٢٠٢٦",
+   "title": "العدد الأول",
+   "pdf": "hymn-2026-12-09.pdf",
+   "pages": 16,
+   "audio": "hymn-2026-12-09-v2.mp3",
+   "sync": "hymn-2026-12-09"
+  },
+  {
    "id": "spiritual-2026-12-14",
    "section": "spiritual",
    "date": "2026-12-14",
