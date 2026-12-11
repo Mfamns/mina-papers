@@ -362,9 +362,10 @@
    "label": "الخميس ١٠ ديسمبر ٢٠٢٦",
    "title": "العدد الرابع",
    "pdf": "daily-2026-12-10.pdf",
-   "audio": "daily-2026-12-10.mp3",
+   "audio": "daily-2026-12-10-v2.mp3",
    "pages": 15,
-   "text": "text/daily-2026-12-10.html"
+   "text": "text/daily-2026-12-10.html",
+   "sync": "daily-2026-12-10"
   },
   {
    "id": "culture-2026-12-10",
