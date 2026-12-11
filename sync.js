@@ -659,7 +659,7 @@
   function tocGo(page, t) {
     pdfHold = Date.now() + 9000;
     var e = tocEls(); if (e.sheet) e.sheet.hidden = true;
-    if (mode === 'pdf') { showPdfPage(page); if (audio && t > 0 && pdfTimes()) { var pt = pdfTimeForPage(page); if (pt > 0) audio.currentTime = pt + 0.05; } return; }
+    if (mode === 'pdf') { showPdfPage(pdfPageOf(page)); if (audio && t > 0 && pdfTimes()) { var pt = pdfTimeForPage(page); if (pt > 0) audio.currentTime = pt + 0.05; } return; }
     if (audio && t > 0) { audio.currentTime = t + 0.05; }
     renderPage(page);
   }
@@ -907,6 +907,14 @@
   /* ---------- وضع الـPDF ---------- */
   function pdfTimes() { return (doc && doc.pdfPages) || null; }
   var pdfHold = 0, pdfFlipAt = 0, pdfRenderTask = null, pdfBusy = false;
+  /* خريطة صفحة المزامنة → صفحة الـPDF (بعض الأعداد صفحاتها ضعف عدد صفحات النص) */
+  function pdfPageOf(n) {
+    var total = (pdfDoc && pdfDoc.numPages) || 0;
+    var cnt = (doc && doc.pages && doc.pages.length) || 0;
+    if (!total || !cnt || total === cnt) return n;
+    var v = Math.round(((n - 1) * (total - 1)) / Math.max(1, cnt - 1)) + 1;
+    return Math.min(total, Math.max(1, v));
+  }
   /* خريطة الصفحة → وقت بدايتها من أول كلمة في الصفحة (عشان الصفحة تقلب لوحدها مع الصوت) */
   function computePdfPages() {
     if (!doc || !doc.pages || !doc.pages.length) return;
@@ -1028,7 +1036,6 @@
   function pdfStep(dir) {
     pdfHold = Date.now() + 9000;
     var n = Math.min(Math.max((pdfPage || 1) + dir, 1), (pdfDoc && pdfDoc.numPages) || 1);
-    /* خريطة توقيت الصفحات موجودة؟ نروح لمقطع الصفحة. مش موجودة؟ منسيبش الصوت يرجع لأول العدد */
     if (audio) { var a = pdfTimes(); if (a) { var pt = pdfTimeForPage(n); if (pt > 0) audio.currentTime = pt + 0.05; } }
     showPdfPage(n);
   }
@@ -1102,7 +1109,7 @@
         var tp = Math.max(audio.currentTime - (prefs().offset || 0), 0);
         if (audio.duration) { progFill.style.width = (tp / audio.duration * 100) + '%'; timeEl.textContent = fmt(tp); }
         if (pdfDoc && !audio.paused && audio.currentTime > 0.6 && pdfTimes() && Date.now() > pdfHold && prefs().pdfAuto === true) {
-          var want = pdfPageForTime(tp);
+          var want = pdfPageOf(pdfPageForTime(tp));
           if (want !== pdfPage && !pdfBusy && Date.now() - pdfFlipAt > 1500) { pdfFlipAt = Date.now(); showPdfPage(want); }
         }
       }
