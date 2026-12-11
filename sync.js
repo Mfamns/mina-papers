@@ -192,6 +192,16 @@
       '<div class="rsheet rissheet" id="rIssuesSheet" hidden><div class="sheet-head"><span>الأعداد</span>' +
       '<button class="vbtn" id="issClose">✕</button></div><div class="issfilters" id="issSecs"></div>' +
       '<div class="issfilters" id="issDates"></div><div class="tocbody" id="issBody"></div></div>' +
+      '<button class="rfab" id="rFab" type="button" aria-label="إعدادات العرض">⚙</button>' +
+      '<div class="rsheet rdipssheet" id="rDispSheet" hidden><div class="sheet-head"><span>إعدادات العرض</span>' +
+      '<button class="vbtn" id="dispClose">✕</button></div><div class="dispbody">' +
+      '<label class="displab">حجم الصفحة <span id="dispZoomVal">١٠٠٪</span></label>' +
+      '<input id="dispZoom" class="disprange" type="range" min="100" max="260" step="10" value="100">' +
+      '<div class="disprow"><span>القلب التلقائي مع الصوت</span><button id="dispAuto" class="astog" type="button">مفتوح</button></div>' +
+      '<div class="disprow"><span>ملء الشاشة</span><button id="dispFull" class="astog" type="button">شغّل</button></div>' +
+      '<label class="displab">سطوع الصفحة <span id="dispBrightVal">١٠٠٪</span></label>' +
+      '<input id="dispBright" class="disprange" type="range" min="40" max="100" step="5" value="100">' +
+      '</div></div>' +
       '<div class="rsheet rtocsheet" id="rTocSheet" hidden><div class="sheet-head"><span>العناوين</span>' +
       '<button class="vbtn" id="tocClose">✕</button></div><div class="tocbody" id="tocBody"></div></div>';
     document.body.appendChild(box);
@@ -212,6 +222,55 @@
     pdfEl = box.querySelector('#rPdf');
     canvasEl = box.querySelector('#rCanvas');
     pdfMsgEl = box.querySelector('#rPdfMsg');
+
+    /* ---------- الزرار العائم: إعدادات العرض ---------- */
+    var fab = box.querySelector('#rFab'), dispSheet = box.querySelector('#rDispSheet');
+    var dispZoom = box.querySelector('#dispZoom'), dispZoomVal = box.querySelector('#dispZoomVal');
+    var dispAuto = box.querySelector('#dispAuto'), dispBright = box.querySelector('#dispBright'), dispBrightVal = box.querySelector('#dispBrightVal');
+    function arPct(v) { return String(Math.round(v)).replace(/[0-9]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[+d]; }) + '٪'; }
+    function dispSync() {
+      var p = prefs();
+      var z = Math.round((p.pdfZoom || 1) * 100);
+      if (dispZoom) dispZoom.value = z;
+      if (dispZoomVal) dispZoomVal.textContent = arPct(z);
+      var b = Math.round((p.bright || 1) * 100);
+      if (dispBright) dispBright.value = b;
+      if (dispBrightVal) dispBrightVal.textContent = arPct(b);
+      if (dispAuto) { var on = p.pdfAuto !== false; dispAuto.textContent = on ? 'مفتوح' : 'مقفول'; dispAuto.classList.toggle('on', on); }
+    }
+    function applyBright() {
+      var b = prefs().bright || 1;
+      if (canvasEl) canvasEl.style.filter = b < 1 ? 'brightness(' + b + ')' : '';
+      if (pageEl) pageEl.style.filter = b < 1 ? 'brightness(' + b + ')' : '';
+    }
+    if (fab) fab.addEventListener('click', function (e) {
+      e.stopPropagation();
+      if (!dispSheet) return;
+      dispSync();
+      dispSheet.hidden = false;
+    });
+    if (box.querySelector('#dispClose')) box.querySelector('#dispClose').addEventListener('click', function () { dispSheet.hidden = true; });
+    if (dispZoom) dispZoom.addEventListener('input', function () {
+      var z = (+dispZoom.value) / 100;
+      setPref('pdfZoom', z);
+      if (dispZoomVal) dispZoomVal.textContent = arPct(+dispZoom.value);
+      if (mode === 'pdf' && pdfDoc) showPdfPage(pdfPage || 1);
+    });
+    if (dispAuto) dispAuto.addEventListener('click', function () {
+      var on = prefs().pdfAuto === false;
+      setPref('pdfAuto', on);
+      dispAuto.textContent = on ? 'مفتوح' : 'مقفول';
+      dispAuto.classList.toggle('on', on);
+      toast(on ? 'القلب التلقائي اتفعّل' : 'القلب التلقائي اتقفل');
+    });
+    if (box.querySelector('#dispFull')) box.querySelector('#dispFull').addEventListener('click', function () { dispSheet.hidden = true; toggleFull(); });
+    if (dispBright) dispBright.addEventListener('input', function () {
+      var b = (+dispBright.value) / 100;
+      setPref('bright', b);
+      if (dispBrightVal) dispBrightVal.textContent = arPct(+dispBright.value);
+      applyBright();
+    });
+    applyBright();
 
     box.querySelector('#rClose').addEventListener('click', close);
     if (box.querySelector('#rIssues')) box.querySelector('#rIssues').addEventListener('click', function () { issOpen(); });
@@ -932,7 +991,8 @@
     pdfDoc.getPage(n).then(function (pg) {
       var base = pg.getViewport({ scale: 1 });
       var dpr = Math.min(window.devicePixelRatio || 1, 2.5);
-      var scale = w / base.width;
+      var zoom = prefs().pdfZoom || 1;
+      var scale = (w * zoom) / base.width;
       var vp = pg.getViewport({ scale: scale * dpr });
       canvasEl.width = Math.round(vp.width); canvasEl.height = Math.round(vp.height);
       canvasEl.style.width = Math.round(vp.width / dpr) + 'px';
@@ -945,6 +1005,7 @@
       pdfMsgEl.textContent = '';
       bodyEl.scrollTop = 0;
       if (pf) flipGo(pf);
+      if (canvasEl) { var bb = prefs().bright || 1; canvasEl.style.filter = bb < 1 ? 'brightness(' + bb + ')' : ''; }
       if (pageEl2) pageEl2.textContent = 'صفحة ' + ar(n) + ' من ' + ar(pdfDoc.numPages);
       tocMark();
     }).catch(function () { pdfBusy = false; pdfRenderTask = null; endFlip(); pdfMsgEl.textContent = 'الصفحة مش راضية تترسم'; });
@@ -1017,7 +1078,7 @@
       if (audio) {
         var tp = Math.max(audio.currentTime - (prefs().offset || 0), 0);
         if (audio.duration) { progFill.style.width = (tp / audio.duration * 100) + '%'; timeEl.textContent = fmt(tp); }
-        if (pdfDoc && !audio.paused && pdfTimes() && Date.now() > pdfHold) {
+        if (pdfDoc && !audio.paused && pdfTimes() && Date.now() > pdfHold && prefs().pdfAuto !== false) {
           var want = pdfPageForTime(tp);
           if (want !== pdfPage && !pdfBusy && Date.now() - pdfFlipAt > 1500) { pdfFlipAt = Date.now(); showPdfPage(want); }
         }
