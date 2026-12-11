@@ -1168,3 +1168,15 @@ body.has-tabs{padding-bottom:118px}
 .aimodels{display:flex;flex-direction:column;gap:10px}
 .aimcard .aimbody{min-height:20px;font-size:13px;color:#E8DCC8}
 .aimhint{font-size:12px;color:#8D8071}
+
+/* قفل صفحة الذكاء */
+.ailock{position:fixed;inset:0;z-index:120;display:flex;align-items:center;justify-content:center;
+  background:rgba(6,5,4,.94);padding:20px}
+.ailock[hidden]{display:none}
+.ailockbox{width:100%;max-width:340px;background:#141210;border:1px solid rgba(201,151,74,.4);border-radius:16px;
+  padding:18px 16px;display:flex;flex-direction:column;gap:8px;color:#EFE3CE}
+.ailockbox b{font-size:15px;color:#F0D9A8}
+.ailockbox p{margin:0;font-size:12.5px;color:#CBB68A;line-height:1.7}
+.aipin{letter-spacing:6px;text-align:center;font-size:18px}
+
+.aicfgl{font-size:12px;color:#CBB68A;margin-top:6px}

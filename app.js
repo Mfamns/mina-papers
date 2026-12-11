@@ -335,6 +335,8 @@
   function aiModelsRender() {
     var box = document.getElementById('aiModels');
     if (!box) return;
+    box.innerHTML = '';   /* موديلات Pollinations اتشالت — الصفحة بتشتغل على مفتاح Gemini بتاع مينا */
+    return;
     box.innerHTML = '<div class="aiqlab">موديلات ترد جوه البرنامج</div>' + AIMODELS.map(function (m, i) {
       return '<article class="aicard aimcard" data-mcard="' + i + '">' +
         '<div class="aiqhead"><b>' + esc(m.name) + '</b><small>' + esc(m.note || '') + '</small></div>' +
@@ -388,8 +390,93 @@
     if (a) { e.preventDefault(); aiModelAsk(+a.getAttribute('data-mask')); }
   });
 
+  /* ---------- قفل صفحة الذكاء بكود دخول (محلي على الجهاز) ---------- */
+  var AI_PIN = 'mina_ai_pin', AI_OK = 'ai_unlocked';
+  function aiPinGet() { try { return localStorage.getItem(AI_PIN) || ''; } catch (e) { return ''; } }
+  function aiUnlocked() { try { return sessionStorage.getItem(AI_OK) === '1'; } catch (e) { return false; } }
+  function aiLockBox() {
+    var el = document.getElementById('aiLock');
+    if (el) return el;
+    el = document.createElement('div');
+    el.id = 'aiLock';
+    el.className = 'ailock';
+    document.body.appendChild(el);
+    return el;
+  }
+  function aiLockShow(mode) {
+    var box = aiLockBox();
+    var pin = aiPinGet();
+    box.innerHTML = '<div class="ailockbox">' +
+      '<b>' + (mode === 'set' ? 'اقفل صفحة الذكاء بكود' : 'الصفحة دي خاصة') + '</b>' +
+      '<p>' + (mode === 'set' ? 'اكتب كود من ٤ أرقام. هيتحفظ على الجهاز ده بس ومش هيتبعت لأي مكان.' : 'اكتب الكود اللي عملته عشان تفتح صفحة الذكاء.') + '</p>' +
+      '<input id="aiPinIn" class="aiqtext aipin" inputmode="numeric" maxlength="6" type="password" placeholder="••••">' +
+      '<div class="aibtns"><button type="button" class="aigo2" id="aiPinGo">' + (mode === 'set' ? 'احفظ الكود' : 'افتح') + '</button>' +
+      (mode === 'set' ? '<button type="button" class="aigoc" id="aiPinSkip">مش دلوقتي</button>' : '') + '</div>' +
+      '<div id="aiPinMsg" class="aistat err"></div></div>';
+    box.hidden = false;
+    box.dataset.mode = mode;
+    var inp = document.getElementById('aiPinIn');
+    if (inp) setTimeout(function () { try { inp.focus(); } catch (e) {} }, 200);
+  }
+  function aiLockHide() { var b = document.getElementById('aiLock'); if (b) b.hidden = true; }
+  document.addEventListener('click', function (e) {
+    if (!e.target.closest) return;
+    if (e.target.closest('#aiCfg')) { e.preventDefault(); aiCfgShow(); return; }
+    if (e.target.closest('#aiCfgClose')) { aiLockHide(); return; }
+    if (e.target.closest('#aiCfgSave')) {
+      var pv = (document.getElementById('aiCfgPin') || {}).value || '';
+      var kv = (document.getElementById('aiCfgKey') || {}).value || '';
+      pv = pv.trim(); kv = kv.trim();
+      var m = document.getElementById('aiCfgMsg');
+      if (pv && !/^\d{4,6}$/.test(pv)) { if (m) { m.className = 'aistat err'; m.textContent = 'كود القفل لازم ٤ لـ٦ أرقام.'; } return; }
+      try {
+        if (pv) localStorage.setItem(AI_PIN, pv); else localStorage.removeItem(AI_PIN);
+        if (kv) localStorage.setItem(GEM_KEY, kv); else localStorage.removeItem(GEM_KEY);
+        sessionStorage.setItem(AI_OK, '1');
+      } catch (err) {}
+      aiLockHide();
+      toastApp(kv ? 'اتحفظ المفتاح والكود ✓' : 'اتحفظ الكود ✓');
+      return;
+    }
+    if (e.target.closest('#aiPinSkip')) { aiLockHide(); return; }
+    if (e.target.closest('#aiPinGo')) {
+      var box = aiLockBox();
+      var inp = document.getElementById('aiPinIn');
+      var v = inp ? (inp.value || '').trim() : '';
+      var msg = document.getElementById('aiPinMsg');
+      if (!/^\d{4,6}$/.test(v)) { if (msg) msg.textContent = 'الكود لازم يكون من ٤ لـ٦ أرقام.'; return; }
+      if (box.dataset.mode === 'set') {
+        try { localStorage.setItem(AI_PIN, v); sessionStorage.setItem(AI_OK, '1'); } catch (err) {}
+        aiLockHide(); toastApp('اتقفلت الصفحة بالكود ✓'); return;
+      }
+      if (v === aiPinGet()) {
+        try { sessionStorage.setItem(AI_OK, '1'); } catch (err) {}
+        aiLockHide(); toastApp('اتفتحت ✓');
+      } else if (msg) msg.textContent = 'الكود غلط.';
+      return;
+    }
+  });
+
+  /* ---------- إعدادات الذكاء: كود القفل + مفتاح Gemini (على الجهاز بس) ---------- */
+  function aiCfgShow() {
+    var box = aiLockBox();
+    var pin = aiPinGet(), key = gemKey();
+    box.dataset.mode = 'cfg';
+    box.innerHTML = '<div class="ailockbox">' +
+      '<b>إعدادات الذكاء</b>' +
+      '<p>كل حاجة هنا بتتحفظ على الجهاز ده بس. مفيش أي مفتاح بيتكتب في التطبيق ولا بيتبعت لحد.</p>' +
+      '<label class="aicfgl">كود القفل (٤–٦ أرقام)</label>' +
+      '<input id="aiCfgPin" class="aiqtext aipin" inputmode="numeric" maxlength="6" type="password" value="' + esc(pin) + '" placeholder="••••">' +
+      '<label class="aicfgl">مفتاح Gemini</label>' +
+      '<input id="aiCfgKey" class="aiqtext" type="text" autocomplete="off" spellcheck="false" value="' + esc(key) + '" placeholder="AIza...">' +
+      '<div class="aibtns"><button type="button" class="aigo2" id="aiCfgSave">احفظ</button>' +
+      '<button type="button" class="aigoc" id="aiCfgClose">اقفل</button></div>' +
+      '<div id="aiCfgMsg" class="aistat"></div></div>';
+    box.hidden = false;
+  }
   function aiOpen() {
     var page = $('#aiPage'); if (!page) return;
+    if (aiPinGet() && !aiUnlocked()) { aiLockShow('enter'); return; }
     if (!$('#aiGrid').children.length) aiRender();
     var t = $('#aiQ');
     if (t && !t.value) { try { t.value = localStorage.getItem(AI_KEY) || ''; } catch (e) {} }
@@ -558,42 +645,67 @@
       '<div class="aibtns"><button type="button" class="aigoc" id="aiCopyAns">انسخ الرد</button>' +
       '<button type="button" class="aigoc" id="aiHide">اقفل</button></div></article>';
   }
+  var GEM_KEY = 'gemini_key', GEM_MODEL = 'gemini-2.0-flash';
+  function gemKey() { try { return localStorage.getItem(GEM_KEY) || ''; } catch (e) { return ''; } }
   function aiAsk() {
     var q = aiQ();
     if (!q) { toastApp('اكتب سؤالك الأول'); return; }
     if (AI_BUSY) return;
+    var key = gemKey();
+    if (!key) {
+      aiAnsPaint(q, 'err', 'مفيش مفتاح Gemini محفوظ. ضيفه من «إعدادات الذكاء» فوق، وبعدها اسأل عادي.');
+      return;
+    }
     aiStore();
     AI_BUSY = true;
     aiAnsPaint(q, 'load');
+    var url = 'https://generativelanguage.googleapis.com/v1beta/models/' + GEM_MODEL + ':generateContent?key=' + encodeURIComponent(key);
+    var hist = aiQaLoad().slice(0, 10).reverse();
+    var contents = [];
+    hist.forEach(function (h) {
+      if (h.q) contents.push({ role: 'user', parts: [{ text: h.q }] });
+      if (h.a) contents.push({ role: 'model', parts: [{ text: h.a }] });
+    });
+    contents.push({ role: 'user', parts: [{ text: q }] });
     try { AI_ABORT = new AbortController(); } catch (e) { AI_ABORT = null; }
     var to = setTimeout(function () { if (AI_ABORT) { try { AI_ABORT.abort(); } catch (e) {} } }, 60000);
     function once() {
-      return fetch(AI_API, {
+      return fetch(url, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ model: 'openai-fast', messages: [{ role: 'system', content: AI_SYS }, { role: 'user', content: q }] }),
+        body: JSON.stringify({
+          systemInstruction: { parts: [{ text: AI_SYS }] },
+          contents: contents,
+          generationConfig: { temperature: 0.7, maxOutputTokens: 2048 }
+        }),
         signal: AI_ABORT ? AI_ABORT.signal : undefined
       }).then(function (r) {
-        if (!r.ok) throw new Error('http ' + r.status);
-        return r.json();
-      }).then(function (d) {
-        var txt = '';
-        try { txt = d.choices[0].message.content; } catch (e) {}
-        txt = String(txt || '').trim();
-        if (!txt) throw new Error('empty');
-        return txt;
+        return r.json().catch(function () { return {}; }).then(function (d) {
+          if (!r.ok) {
+            var m = (d && d.error && d.error.message) || ('http ' + r.status);
+            throw { kind: r.status === 400 || r.status === 403 ? 'KEY' : 'HTTP', msg: m };
+          }
+          var t = '';
+          try { t = d.candidates[0].content.parts.map(function (x) { return x.text || ''; }).join(''); } catch (e) {}
+          t = String(t || '').trim();
+          if (!t) throw { kind: 'EMPTY' };
+          return t;
+        });
       });
     }
     once().catch(function (e) {
       if (e && e.name === 'AbortError') throw e;
-      return new Promise(function (res) { setTimeout(res, 1400); }).then(once);
+      if (e && e.kind === 'KEY') throw e;
+      return new Promise(function (res) { setTimeout(res, 1200); }).then(once);
     }).then(function (txt) {
       AI_BUSY = false; clearTimeout(to);
       aiAnsPaint(q, 'ok', txt);
       aiQaSave(q, txt);
     }).catch(function (e) {
       AI_BUSY = false; clearTimeout(to);
-      var msg = (e && e.name === 'AbortError') ? 'الخدمة اتأخرت أكتر من دقيقة. جرّب تاني.' : 'مش قادر أوصل للخدمة دلوقتي. اتأكد من النت وجرّب تاني.';
+      var msg = 'مش قادر أوصل لـGemini دلوقتي. جرّب تاني.';
+      if (e && e.kind === 'KEY') msg = 'المفتاح مرفوض أو مش صح. راجع مفتاح Gemini من «إعدادات الذكاء».';
+      else if (e && e.name === 'AbortError') msg = 'Gemini اتأخر أكتر من دقيقة. جرّب تاني.';
       aiAnsPaint(q, 'err', msg);
     });
   }
