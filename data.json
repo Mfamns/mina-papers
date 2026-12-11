@@ -3,8 +3,8 @@
   "name": "جرايد مينا",
   "tagline": "كل أعدادك اليومية في مكان واحد"
  },
- "updated": "2026-12-11T08:28:02+02:00",
- "updatedLabel": "١٤ ديسمبر ٢٠٢٦ · ٨:٢٨ ص",
+ "updated": "2026-12-11T08:34:36+02:00",
+ "updatedLabel": "١٤ ديسمبر ٢٠٢٦ · ٨:٣٤ ص",
  "sections": [
   {
    "id": "daily",
@@ -212,6 +212,18 @@
    "audio": "economy-2026-12-11.mp3",
    "text": "text/economy-2026-12-11.html",
    "pages": 4
+  },
+  {
+   "id": "daily-2026-12-11",
+   "section": "daily",
+   "date": "2026-12-11",
+   "pdf": "daily-2026-12-11.pdf",
+   "label": "الجمعة ١١ ديسمبر ٢٠٢٦",
+   "title": "",
+   "audio": "daily-2026-12-11.mp3",
+   "text": "text/daily-2026-12-11.html",
+   "sync": "daily-2026-12-11",
+   "pages": 15
   },
   {
    "id": "tech-2026-12-10",
