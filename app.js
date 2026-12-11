@@ -504,6 +504,47 @@
     }
   });
 
+  /* ---------- فهرس نصوص الأعداد للشات ---------- */
+  var AI_IDX = 'ai_index', AI_IDX_AT = 'ai_index_at';
+  function aiIndexGet() { try { var a = JSON.parse(localStorage.getItem(AI_IDX) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
+  function aiIndexBuild() {
+    var issues = ((DATA && DATA.issues) || []).filter(function (i) { return i.text && !i.placeholder; }).slice(0, 8);
+    var out = [];
+    var chain = Promise.resolve();
+    issues.forEach(function (it) {
+      chain = chain.then(function () {
+        return fetch(it.text, { cache: 'force-cache' }).then(function (r) { return r.text(); }).then(function (h) {
+          var d = document.createElement('div');
+          d.innerHTML = h;
+          var t = (d.innerText || d.textContent || '').replace(/\s+/g, ' ').trim();
+          if (t) out.push({ id: it.id, label: it.label || it.date, section: it.section, title: it.title || '', text: t.slice(0, 2600) });
+        }).catch(function () {});
+      });
+    });
+    return chain.then(function () {
+      try { localStorage.setItem(AI_IDX, JSON.stringify(out)); localStorage.setItem(AI_IDX_AT, String(Date.now())); } catch (e) {}
+      return out;
+    });
+  }
+  function aiIndexCtx(q) {
+    var idx = aiIndexGet();
+    if (!idx.length) return '';
+    var qw = String(q || '').replace(/[^\u0600-\u06FF\s]/g, ' ').split(/\s+/).filter(function (w) { return w.length > 2; });
+    if (!qw.length) return '';
+    var scored = idx.map(function (it) {
+      var sc = 0;
+      qw.forEach(function (w) { if (it.text.indexOf(w) >= 0) sc += 2; if ((it.label || '').indexOf(w) >= 0) sc += 2; if ((it.title || '').indexOf(w) >= 0) sc += 1; });
+      return { it: it, sc: sc };
+    }).sort(function (a, b) { return b.sc - a.sc; }).slice(0, 2).filter(function (x) { return x.sc > 0; });
+    if (!scored.length) return '';
+    return '\n\nمقتطفات من أعداد مينا (لو استخدمتها استشهد باسم العدد وتاريخه بالحرف):\n' + scored.map(function (x) {
+      return '[' + (x.it.label || '') + (x.it.title ? ' — ' + x.it.title : '') + '] ' + x.it.text.slice(0, 700);
+    }).join('\n---\n');
+  }
+  function aiIndexEnsure() {
+    var at = +(localStorage.getItem(AI_IDX_AT) || 0);
+    if (Date.now() - at > 6 * 3600 * 1000) aiIndexBuild();
+  }
   function aiOpen() {
     var page = $('#aiPage'); if (!page) return;
     if (aiPinGet() && !aiUnlocked()) { aiLockShow('enter'); return; }
@@ -515,6 +556,7 @@
     aiQuoteRender();
     aiModelsRender();
     aiChipsRender();
+    aiIndexEnsure();
     page.hidden = false;
     var tb = $('#tabAi'); if (tb) { ['tabPapers', 'tabLast', 'tabTl', 'tabVg'].forEach(function (id) { var b = $('#' + id); if (b) b.classList.remove('on'); }); tb.classList.add('on'); }
   }
@@ -774,7 +816,7 @@
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          systemInstruction: { parts: [{ text: AI_SYS + aiIssuesCtx() }] },
+          systemInstruction: { parts: [{ text: AI_SYS + aiIssuesCtx() + aiIndexCtx(q) }] },
           contents: contents,
           generationConfig: { temperature: 0.7, maxOutputTokens: 2048 }
         }),
@@ -816,7 +858,7 @@
     try { AI_ABORT = new AbortController(); } catch (e) { AI_ABORT = null; }
     var to = setTimeout(function () { if (AI_ABORT) { try { AI_ABORT.abort(); } catch (e) {} } }, 60000);
     var hist = aiQaLoad().slice(0, 10).reverse();
-    var msgs = [{ role: 'system', content: AI_SYS + aiIssuesCtx() }];
+    var msgs = [{ role: 'system', content: AI_SYS + aiIssuesCtx() + aiIndexCtx(q) }];
     hist.forEach(function (h) {
       if (h.q) msgs.push({ role: 'user', content: h.q });
       if (h.a) msgs.push({ role: 'assistant', content: h.a });
