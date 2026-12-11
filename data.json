@@ -119,6 +119,18 @@
  ],
  "issues": [
   {
+   "id": "science-2026-12-09",
+   "section": "science",
+   "date": "2026-12-09",
+   "label": "الأربعاء ٩ ديسمبر ٢٠٢٦",
+   "title": "العدد الثاني",
+   "pdf": "science-2026-12-09.pdf",
+   "pages": 18,
+   "audio": "science-2026-12-09-v2.mp3",
+   "sync": "science-2026-12-09",
+   "text": "text/science-2026-12-09.html"
+  },
+  {
    "id": "science-2026-12-08",
    "section": "science",
    "date": "2026-12-08",
