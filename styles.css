@@ -1206,3 +1206,15 @@ body.has-tabs{padding-bottom:118px}
 .vidhead b{font-size:14px;color:#F0D9A8}
 .vidsub{margin:0 0 10px;font-size:12px;color:#CBB68A}
 .vidbox video{width:100%;max-height:62vh;border-radius:14px;background:#000;display:block}
+
+/* فيديوهات تيك توك المدمجة */
+.ttview{background:#000;padding:0}
+.ttfeed{position:absolute;top:52px;left:0;right:0;bottom:0;overflow-y:auto;scroll-snap-type:y mandatory;-webkit-overflow-scrolling:touch;background:#000}
+.ttitem{scroll-snap-align:center;min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:6px 0}
+.ttframe{width:calc(100vw - 10px);max-width:calc((100vh - 150px) * 9 / 16);aspect-ratio:9 / 16;background:#000;border-radius:14px;overflow:hidden;position:relative;border:1px solid rgba(201,151,74,.25)}
+.ttframe iframe{width:100%;height:100%;border:0;display:block}
+.ttcap{color:#EBD9B4;font-size:12.5px;margin:8px 14px 0;text-align:center;line-height:1.6}
+.ttempty{color:#CBB68A;text-align:center;padding:60px 24px;font-size:13px;line-height:1.9}
+.ttopenbtn{white-space:nowrap;flex:0 0 auto;font-size:11px;padding:5px 8px;background:rgba(216,178,106,.14);color:#F0D9A8;border:1px solid rgba(216,178,106,.45)}
+.tlbar b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tlbar{flex-wrap:nowrap}

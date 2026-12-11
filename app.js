@@ -188,7 +188,9 @@
     ])
       .then(function (res) {
         var d = res[0] || {};
-        DATA = { sections: d.sections || [], issues: (d.issues || []).slice() };
+        DATA = Object.assign({}, d);
+        DATA.sections = d.sections || []; DATA.issues = (d.issues || []).slice();
+        DATA.tiktok = d.tiktok || [];
         DATA.updatedLabel = d.updatedLabel;
         mergeHourly(res[1]);
         render();
@@ -1072,7 +1074,9 @@
       .then(function (res) {
         var d = res[0];
         if (d) {
-          DATA = { sections: d.sections || [], issues: (d.issues || []).slice() };
+          DATA = Object.assign({}, d);
+          DATA.sections = d.sections || []; DATA.issues = (d.issues || []).slice();
+          DATA.tiktok = d.tiktok || [];
           DATA.updatedLabel = d.updatedLabel;
           mergeHourly(res[3]);
           render();
@@ -2371,6 +2375,86 @@
     var ar = function (x) { return String(+x).replace(/[0-9]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[+d]; }); };
     return ar(m[3]) + ' ' + mon + ' ' + ar(m[1]);
   }
+  /* ---------- تاب «فيديوهات تيك توك»: مدمجة جوه البرنامج من قايمة data.json ---------- */
+  function ttList() {
+    var arr = (DATA && DATA.tiktok) || [];
+    var out = [];
+    arr.forEach(function (x) {
+      var u = typeof x === 'string' ? x : (x && x.url);
+      var id = (x && typeof x === 'object' && x.id) ? x.id : tiktokId(u);
+      if (!u || !id) return;
+      out.push({ id: id, url: u, caption: (x && x.caption) || '' });
+    });
+    return out;
+  }
+  var TT_OBS = null;
+  function ttFrameLoad(f, on) {
+    var id = f.getAttribute('data-ttid');
+    if (!id) return;
+    if (on) {
+      if (!f.querySelector('iframe')) {
+        f.innerHTML = '<iframe src="' + tkPlayer(id) + '" allow="autoplay;encrypted-media;picture-in-picture;fullscreen" allowfullscreen playsinline title="فيديو تيك توك"></iframe>';
+      }
+    } else if (f.querySelector('iframe')) {
+      f.innerHTML = '';
+    }
+  }
+  function ttFeedRender() {
+    var host = document.getElementById('ttFeed');
+    if (!host) return;
+    var list = ttList();
+    if (!list.length) {
+      host.innerHTML = '<div class="ttempty">مفيش فيديوهات لسه.<br>أول ما يتحط لينك تيك توك في القايمة هيظهر هنا على طول.</div>';
+      return;
+    }
+    host.innerHTML = list.map(function (it, i) {
+      return '<div class="ttitem" data-tti="' + i + '">' +
+        '<div class="ttframe" data-ttid="' + esc(it.id) + '"></div>' +
+        (it.caption ? '<div class="ttcap">' + esc(it.caption) + '</div>' : '') + '</div>';
+    }).join('');
+    var frames = Array.prototype.slice.call(host.querySelectorAll('[data-ttid]'));
+    if (TT_OBS) { try { TT_OBS.disconnect(); } catch (e) {} TT_OBS = null; }
+    if (!('IntersectionObserver' in window)) { if (frames[0]) ttFrameLoad(frames[0], true); return; }
+    TT_OBS = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (en.isIntersecting && en.intersectionRatio >= 0.55) ttFrameLoad(en.target, true);
+        else if (!en.isIntersecting) ttFrameLoad(en.target, false);
+      });
+    }, { root: host, threshold: [0, 0.55, 0.9] });
+    frames.forEach(function (f) { TT_OBS.observe(f); });
+  }
+  function ttFeedOpen() {
+    var v = document.getElementById('ttView');
+    if (!v) return;
+    var others = ['tlView', 'tlPost', 'vgView', 'lastView', 'aiPage', 'rdPage'];
+    others.forEach(function (id) { var el = document.getElementById(id); if (el) el.hidden = true; });
+    ttFeedRender();
+    v.hidden = false;
+  }
+  function ttFeedOpenAt(id) {
+    var list = ttList();
+    if (!list.length) return false;
+    var hit = -1;
+    list.forEach(function (it, i) { if (it.id === id) hit = i; });
+    if (hit < 0) return false;
+    ttFeedOpen();
+    var host = document.getElementById('ttFeed');
+    var item = host ? host.querySelector('[data-tti="' + hit + '"]') : null;
+    if (item && item.scrollIntoView) setTimeout(function () { try { item.scrollIntoView({ block: 'start' }); } catch (e) {} }, 120);
+    return true;
+  }
+  function ttFeedClose() {
+    var v = document.getElementById('ttView');
+    if (!v) return;
+    v.hidden = true;
+    var host = document.getElementById('ttFeed');
+    if (host) Array.prototype.forEach.call(host.querySelectorAll('[data-ttid]'), function (f) { ttFrameLoad(f, false); });
+  }
+  document.addEventListener('click', function (e) {
+    if (!e.target.closest) return;
+    if (e.target.closest('#ttOpenBtn')) { e.preventDefault(); ttFeedOpen(); return; }
+    if (e.target.closest('#ttClose')) { e.preventDefault(); ttFeedClose(); return; }
+  });
   function ttStrip() {
     var host = $('#ttStrip');
     if (!host) return;
@@ -2392,6 +2476,8 @@
     var b = e.target.closest ? e.target.closest('[data-tkid]') : null;
     if (!b) return;
     e.preventDefault();
+    var fid = b.getAttribute('data-tkid');
+    if (ttFeedOpenAt(fid)) return;
     tkOpen(b.getAttribute('data-tkid'), b.getAttribute('data-tkurl'), b.getAttribute('data-tkcap'), b.getAttribute('data-tkdate'));
   });
   function vgRender() {
@@ -2570,7 +2656,7 @@
     $('#lastCount').textContent = ar(list.length) + ' عدد';
   }
   function closeViews(keep) {
-    ['tlView', 'tlPost', 'vgView', 'lastView', 'aiPage', 'rdPage'].forEach(function (id) {
+    ['tlView', 'tlPost', 'vgView', 'lastView', 'aiPage', 'rdPage', 'ttView'].forEach(function (id) {
       if (id === keep) return;
       var el = document.getElementById(id);
       if (el) el.hidden = true;
