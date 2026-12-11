@@ -192,6 +192,8 @@
       '<div class="rsheet rissheet" id="rIssuesSheet" hidden><div class="sheet-head"><span>الأعداد</span>' +
       '<button class="vbtn" id="issClose">✕</button></div><div class="issfilters" id="issSecs"></div>' +
       '<div class="issfilters" id="issDates"></div><div class="tocbody" id="issBody"></div></div>' +
+      '<div class="rpdfmini" id="rPdfMini" hidden><button type="button" class="rpminix" id="rPdfExit" aria-label="اقفل وضع الصفحة">✕</button>' +
+      '<span class="rpminin" id="rPdfNo"></span></div>' +
       '<button class="rfab" id="rFab" type="button" aria-label="إعدادات العرض">⚙</button>' +
       '<div class="rsheet rdipssheet" id="rDispSheet" hidden><div class="sheet-head"><span>إعدادات العرض</span>' +
       '<button class="vbtn" id="dispClose">✕</button></div><div class="dispbody">' +
@@ -271,6 +273,16 @@
       applyBright();
     });
     applyBright();
+    var pdfMini = box.querySelector('#rPdfMini'), pdfNo = box.querySelector('#rPdfNo');
+    if (box.querySelector('#rPdfExit')) box.querySelector('#rPdfExit').addEventListener('click', function () { setMode('text'); });
+    function pdfMiniSync() {
+      if (!pdfMini) return;
+      pdfMini.hidden = mode !== 'pdf';
+      if (pdfNo) pdfNo.textContent = 'صفحة ' + ar((pdfPage || 1)) + ' من ' + ar((pdfDoc && pdfDoc.numPages) || 1);
+    }
+    window.__pdfMiniSync = pdfMiniSync;
+    pdfMiniSync();
+
 
     box.querySelector('#rClose').addEventListener('click', close);
     if (box.querySelector('#rIssues')) box.querySelector('#rIssues').addEventListener('click', function () { issOpen(); });
@@ -1008,6 +1020,7 @@
       if (pf) flipGo(pf);
       if (canvasEl) { var bb = prefs().bright || 1; canvasEl.style.filter = bb < 1 ? 'brightness(' + bb + ')' : ''; canvasEl.style.transform = 'none'; canvasEl.style.transition = 'none'; }
       if (pageEl2) pageEl2.textContent = 'صفحة ' + ar(n) + ' من ' + ar(pdfDoc.numPages);
+      if (window.__pdfMiniSync) window.__pdfMiniSync();
       tocMark();
     }).catch(function () { pdfBusy = false; pdfRenderTask = null; endFlip(); pdfMsgEl.textContent = 'الصفحة مش راضية تترسم'; });
   }
@@ -1041,6 +1054,7 @@
     if (m === mode) return;
     mode = m;
     if (box) box.classList.toggle('pdfmode', m === 'pdf');
+    if (window.__pdfMiniSync) setTimeout(window.__pdfMiniSync, 30);
     setPref('mode', m);
     modeBtn.textContent = m === 'pdf' ? 'نص' : 'PDF';
     modeBtn.classList.toggle('on', m === 'pdf');
