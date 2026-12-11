@@ -2554,6 +2554,89 @@
     if (e.target.closest('#ttOpenBtn')) { e.preventDefault(); ttFeedOpen(); return; }
     if (e.target.closest('#ttClose')) { e.preventDefault(); ttFeedClose(); return; }
   });
+  /* ---------- «مكتبتي»: كتب من data/library.json ---------- */
+  var LIB = null, LIB_AT = 0, BK = null;
+  function libLoad(force) {
+    if (!force && LIB && Date.now() - LIB_AT < 120000) return Promise.resolve(LIB);
+    return fetch('data/library.json?v=' + Date.now(), { cache: 'no-store' })
+      .then(function (r) { return r.ok ? r.json() : []; })
+      .then(function (d) {
+        var l = Array.isArray(d) ? d : (d && Array.isArray(d.books) ? d.books : []);
+        LIB = l.filter(function (b) { return b && (b.title || b.file); });
+        LIB_AT = Date.now();
+        return LIB;
+      })
+      .catch(function () { LIB = LIB || []; return LIB; });
+  }
+  function libRow(b, i) {
+    var cov = b.cover
+      ? '<img class="bkcover" src="' + esc(b.cover) + '" alt="" loading="lazy" onerror="this.classList.add(\'bkcoverbad\')">'
+      : '<div class="bkcover bkcoverbad">📕</div>';
+    var meta = [b.author, b.year].filter(Boolean).join(' · ');
+    return '<button class="bkrow" type="button" data-bk="' + i + '">' + cov +
+      '<span class="bkmeta"><b>' + esc(b.title || 'بدون عنوان') + '</b>' +
+      (meta ? '<small>' + esc(meta) + '</small>' : '') +
+      (b.note ? '<em>' + esc(b.note) + '</em>' : '') + '</span></button>';
+  }
+  function libPaint() {
+    var host = document.getElementById('libList');
+    if (!host) return;
+    host.innerHTML = '<p class="libempty">بيحمّل المكتبة…</p>';
+    libLoad(true).then(function (list) {
+      if (!list.length) { host.innerHTML = '<p class="libempty">مكتبتك فاضية — أول كتاب ينزل هيظهر هنا.</p>'; return; }
+      host.innerHTML = list.map(libRow).join('');
+    });
+  }
+  function libOpen() {
+    var v = document.getElementById('libView');
+    if (!v) return;
+    ['tlView', 'tlPost', 'vgView', 'lastView', 'aiPage', 'rdPage', 'ttView', 'bookView'].forEach(function (id) {
+      var el = document.getElementById(id); if (el) el.hidden = true;
+    });
+    v.hidden = false;
+    window.scrollTo(0, 0);
+    libPaint();
+  }
+  function bookOpen(i) {
+    libLoad(false).then(function (list) {
+      var b = list[i];
+      if (!b) return;
+      BK = b;
+      var v = document.getElementById('bookView');
+      document.getElementById('libView').hidden = true;
+      document.getElementById('bkBar').textContent = b.title || 'كتاب';
+      var meta = [b.author, b.year].filter(Boolean).join(' · ');
+      document.getElementById('bkBody').innerHTML =
+        (b.cover ? '<img class="bkbig" src="' + esc(b.cover) + '" alt="" onerror="this.style.display=\'none\'">' : '') +
+        '<h2 class="bkname">' + esc(b.title || '') + '</h2>' +
+        (meta ? '<p class="bkauth">' + esc(meta) + '</p>' : '') +
+        (b.note ? '<p class="bknote">' + esc(b.note) + '</p>' : '') +
+        '<div class="bkacts">' +
+          '<button class="btn primary" type="button" id="bkOpen">افتح الكتاب</button>' +
+          '<a class="btn" id="bkDl" href="' + esc(b.file || '#') + '" download>تنزيل</a>' +
+        '</div>';
+      v.hidden = false;
+      window.scrollTo(0, 0);
+    });
+  }
+  document.addEventListener('click', function (e) {
+    if (!e.target.closest) return;
+    var row = e.target.closest('[data-bk]');
+    if (row) { e.preventDefault(); bookOpen(+row.getAttribute('data-bk')); return; }
+    if (e.target.closest('#libClose')) { e.preventDefault(); document.getElementById('libView').hidden = true; return; }
+    if (e.target.closest('#bkBack')) { e.preventDefault(); document.getElementById('bookView').hidden = true; libOpen(); return; }
+    if (e.target.closest('#bkOpen')) {
+      e.preventDefault();
+      if (!BK || !BK.file) { toastApp('ملف الكتاب لسه مش موجود'); return; }
+      document.getElementById('bookView').hidden = true;
+      if (window.MinaSync) window.MinaSync.open({
+        id: 'book-' + (BK.title || 'x').slice(0, 20), pdf: BK.file, text: '', audio: '', sync: '', sections: '',
+        title: BK.title || 'كتاب', sectionName: 'مكتبتي', label: [BK.author, BK.year].filter(Boolean).join(' · '),
+        pages: 0, list: []
+      });
+    }
+  });
+
   /* ---------- «أخبار الصفحات»: كروت من data/pages-feed.json ---------- */
   var PGFEED = 'data/pages-feed.json', PG_CACHE = null, PG_AT = 0;
   function pgTime(ts) {
@@ -2803,7 +2886,7 @@
     $('#lastCount').textContent = ar(list.length) + ' عدد';
   }
   function closeViews(keep) {
-    ['tlView', 'tlPost', 'vgView', 'lastView', 'aiPage', 'rdPage', 'ttView'].forEach(function (id) {
+    ['tlView', 'tlPost', 'vgView', 'lastView', 'aiPage', 'rdPage', 'ttView', 'libView', 'bookView'].forEach(function (id) {
       if (id === keep) return;
       var el = document.getElementById(id);
       if (el) el.hidden = true;
@@ -2832,6 +2915,7 @@
 
   var tabAiB = $('#tabAi');
   if (tabAiB) tabAiB.addEventListener('click', function () { closeViews('aiPage'); aiOpen(); });
+  if ($('#tabLib')) $('#tabLib').addEventListener('click', function () { libOpen(); });
   if ($('#aiQ')) $('#aiQ').addEventListener('input', function () { clearTimeout(window.__aiT); window.__aiT = setTimeout(aiStore, 700); });
   var tabVg = $('#tabVg');
   if (tabVg) tabVg.addEventListener('click', function () { closeViews('vgView'); vgOpen(); });
@@ -3317,7 +3401,7 @@
 
   function rfAll() { globalRefresh().then(function () { toastApp('اتحدّث: ' + hhmm(new Date())); }); }
   $('#refreshBtn').addEventListener('click', rfAll);
-  ['#rfTl', '#rfAi', '#rfLast'].forEach(function (sel) {
+  ['#rfTl', '#rfAi', '#rfLast', '#rfLib'].forEach(function (sel) {
     var b = document.querySelector(sel);
     if (b) b.addEventListener('click', function (e) { e.preventDefault(); rfAll(); });
   });
@@ -3351,7 +3435,7 @@
       location.reload();
     });
     window.addEventListener('load', function () {
-      navigator.serviceWorker.register('sw.js?v=239').then(function (reg) {
+      navigator.serviceWorker.register('sw.js?v=240').then(function (reg) {
         swReg = reg;
         if (reg.waiting && navigator.serviceWorker.controller) { $('#updateBar').hidden = false; }
         reg.addEventListener('updatefound', function () {

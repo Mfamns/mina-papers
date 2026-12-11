@@ -1276,3 +1276,24 @@ body.fs-on .rfab{display:none}
 .tlsrc { font-size: 11px; color: #F0D9A8; background: rgba(216,178,106,.14); border: 1px solid rgba(216,178,106,.32); border-radius: 999px; padding: 1px 8px; }
 .tlsrcic { font-size: 10px; opacity: .75; margin-inline-end: 4px; }
 .rfv { font-size: 12px; padding: 3px 10px; margin-inline-start: auto; }
+
+/* ---------- «مكتبتي» ---------- */
+.liblist { padding: 12px 12px 90px; display: flex; flex-direction: column; gap: 12px; }
+.bkrow { display: flex; gap: 12px; align-items: flex-start; text-align: right; background: #12100e; border: 1px solid rgba(216,178,106,.28); border-radius: 14px; padding: 10px; color: inherit; }
+.bkcover { width: 64px; height: 90px; object-fit: cover; border-radius: 8px; background: #1b1712; flex: 0 0 auto; display: flex; align-items: center; justify-content: center; font-size: 26px; }
+.bkcoverbad { color: #6b6255; }
+.bkmeta { display: flex; flex-direction: column; gap: 4px; }
+.bkmeta b { font-size: 15px; color: #F3E7D2; }
+.bkmeta small { font-size: 12px; color: #b9ac95; }
+.bkmeta em { font-size: 12px; color: #9c9384; font-style: normal; }
+.libempty { text-align: center; color: #9c9384; padding: 40px 16px; font-size: 15px; }
+.bkbody { padding: 16px 14px 100px; text-align: center; }
+.bkbig { width: 60%; max-width: 240px; border-radius: 10px; box-shadow: 0 10px 30px rgba(0,0,0,.5); margin-bottom: 14px; }
+.bkname { font-size: 19px; color: #F3E7D2; margin: 6px 0 8px; line-height: 1.6; }
+.bkauth { font-size: 14px; color: #b9ac95; margin-bottom: 8px; }
+.bknote { font-size: 13px; color: #9c9384; line-height: 1.9; margin-bottom: 16px; }
+.bkacts { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+/* سِت تابات: نص أصغر ومساحة متساوية عشان مفيش تراكب */
+.tabbar .tab { flex: 1 1 0; min-width: 0; padding: 0 2px; }
+.tabbar .tab span { font-size: 10.5px; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.tabbar .tab i { font-size: 18px; }
