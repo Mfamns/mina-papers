@@ -119,6 +119,18 @@
  ],
  "issues": [
   {
+   "id": "science-2026-12-08",
+   "section": "science",
+   "date": "2026-12-08",
+   "label": "الثلاثاء ٨ ديسمبر ٢٠٢٦",
+   "title": "العدد الأول",
+   "pdf": "science-2026-12-08.pdf",
+   "pages": 5,
+   "audio": "science-2026-12-08-v2.mp3",
+   "sync": "science-2026-12-08",
+   "text": "text/science-2026-12-08.html"
+  },
+  {
    "id": "science-2026-12-11",
    "section": "science",
    "date": "2026-12-11",
