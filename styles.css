@@ -1238,14 +1238,15 @@ body.fs-on .rfab{display:none}
 .reader.pdfmode .rfoot{padding-top:6px}
 
 /* وضع «صفحة الـPDF بس»: الصفحة لوحدها والتنقل — مفيش بار علوي ولا أقسام ولا فوتر */
-.reader.pdfmode .rbar,
-.reader.pdfmode .rsecs,
-.reader.pdfmode .rprog,
-.reader.pdfmode .rjumpbar,
-.reader.pdfmode .rfoot,
-.reader.pdfmode .rtabs{display:none!important}
-.reader.pdfmode .rbody{padding:0;height:100%}
-.reader.pdfmode .rpdf{min-height:100%;justify-content:flex-start}
+.reader.pdfonly .rbar,
+.reader.pdfonly .rsecs,
+.reader.pdfonly .rprog,
+.reader.pdfonly .rjumpbar,
+.reader.pdfonly .rfoot,
+.reader.pdfonly .rtabs{display:none!important}
+.reader.pdfmode .rbody{padding:0}
+.reader.pdfonly .rbody{height:100%}
+.reader.pdfonly .rpdf{min-height:100%;justify-content:flex-start}
 .rpdfmini{position:fixed;top:calc(8px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:61;
   display:flex;align-items:center;gap:10px;padding:6px 12px;border-radius:999px;background:rgba(12,11,10,.72);
   border:1px solid rgba(201,151,74,.35);backdrop-filter:blur(6px);color:#EBD9B4;font-size:12px}

@@ -274,10 +274,10 @@
     });
     applyBright();
     var pdfMini = box.querySelector('#rPdfMini'), pdfNo = box.querySelector('#rPdfNo');
-    if (box.querySelector('#rPdfExit')) box.querySelector('#rPdfExit').addEventListener('click', function () { setMode('text'); });
+    if (box.querySelector('#rPdfExit')) box.querySelector('#rPdfExit').addEventListener('click', function () { if (document.fullscreenElement || document.webkitFullscreenElement) { (document.exitFullscreen || document.webkitExitFullscreen || function () {}).call(document); } box.classList.remove('pdfonly'); if (window.__pdfMiniSync) window.__pdfMiniSync(); });
     function pdfMiniSync() {
       if (!pdfMini) return;
-      pdfMini.hidden = mode !== 'pdf';
+      pdfMini.hidden = !(mode === 'pdf' && box && box.classList.contains('pdfonly'));
       if (pdfNo) pdfNo.textContent = 'صفحة ' + ar((pdfPage || 1)) + ' من ' + ar((pdfDoc && pdfDoc.numPages) || 1);
     }
     window.__pdfMiniSync = pdfMiniSync;
@@ -1045,15 +1045,21 @@
       if (r && r.catch) r.catch(function () { toast('المتصفح رفض ملء الشاشة'); });
     } catch (e) { toast('المتصفح رفض ملء الشاشة'); }
   }
+  function applyFullLayout() {
+    var on = !!(document.fullscreenElement || document.webkitFullscreenElement);
+    document.body.classList.toggle('fs-on', on);
+    if (box) box.classList.toggle('pdfonly', on && mode === 'pdf');
+    if (window.__pdfMiniSync) window.__pdfMiniSync();
+  }
   document.addEventListener('fullscreenchange', function () {
-    document.body.classList.toggle('fs-on', !!document.fullscreenElement);
+    applyFullLayout();
     if (mode === 'pdf' && pdfDoc) setTimeout(function () { showPdfPage(pdfPage || 1); }, 150);
   });
 
   function setMode(m) {
     if (m === mode) return;
     mode = m;
-    if (box) box.classList.toggle('pdfmode', m === 'pdf');
+    if (box) { box.classList.toggle('pdfmode', m === 'pdf'); if (m !== 'pdf') box.classList.remove('pdfonly'); }
     if (window.__pdfMiniSync) setTimeout(window.__pdfMiniSync, 30);
     setPref('mode', m);
     modeBtn.textContent = m === 'pdf' ? 'نص' : 'PDF';
