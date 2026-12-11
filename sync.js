@@ -1113,7 +1113,7 @@
     if (!d0) return Promise.resolve(d0);
     if (!issuePages || (d0.pages && d0.pages.length === issuePages)) return Promise.resolve(d0);
     if (!opt.sync) return Promise.resolve(repageDoc(d0, issuePages));
-    return fetch('sync/' + opt.sync + '.json?v=238')
+    return fetch('sync/' + opt.sync + '.json?v=239')
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (sd) {
         if (sd && sd.pages && sd.pages.length === issuePages) return alignBySync(d0, sd);
@@ -1183,7 +1183,8 @@
   }
   /* خريطة الصفحة → وقت بدايتها من أول كلمة في الصفحة (عشان الصفحة تقلب لوحدها مع الصوت) */
   function computePdfPages() {
-    if (!doc || !doc.pages || !doc.pages.length) return;
+    if (!doc || !doc.pages || !doc.pages.length) { return; }
+    if (!timed) { doc.pdfPages = null; return; }   /* نص مش متزامن: مفيش خريطة وقت/صفحة */
     var arr = [];
     doc.pages.forEach(function (p) {
       var t = null;
@@ -1195,10 +1196,13 @@
       arr.push(t === null ? (arr.length ? arr[arr.length - 1] : 0) : t);
     });
     for (var k = 1; k < arr.length; k++) { if (arr[k] < arr[k - 1]) arr[k] = arr[k - 1]; }
+    if (!arr.length || !(arr[arr.length - 1] > 0)) { doc.pdfPages = null; return; }
     doc.pdfPages = arr;
   }
   function pdfPageForTime(t) {
     var a = pdfTimes(); if (!a) return 1;
+    var dur = (audio && audio.duration) || 0;
+    if (dur && t >= dur - 2) return 1;          /* الملف واقف على آخره: نعتبرها البداية */
     if (!(t > 0.6)) return 1;
     var n = 1;
     for (var i = 0; i < a.length; i++) if (t >= a[i] - 0.15) n = i + 1;
@@ -1341,11 +1345,16 @@
     var textOnly = !!(doc && doc.textOnly);
     if (m === 'pdf') {
       pageEl.hidden = true; pdfEl.hidden = false;
-      var t = audio ? audio.currentTime - (prefs().offset || 0) : 0;
+      /* الملف اللي واقف على آخره (أو مش شغال) ميجيبش آخر صفحة — نبدأ من صفحة ١ */
+      var dur0 = (audio && audio.duration) || 0;
+      if (audio && dur0 && audio.currentTime >= dur0 - 2) { try { audio.currentTime = 0; } catch (e) {} }
+      var playing = !!(audio && !audio.paused && !audio.ended && audio.readyState > 0);
+      var t = (playing ? Math.max(audio.currentTime - (prefs().offset || 0), 0) : 0);
       loadPdf();
       var go = function () {
-        if (textOnly) { showPdfPage(pdfPageOf(curPage || pdfPage || 1)); return; }
-        showPdfPage(pdfTimes() ? pdfPageOf(pdfPageForTime(Math.max(t, 0))) : (pdfPage || 1));
+        if (textOnly) { showPdfPage(pdfPageOf(pdfPage || curPage || 1)); return; }
+        if (playing && t > 0.6 && pdfTimes()) { showPdfPage(pdfPageOf(pdfPageForTime(t))); return; }
+        showPdfPage(pdfPage || pdfPageOf(curPage || 1) || 1);
       };
       if (pdfDoc) go(); else if (pdfLoading) pdfLoading.then(go);
     } else {
@@ -1374,7 +1383,7 @@
       if (audio) {
         var tp = Math.max(audio.currentTime - (prefs().offset || 0), 0);
         if (audio.duration) { progFill.style.width = (tp / audio.duration * 100) + '%'; timeEl.textContent = fmt(tp); }
-        if (pdfDoc && !audio.paused && audio.currentTime > 0.6 && pdfTimes() && Date.now() > pdfHold && prefs().pdfAuto === true) {
+        if (pdfDoc && timed && !audio.paused && audio.currentTime > 0.6 && pdfTimes() && Date.now() > pdfHold && prefs().pdfAuto === true) {
           var want = pdfPageOf(pdfPageForTime(tp));
           if (want !== pdfPage && !pdfBusy && Date.now() - pdfFlipAt > 1500) { pdfFlipAt = Date.now(); showPdfPage(want); }
         }
@@ -2027,7 +2036,7 @@
   }
   function applySyncSecs(opt) {
     var id = opt.id;
-    fetch('sync/' + opt.sync + '.json?v=238')
+    fetch('sync/' + opt.sync + '.json?v=239')
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (sd) {
         if (!sd || !sd.sections || !sd.sections.length) return;
@@ -2248,6 +2257,11 @@
     var wasOpen = opened;
     issue = opt;
     issuePages = (+opt.pages) || 0;
+    /* فتح جديد من غير تحديد صفحة/وقت = نبدأ من الأول */
+    if (!(opt.page > 0) && !(opt.t > 0)) {
+      pdfPage = 0; curPage = 0;
+      if (audio) { try { audio.pause(); } catch (e) {} try { audio.currentTime = 0; } catch (e) {} }
+    }
     opened = true;
     if (!wasOpen && window.__nav) window.__nav.push(close);
     /* تصفير وضع الأقسام: عدد مقفول الصوت مينفعش يورّث مسار الأقسام من العدد اللي قبله */
@@ -2299,7 +2313,7 @@
     var secsEl = box.querySelector('#rSecs');
     secsEl.hidden = false;
     if (modeBtn) modeBtn.hidden = false;
-    fetch('sync/' + opt.sync + '.json?v=238')
+    fetch('sync/' + opt.sync + '.json?v=239')
       .then(function (r) { if (!r.ok) throw new Error('no sync'); return r.json(); })
       .then(function (d) {
         d.pdf = opt.pdf || '';
