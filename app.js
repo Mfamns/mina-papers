@@ -696,7 +696,11 @@
     return out.join('');
   }
   function aiInl(s) {
-    return s.replace(/\*\*([^*]{1,120})\*\*/g, '<b>$1</b>').replace(/`([^`]{1,120})`/g, '<b>$1</b>');
+    return s
+      .replace(/\*\*([^*]{1,120})\*\*/g, '<b>$1</b>')
+      .replace(/\*([^*\n]{1,80})\*/g, '<i>$1</i>')
+      .replace(/`([^`]{1,120})`/g, '<b>$1</b>')
+      .replace(/\*+/g, '');
   }
   var aiCurEl = null;
   function aiChatHost() {
