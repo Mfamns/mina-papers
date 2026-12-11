@@ -1040,6 +1040,7 @@
   function setMode(m) {
     if (m === mode) return;
     mode = m;
+    if (box) box.classList.toggle('pdfmode', m === 'pdf');
     setPref('mode', m);
     modeBtn.textContent = m === 'pdf' ? 'نص' : 'PDF';
     modeBtn.classList.toggle('on', m === 'pdf');

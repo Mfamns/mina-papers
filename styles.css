@@ -1230,3 +1230,9 @@ body.fs-on .rfab{display:none}
 .disprange{width:100%;accent-color:#C8974A}
 .disprow{display:flex;align-items:center;justify-content:space-between;font-size:13px;color:#EBD9B4}
 .disprow .astog{min-width:76px}
+
+/* وضع الـPDF: صفحة واحدة كبيرة تملأ الشاشة من الحرف للحرف */
+.reader.pdfmode .rbody{padding:0}
+.reader.pdfmode .rpdf{padding:0}
+.reader.pdfmode .rpdf canvas{width:100%;border-radius:0;box-shadow:none;max-width:100%}
+.reader.pdfmode .rfoot{padding-top:6px}
