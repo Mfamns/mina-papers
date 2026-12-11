@@ -3,8 +3,8 @@
   "name": "جرايد مينا",
   "tagline": "كل أعدادك اليومية في مكان واحد"
  },
- "updated": "2026-12-11T08:38:30+02:00",
- "updatedLabel": "١٤ ديسمبر ٢٠٢٦ · ٨:٣٨ ص",
+ "updated": "2026-12-11T08:40:14+02:00",
+ "updatedLabel": "١٤ ديسمبر ٢٠٢٦ · ٨:٤٠ ص",
  "sections": [
   {
    "id": "daily",
@@ -162,10 +162,11 @@
    "date": "2026-12-12",
    "label": "السبت ١٢ ديسمبر ٢٠٢٦",
    "title": "العدد الخامس",
-   "pdf": "spiritual-2026-12-12.pdf",
+   "pdf": "spiritual-2026-12-12-v2.pdf",
    "audio": "spiritual-2026-12-12.mp3",
-   "pages": 17,
-   "text": "text/spiritual-2026-12-12.html"
+   "pages": 20,
+   "text": "text/spiritual-2026-12-12.html",
+   "sync": "spiritual-2026-12-12"
   },
   {
    "id": "hymn-2026-12-12",
