@@ -176,7 +176,8 @@
    "pages": 15,
    "publishAt": "2026-12-12T05:00:00+02:00",
    "text": "text/hymn-2026-12-12.html",
-   "audio": ""
+   "audio": "hymn-2026-12-12-v2.mp3",
+   "sync": "hymn-2026-12-12"
   },
   {
    "id": "spiritual-2026-12-11",
@@ -197,10 +198,11 @@
    "label": "الجمعة ١١ ديسمبر ٢٠٢٦",
    "title": "العدد الثالث",
    "pdf": "hymn-2026-12-11-full.pdf",
-   "audio": "",
+   "audio": "hymn-2026-12-11-v2.mp3",
    "pages": 14,
    "publishAt": "2026-12-11T18:00:00+02:00",
-   "text": "text/hymn-2026-12-11.html"
+   "text": "text/hymn-2026-12-11.html",
+   "sync": "hymn-2026-12-11"
   },
   {
    "id": "economy-2026-12-11",
@@ -221,7 +223,7 @@
    "pdf": "daily-2026-12-11.pdf",
    "label": "الجمعة ١١ ديسمبر ٢٠٢٦",
    "title": "",
-   "audio": "daily-2026-12-11.mp3",
+   "audio": "daily-2026-12-11-v2.mp3",
    "text": "text/daily-2026-12-11.html",
    "sync": "daily-2026-12-11",
    "pages": 15
@@ -233,9 +235,8 @@
    "pdf": "church-2026-12-11.pdf",
    "label": "الجمعة ١١ ديسمبر ٢٠٢٦",
    "title": "",
-   "audio": "church-2026-12-11.mp3",
+   "audio": "church-2026-12-11-v2.mp3",
    "text": "text/church-2026-12-11.html",
-   "sync": "church-2026-12-11",
    "pages": 7
   },
   {
@@ -268,9 +269,10 @@
    "label": "الخميس ١٠ ديسمبر ٢٠٢٦",
    "title": "العدد الثالث",
    "pdf": "science-2026-12-10.pdf",
-   "audio": "science-2026-12-10.mp3",
+   "audio": "science-2026-12-10-v2.mp3",
    "pages": 12,
-   "text": "text/science-2026-12-10.html"
+   "text": "text/science-2026-12-10.html",
+   "sync": "science-2026-12-10"
   },
   {
    "id": "jobs-2026-12-10",
@@ -292,7 +294,8 @@
    "pdf": "hymn-2026-12-10.pdf",
    "pages": 14,
    "text": "text/hymn-2026-12-10.html",
-   "audio": ""
+   "audio": "hymn-2026-12-10-v2.mp3",
+   "sync": "hymn-2026-12-10"
   },
   {
    "id": "economy-2026-12-10",
