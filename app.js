@@ -10,7 +10,7 @@
     });
   };
 
-  if (window.pdfjsLib) { pdfjsLib.GlobalWorkerOptions.workerSrc = 'pdf.worker.min.js?v=153'; }
+  if (window.pdfjsLib) { pdfjsLib.GlobalWorkerOptions.workerSrc = 'pdf.worker.min.js?v=154'; }
 
   var DATA = { sections: [], issues: [] };
   var HOURLY_INDEX = 'docs/hourly/index.json';
@@ -348,7 +348,6 @@
         '<p class="meta">مفيش أعداد لسه</p>' +
         '<p class="meta upd">العدد بينزل كل ساعة، وأول ما يوصل هيظهر هنا على طول</p></article>';
     }
-    var playing = playingId === issue.id && !audio.paused;
     return '<article class="card" role="button" tabindex="0" data-open="' + esc(issue.id) + '" style="--c:' + esc(col(s)) + ';--c2:' + esc(col2(s)) + '">' +
       '<div class="card-top">' +
       (s.logo ? '<img class="logo" src="' + esc(s.logo) + '" alt="">' : '') +
@@ -362,10 +361,8 @@
       (issue.srcUpd ? '<p class="meta upd">آخر تحديث للمصدر ' + esc(issue.srcUpd) + '</p>' : '') +
       '<div class="actions">' +
       '<button class="btn primary" data-open="' + esc(issue.id) + '">اقرأ' + (isDownloaded(issue) ? ' ✓' : '') + '</button>' +
-      (issue.sync && issue.audio ? '<button class="btn" data-sync="' + esc(issue.id) + '">اسمع واقرأ</button>' : '') +
-      (issue.text && !issue.sync ? '<span class="tag txttag">نص</span>' : '') +
-      (issue.audio && !issue.sync ? '<button class="btn" data-listen="' + esc(issue.id) + '">' + (playing ? 'إيقاف' : 'اسمع') + '</button>' : '') +
-      (!issue.audio ? '<span class="tag txttag" title="العدد ده نزل من غير تسجيل صوتي">الصوت مش جاهز</span>' : '') +
+      '<button class="btn" data-text="' + esc(issue.id) + '">نص</button>' +
+      (issue.audio ? '<button class="btn" data-sync="' + esc(issue.id) + '">اسمع واقرأ</button>' : '') +
       '</div></article>';
   }
 
@@ -614,10 +611,11 @@
 
   /* ---------- events ---------- */
   document.addEventListener('click', function (e) {
-    var t = e.target.closest('[data-open],[data-listen],[data-sync],[data-f]');
+    var t = e.target.closest('[data-open],[data-listen],[data-sync],[data-text],[data-f]');
     if (!t) return;
     if (t.hasAttribute('data-f')) { filter = t.getAttribute('data-f'); render(); window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
     if (t.hasAttribute('data-sync')) { var si = findIssue(t.getAttribute('data-sync')); markSeen(si.id); render(); openSync(si, { preferSync: true }); return; }
+    if (t.hasAttribute('data-text')) { var ti = findIssue(t.getAttribute('data-text')); markSeen(ti.id); render(); openSync(ti, { preferSync: false }); return; }
     if (t.hasAttribute('data-listen')) { playIssue(findIssue(t.getAttribute('data-listen'))); return; }
     var it = findIssue(t.getAttribute('data-open'));
     if (it) { markSeen(it.id); render(); }
@@ -2217,7 +2215,7 @@
       location.reload();
     });
     window.addEventListener('load', function () {
-      navigator.serviceWorker.register('sw.js?v=153').then(function (reg) {
+      navigator.serviceWorker.register('sw.js?v=154').then(function (reg) {
         swReg = reg;
         if (reg.waiting && navigator.serviceWorker.controller) { $('#updateBar').hidden = false; }
         reg.addEventListener('updatefound', function () {
@@ -2237,7 +2235,7 @@
 
 
   /* ---------- كشف النسخة الجديدة بدون ما يقفل ويفتح ---------- */
-  var APP_CACHE = 'mina-papers-v153', UPD_BUSY = false, UPD_SEEN = '';
+  var APP_CACHE = 'mina-papers-v154', UPD_BUSY = false, UPD_SEEN = '';
   function readerOpen() { var r = document.getElementById('reader'); return !!(r && !r.hidden); }
   function idleNow() { return !readerOpen() && audio.paused && !document.querySelector('.dlprog:not([hidden])'); }
   function pollVersion(fromForeground) {

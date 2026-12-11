@@ -119,28 +119,6 @@
  ],
  "issues": [
   {
-   "id": "jobs-2026-12-10",
-   "section": "jobs",
-   "date": "2026-12-10",
-   "label": "الخميس ١٠ ديسمبر ٢٠٢٦",
-   "title": "العدد ٣",
-   "pdf": "jobs-2026-12-10.pdf",
-   "audio": "",
-   "pages": 2
-  },
-  {
-   "id": "hymn-2026-12-13",
-   "section": "hymn",
-   "date": "2026-12-13",
-   "label": "الأحد ١٣ ديسمبر ٢٠٢٦",
-   "title": "العدد الخامس",
-   "pdf": "hymn-2026-12-13-full.pdf",
-   "audio": "hymn-2026-12-13.mp3",
-   "pages": 34,
-   "sync": "hymn-2026-12-13",
-   "text": "text/hymn-2026-12-13.html"
-  },
-  {
    "id": "spiritual-2026-12-14",
    "section": "spiritual",
    "date": "2026-12-14",
@@ -149,7 +127,9 @@
    "pdf": "spiritual-2026-12-14.pdf",
    "pages": 16,
    "text": "text/spiritual-2026-12-14.html",
-   "sections": "sync/spiritual-2026-12-14"
+   "sections": "sync/spiritual-2026-12-14",
+   "audio": "spiritual-2026-12-14.mp3",
+   "sync": "spiritual-2026-12-14"
   },
   {
    "id": "spiritual-2026-12-13",
@@ -163,6 +143,18 @@
    "sync": "spiritual-2026-12-13",
    "publishAt": "2026-12-13T05:00:00+02:00",
    "text": "text/spiritual-2026-12-13.html"
+  },
+  {
+   "id": "hymn-2026-12-13",
+   "section": "hymn",
+   "date": "2026-12-13",
+   "label": "الأحد ١٣ ديسمبر ٢٠٢٦",
+   "title": "العدد الخامس",
+   "pdf": "hymn-2026-12-13-full.pdf",
+   "audio": "hymn-2026-12-13.mp3",
+   "pages": 34,
+   "sync": "hymn-2026-12-13",
+   "text": "text/hymn-2026-12-13.html"
   },
   {
    "id": "spiritual-2026-12-12",
@@ -184,7 +176,8 @@
    "pdf": "hymn-2026-12-12-full.pdf",
    "pages": 15,
    "publishAt": "2026-12-12T05:00:00+02:00",
-   "text": "text/hymn-2026-12-12.html"
+   "text": "text/hymn-2026-12-12.html",
+   "audio": ""
   },
   {
    "id": "spiritual-2026-12-11",
@@ -210,47 +203,15 @@
    "text": "text/hymn-2026-12-11.html"
   },
   {
-   "id": "daily-2026-12-10",
-   "section": "daily",
-   "date": "2026-12-10",
-   "label": "الخميس ١٠ ديسمبر ٢٠٢٦",
-   "title": "العدد الرابع",
-   "pdf": "daily-2026-12-10.pdf",
-   "audio": "daily-2026-12-10.mp3",
-   "pages": 15,
-   "text": "text/daily-2026-12-10.html"
-  },
-  {
-   "id": "church-2026-12-10",
-   "section": "church",
-   "date": "2026-12-10",
-   "label": "الخميس ١٠ ديسمبر ٢٠٢٦",
-   "title": "العدد الثالث",
-   "pdf": "church-2026-12-10-v3.pdf",
-   "audio": "church-2026-12-10.mp3",
-   "pages": 7,
-   "text": "text/church-2026-12-10.html"
-  },
-  {
-   "id": "economy-2026-12-10",
+   "id": "economy-2026-12-11",
    "section": "economy",
-   "date": "2026-12-10",
-   "label": "الخميس ١٠ ديسمبر ٢٠٢٦",
-   "title": "العدد الثالث",
-   "pdf": "economy-2026-12-10.pdf",
-   "audio": "economy-2026-12-10.mp3",
-   "pages": 5
-  },
-  {
-   "id": "science-2026-12-10",
-   "section": "science",
-   "date": "2026-12-10",
-   "label": "الخميس ١٠ ديسمبر ٢٠٢٦",
-   "title": "العدد الثالث",
-   "pdf": "science-2026-12-10.pdf",
-   "audio": "science-2026-12-10.mp3",
-   "pages": 12,
-   "text": "text/science-2026-12-10.html"
+   "date": "2026-12-11",
+   "pdf": "economy-2026-12-11.pdf",
+   "label": "الجمعة ١١ ديسمبر ٢٠٢٦",
+   "title": "",
+   "audio": "",
+   "text": "",
+   "pages": 4
   },
   {
    "id": "tech-2026-12-10",
@@ -264,6 +225,28 @@
    "text": "text/tech-2026-12-10.html"
   },
   {
+   "id": "science-2026-12-10",
+   "section": "science",
+   "date": "2026-12-10",
+   "label": "الخميس ١٠ ديسمبر ٢٠٢٦",
+   "title": "العدد الثالث",
+   "pdf": "science-2026-12-10.pdf",
+   "audio": "science-2026-12-10.mp3",
+   "pages": 12,
+   "text": "text/science-2026-12-10.html"
+  },
+  {
+   "id": "jobs-2026-12-10",
+   "section": "jobs",
+   "date": "2026-12-10",
+   "label": "الخميس ١٠ ديسمبر ٢٠٢٦",
+   "title": "العدد ٣",
+   "pdf": "jobs-2026-12-10.pdf",
+   "audio": "",
+   "pages": 2,
+   "text": ""
+  },
+  {
    "id": "hymn-2026-12-10",
    "section": "hymn",
    "date": "2026-12-10",
@@ -271,7 +254,30 @@
    "title": "العدد الثاني",
    "pdf": "hymn-2026-12-10.pdf",
    "pages": 14,
-   "text": "text/hymn-2026-12-10.html"
+   "text": "text/hymn-2026-12-10.html",
+   "audio": ""
+  },
+  {
+   "id": "economy-2026-12-10",
+   "section": "economy",
+   "date": "2026-12-10",
+   "label": "الخميس ١٠ ديسمبر ٢٠٢٦",
+   "title": "العدد الثالث",
+   "pdf": "economy-2026-12-10.pdf",
+   "audio": "economy-2026-12-10.mp3",
+   "pages": 5,
+   "text": ""
+  },
+  {
+   "id": "daily-2026-12-10",
+   "section": "daily",
+   "date": "2026-12-10",
+   "label": "الخميس ١٠ ديسمبر ٢٠٢٦",
+   "title": "العدد الرابع",
+   "pdf": "daily-2026-12-10.pdf",
+   "audio": "daily-2026-12-10.mp3",
+   "pages": 15,
+   "text": "text/daily-2026-12-10.html"
   },
   {
    "id": "culture-2026-12-10",
@@ -281,7 +287,19 @@
    "title": "العدد ٣",
    "pdf": "culture-2026-12-10.pdf",
    "audio": "",
-   "pages": 3
+   "pages": 3,
+   "text": ""
+  },
+  {
+   "id": "church-2026-12-10",
+   "section": "church",
+   "date": "2026-12-10",
+   "label": "الخميس ١٠ ديسمبر ٢٠٢٦",
+   "title": "العدد الثالث",
+   "pdf": "church-2026-12-10-v3.pdf",
+   "audio": "church-2026-12-10.mp3",
+   "pages": 7,
+   "text": "text/church-2026-12-10.html"
   },
   {
    "id": "culture-2026-12-09",
@@ -290,7 +308,9 @@
    "label": "الأربعاء ٩ ديسمبر ٢٠٢٦",
    "title": "العدد الثاني",
    "pdf": "culture-2026-12-09.pdf",
-   "pages": 3
+   "pages": 3,
+   "audio": "",
+   "text": ""
   }
  ]
 }
