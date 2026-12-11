@@ -4,110 +4,110 @@
 <style>
 @page { size: A4; margin: 14mm 13mm 22mm 13mm; }
 
-html, body { margin: 0; padding: 0; }
+html, body { margin: ٠; padding: ٠; }
 body {
  font-family: "Nashra Naskh", "Noto Naskh Arabic", "Nashra Sans", "Noto Sans Arabic", serif;
  font-size: 20.0pt;
- line-height: 1.85;
- color: #000000;
+ line-height: ١.٨٥;
+ color: #٠٠٠٠٠٠;
  background: none;
  direction: rtl;
  text-align: right;
 }
-h1,h2,h3,h4 { font-family: "Nashra Sans", "Noto Sans Arabic", "Nashra Naskh", "Noto Naskh Arabic", sans-serif; color: #000000; margin: 0; }
-p { margin: 0 0 3mm 0; text-align: justify; }
-b, strong { color: #000000; }
+h1,h2,h3,h4 { font-family: "Nashra Sans", "Noto Sans Arabic", "Nashra Naskh", "Noto Naskh Arabic", sans-serif; color: #٠٠٠٠٠٠; margin: ٠; }
+p { margin: ٠ ٠ 3mm ٠; text-align: justify; }
+b, strong { color: #٠٠٠٠٠٠; }
 
 /* ===== العلامة المائية خلف كل صفحة ===== */
-.wm { position: fixed; top: 0; left: 0; width: 210mm; height: 297mm;
+.wm { position: fixed; top: ٠; left: ٠; width: 210mm; height: 297mm;
  display: none; }
 
 /* ===== الغلاف ===== */
 .cover { page-break-after: always; }
-.cover-hero { width: 100%; height: auto; max-height: 44mm; object-fit: contain; display: block;
+.cover-hero { width: ١٠٠%; height: auto; max-height: 44mm; object-fit: contain; display: block;
  border-radius: 3mm; margin-bottom: 4mm; }
-.brandline { display: flex; align-items: center; gap: 4mm; border-bottom: 0.6mm solid #000000; padding-bottom: 3mm; }
+.brandline { display: flex; align-items: center; gap: 4mm; border-bottom: 0.6mm solid #٠٠٠٠٠٠; padding-bottom: 3mm; }
 .brandline img { width: 21mm; height: 21mm; }
-.brand-name { font-family: "Nashra Sans", "Noto Sans Arabic", sans-serif; font-size: 22.5pt; font-weight: 700; color: #000000; }
-.brand-sub { font-size: 14.5pt; color: #000000; margin-top: 1mm; }
-.datebar { display: flex; justify-content: space-between; gap: 4mm; margin: 4mm 0 3mm 0;
+.brand-name { font-family: "Nashra Sans", "Noto Sans Arabic", sans-serif; font-size: 22.5pt; font-weight: ٧٠٠; color: #٠٠٠٠٠٠; }
+.brand-sub { font-size: 14.5pt; color: #٠٠٠٠٠٠; margin-top: 1mm; }
+.datebar { display: flex; justify-content: space-between; gap: 4mm; margin: 4mm ٠ 3mm ٠;
  background: #f2f2f2; border: 0.35mm solid #a8a8a8; border-radius: 2.5mm; padding: 2.6mm 4mm; }
-.datebar .d1 { font-weight: 700; color: #000000; }
-.datebar .d2 { color: #000000; }
-.occasion { font-size: 15.7pt; line-height: 1.75; color: #000000; border-right: 1.2mm solid #000000;
- padding: 1mm 4mm 1mm 0; margin-bottom: 4mm; }
-.readings-strip { font-size: 15.1pt; line-height: 1.85; background: #fff; border: 0.35mm solid #c0c0c0;
+.datebar .d1 { font-weight: ٧٠٠; color: #٠٠٠٠٠٠; }
+.datebar .d2 { color: #٠٠٠٠٠٠; }
+.occasion { font-size: 15.7pt; line-height: ١.٧٥; color: #٠٠٠٠٠٠; border-right: 1.2mm solid #٠٠٠٠٠٠;
+ padding: 1mm 4mm 1mm ٠; margin-bottom: 4mm; }
+.readings-strip { font-size: 15.1pt; line-height: ١.٨٥; background: #fff; border: 0.35mm solid #c0c0c0;
  border-radius: 2.5mm; padding: 3mm 4mm; margin-bottom: 5mm; }
-.readings-strip b { color: #000000; }
-.verse-hero { background: #000000; color: #ffffff; border-radius: 3mm; padding: 6mm 7mm; text-align: center; }
+.readings-strip b { color: #٠٠٠٠٠٠; }
+.verse-hero { background: #٠٠٠٠٠٠; color: #ffffff; border-radius: 3mm; padding: 6mm 7mm; text-align: center; }
 .verse-hero .gold { color: #ffffff; font-family: "Nashra Sans", "Noto Sans Arabic", sans-serif; font-size: 13.8pt; letter-spacing: 0.3pt; }
-.verse-hero .vtext { font-size: 23.2pt; line-height: 2.05; margin: 2mm 0 2mm 0; }
+.verse-hero .vtext { font-size: 23.2pt; line-height: ٢.٠٥; margin: 2mm ٠ 2mm ٠; }
 .verse-hero .vref { color: #ffffff; font-size: 14.5pt; }
-.cover-foot { display: flex; justify-content: space-between; margin-top: 3mm; font-size: 13.8pt; color: #000000;
+.cover-foot { display: flex; justify-content: space-between; margin-top: 3mm; font-size: 13.8pt; color: #٠٠٠٠٠٠;
  border-top: 0.3mm solid #a8a8a8; padding-top: 2.5mm; }
 
 /* ===== الأقسام ===== */
-.sec { break-after: avoid; page-break-after: avoid; margin: 0 0 3.5mm 0; display: flex; align-items: baseline; gap: 3mm; }
-.sec .num { font-family: "Nashra Sans", "Noto Sans Arabic", sans-serif; font-size: 13.8pt; font-weight: 700; color: #ffffff;
- background: #000000; border-radius: 1.5mm; padding: 0.6mm 2.4mm; white-space: nowrap; }
-.sec h2 { font-size: 24pt; font-weight: 700; }
-.sec::after { content: ""; flex: 1; height: 0.4mm; background: linear-gradient(to left, #000000, #ffffff); }
-h3 { font-size: 21pt; margin: 4mm 0 2mm 0; }
-h4 { font-size: 17.7pt; margin: 3.5mm 0 1.5mm 0; color: #000000; }
+.sec { break-after: avoid; page-break-after: avoid; margin: ٠ ٠ 3.5mm ٠; display: flex; align-items: baseline; gap: 3mm; }
+.sec .num { font-family: "Nashra Sans", "Noto Sans Arabic", sans-serif; font-size: 13.8pt; font-weight: ٧٠٠; color: #ffffff;
+ background: #٠٠٠٠٠٠; border-radius: 1.5mm; padding: 0.6mm 2.4mm; white-space: nowrap; }
+.sec h2 { font-size: 24pt; font-weight: ٧٠٠; }
+.sec::after { content: ""; flex: ١; height: 0.4mm; background: linear-gradient(to left, #٠٠٠٠٠٠, #ffffff); }
+h3 { font-size: 21pt; margin: 4mm ٠ 2mm ٠; }
+h4 { font-size: 17.7pt; margin: 3.5mm ٠ 1.5mm ٠; color: #٠٠٠٠٠٠; }
 
 /* ===== صناديق ===== */
-.box { border: 0.4mm solid #a8a8a8; background: #fff; border-radius: 2.5mm; padding: 3.5mm 4.5mm; margin: 3.5mm 0; }
-.box-gold { border-color: #000000; background: #f7f7f7; }
-.box-navy { background: #000000; color: #ffffff; border: none; }
+.box { border: 0.4mm solid #a8a8a8; background: #fff; border-radius: 2.5mm; padding: 3.5mm 4.5mm; margin: 3.5mm ٠; }
+.box-gold { border-color: #٠٠٠٠٠٠; background: #f7f7f7; }
+.box-navy { background: #٠٠٠٠٠٠; color: #ffffff; border: none; }
 .box-navy b { color: #ffffff; }
 .center { text-align: center; }
-.ref { font-size: 13.9pt; color: #000000; }
-.gold { color: #000000; }
-.src { font-size: 13.9pt; color: #000000; margin: 1.5mm 0 4mm 0; line-height: 1.7;
+.ref { font-size: 13.9pt; color: #٠٠٠٠٠٠; }
+.gold { color: #٠٠٠٠٠٠; }
+.src { font-size: 13.9pt; color: #٠٠٠٠٠٠; margin: 1.5mm ٠ 4mm ٠; line-height: ١.٧;
  border-right: 0.8mm solid #c0c0c0; padding-right: 3mm; }
-.src a, a { color: #000000; text-decoration: none; word-break: break-all; }
-.quote { border-right: 1.4mm solid #000000; background: #f7f7f7; padding: 2.5mm 4mm; margin: 3mm 0;
- font-size: 17.3pt; line-height: 1.9; page-break-inside: avoid; }
-.quote .who { display: block; margin-top: 1.5mm; font-size: 13.9pt; color: #000000; font-family: "Nashra Sans", "Noto Sans Arabic", sans-serif; }
-.verse-line { background: #f2f2f2; border-radius: 2mm; padding: 2.5mm 4mm; margin: 2.5mm 0;
- font-size: 18.6pt; line-height: 2.0; page-break-inside: avoid; }
-.verse-line .vref { color: #000000; font-size: 13.9pt; }
-.reading-head { background: #000000; color: #ffffff; border-radius: 2mm; padding: 1.8mm 4mm; margin: 4mm 0 2.5mm 0;
- font-family: "Nashra Sans", "Noto Sans Arabic", sans-serif; font-size: 15.9pt; font-weight: 700;
+.src a, a { color: #٠٠٠٠٠٠; text-decoration: none; word-break: break-all; }
+.quote { border-right: 1.4mm solid #٠٠٠٠٠٠; background: #f7f7f7; padding: 2.5mm 4mm; margin: 3mm ٠;
+ font-size: 17.3pt; line-height: ١.٩; page-break-inside: avoid; }
+.quote .who { display: block; margin-top: 1.5mm; font-size: 13.9pt; color: #٠٠٠٠٠٠; font-family: "Nashra Sans", "Noto Sans Arabic", sans-serif; }
+.verse-line { background: #f2f2f2; border-radius: 2mm; padding: 2.5mm 4mm; margin: 2.5mm ٠;
+ font-size: 18.6pt; line-height: ٢.٠; page-break-inside: avoid; }
+.verse-line .vref { color: #٠٠٠٠٠٠; font-size: 13.9pt; }
+.reading-head { background: #٠٠٠٠٠٠; color: #ffffff; border-radius: 2mm; padding: 1.8mm 4mm; margin: 4mm ٠ 2.5mm ٠;
+ font-family: "Nashra Sans", "Noto Sans Arabic", sans-serif; font-size: 15.9pt; font-weight: ٧٠٠;
  display: flex; justify-content: space-between; page-break-after: avoid; }
-.reading-head .r { color: #ffffff; font-weight: 400; font-size: 13.9pt; }
+.reading-head .r { color: #ffffff; font-weight: ٤٠٠; font-size: 13.9pt; }
 
 /* ===== جدول الكلمات ===== */
-table.wt { width: 100%; border-collapse: collapse; margin: 3mm 0; font-size: 15.9pt; page-break-inside: avoid; }
-table.wt th { background: #000000; color: #ffffff; font-family: "Nashra Sans", "Noto Sans Arabic", sans-serif; font-weight: 700;
+table.wt { width: ١٠٠%; border-collapse: collapse; margin: 3mm ٠; font-size: 15.9pt; page-break-inside: avoid; }
+table.wt th { background: #٠٠٠٠٠٠; color: #ffffff; font-family: "Nashra Sans", "Noto Sans Arabic", sans-serif; font-weight: ٧٠٠;
  padding: 1.8mm 2mm; font-size: 15.1pt; }
 table.wt td { border: 0.3mm solid #c0c0c0; padding: 1.6mm 2mm; vertical-align: top; background: #fff; }
 table.wt tr:nth-child(even) td { background: #f7f7f7; }
-.gr { font-family: "Noto Serif", "DejaVu Serif", serif; direction: ltr; unicode-bidi: embed; color: #000000; }
+.gr { font-family: "Noto Serif", "DejaVu Serif", serif; direction: ltr; unicode-bidi: embed; color: #٠٠٠٠٠٠; }
 
 /* ===== صور ===== */
-figure { margin: 4mm 0; page-break-inside: avoid; }
-figure img { max-height: 62mm; max-width: 100%; height: auto; object-fit: contain; border-radius: 2.5mm;
- display: block; margin: 0 auto; }
-figcaption { font-size: 14.5pt; color: #000000; text-align: center; margin-top: 1.6mm; line-height: 1.7; }
+figure { margin: 4mm ٠; page-break-inside: avoid; }
+figure img { max-height: 62mm; max-width: ١٠٠%; height: auto; object-fit: contain; border-radius: 2.5mm;
+ display: block; margin: ٠ auto; }
+figcaption { font-size: 14.5pt; color: #٠٠٠٠٠٠; text-align: center; margin-top: 1.6mm; line-height: ١.٧; }
 .figgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 4mm 5mm; }
-.figgrid figure { margin: 0; }
+.figgrid figure { margin: ٠; }
 .figgrid figure img { max-height: 56mm; }
 
 /* ===== الصوت ===== */
-.audio-box { background: #000000; color: #ffffff; border-radius: 3mm; padding: 5mm 6mm; margin: 4mm 0;
+.audio-box { background: #٠٠٠٠٠٠; color: #ffffff; border-radius: 3mm; padding: 5mm 6mm; margin: 4mm ٠;
  display: flex; align-items: center; gap: 5mm; page-break-inside: avoid; }
-.audio-box .meta { font-size: 15.9pt; line-height: 1.8; }
+.audio-box .meta { font-size: 15.9pt; line-height: ١.٨; }
 .audio-box .meta b { color: #ffffff; }
-.playbtn { width: 16mm; height: 16mm; border-radius: 50%; background: #ffffff; color: #000000;
+.playbtn { width: 16mm; height: 16mm; border-radius: ٥٠%; background: #ffffff; color: #٠٠٠٠٠٠;
  font-size: 6pt; display: flex; align-items: center; justify-content: center; text-align: center;
  font-family: "Nashra Sans", "Noto Sans Arabic", sans-serif; }
 
 /* ===== المصادر ===== */
-.srcitem { margin: 0 0 3mm 0; font-size: 15.1pt; line-height: 1.7; page-break-inside: avoid; }
-.srcitem .nm { font-weight: 700; color: #000000; }
-.srcitem .u { color: #000000; word-break: break-all; }
-.note { font-size: 13.6pt; color: #000000; background: #f2f2f2; border-radius: 2mm; padding: 2.5mm 4mm; }
+.srcitem { margin: ٠ ٠ 3mm ٠; font-size: 15.1pt; line-height: ١.٧; page-break-inside: avoid; }
+.srcitem .nm { font-weight: ٧٠٠; color: #٠٠٠٠٠٠; }
+.srcitem .u { color: #٠٠٠٠٠٠; word-break: break-all; }
+.note { font-size: 13.6pt; color: #٠٠٠٠٠٠; background: #f2f2f2; border-radius: 2mm; padding: 2.5mm 4mm; }
 
 .pagebreak { page-break-before: always; }
 
@@ -117,44 +117,44 @@ figcaption { font-size: 14.5pt; color: #000000; text-align: center; margin-top: 
 .brandline img { width: 17mm; height: 17mm; }
 .brand-name { font-size: 19pt; }
 .brand-sub { font-size: 13.5pt; }
-.datebar { margin: 3mm 0 2.5mm 0; padding: 2mm 3mm; font-size: 14pt; }
-.occasion { font-size: 14pt; line-height: 1.6; margin-bottom: 3mm; padding: 0.5mm 3.5mm 0.5mm 0; }
-.readings-strip { font-size: 13.5pt; line-height: 1.6; padding: 2.2mm 3mm; margin-bottom: 3mm; }
+.datebar { margin: 3mm ٠ 2.5mm ٠; padding: 2mm 3mm; font-size: 14pt; }
+.occasion { font-size: 14pt; line-height: ١.٦; margin-bottom: 3mm; padding: 0.5mm 3.5mm 0.5mm ٠; }
+.readings-strip { font-size: 13.5pt; line-height: ١.٦; padding: 2.2mm 3mm; margin-bottom: 3mm; }
 .verse-hero { padding: 3.5mm 5mm; }
 .verse-hero .gold { font-size: 13pt; }
-.verse-hero .vtext { font-size: 20pt; line-height: 1.8; margin: 1.5mm 0; }
+.verse-hero .vtext { font-size: 20pt; line-height: ١.٨; margin: 1.5mm ٠; }
 .verse-hero .vref { font-size: 13pt; }
-.cover .box-navy { padding: 3mm 4mm; margin: 3mm 0 0 0; font-size: 13.5pt; line-height: 1.55; }
+.cover .box-navy { padding: 3mm 4mm; margin: 3mm ٠ ٠ ٠; font-size: 13.5pt; line-height: ١.٥٥; }
 .cover-foot { font-size: 13pt; margin-top: 2mm; padding-top: 1.5mm; }
 
 /* ===== المصادر: مضغوطة عشان ما تسيبش صفحة فاضية ===== */
-.srcitem { font-size: 14pt; line-height: 1.55; margin-bottom: 2mm; }
+.srcitem { font-size: 14pt; line-height: ١.٥٥; margin-bottom: 2mm; }
 
-/* ===== ضبط تباعد الأسطر: 18pt بتباعد 1.95 بيخلي الصفحة مليانة فراغات ===== */
-body { line-height: 1.75; }
-p { margin: 0 0 2.6mm 0; }
-.quote { line-height: 1.75; }
-.verse-line { line-height: 1.8; }
-.src { line-height: 1.6; }
+/* ===== ضبط تباعد الأسطر: 18pt بتباعد ١.٩٥ بيخلي الصفحة مليانة فراغات ===== */
+body { line-height: ١.٧٥; }
+p { margin: ٠ ٠ 2.6mm ٠; }
+.quote { line-height: ١.٧٥; }
+.verse-line { line-height: ١.٨; }
+.src { line-height: ١.٦; }
 table.wt { font-size: 14pt; }
 table.wt th { font-size: 13.5pt; padding: 1.4mm 1.8mm; }
 table.wt td { padding: 1.3mm 1.8mm; }
 figure img { max-height: 56mm; }
 .figgrid figure img { max-height: 50mm; }
-.srcitem { font-size: 13pt; line-height: 1.5; margin-bottom: 1.8mm; }
+.srcitem { font-size: 13pt; line-height: ١.٥; margin-bottom: 1.8mm; }
 
 /* جدول الكلمات ينساب على صفحتين برأس متكرر بدل ما يسيب نص صفحة فاضي */
 table.wt { page-break-inside: auto; }
 table.wt thead { display: table-header-group; }
 table.wt tr { page-break-inside: avoid; }
 .gr { font-size: 13pt !important; }
-.srcitem { margin-bottom: 1.2mm; line-height: 1.42; }
+.srcitem { margin-bottom: 1.2mm; line-height: ١.٤٢; }
 
 /* الفوتر ما يتكسرش لسطرين على الغلاف */
 .cover-foot { gap: 6mm; }
 .cover-foot > div { white-space: nowrap; }
 
-/* ---- issue-level pagination fixes (from 11 Dec rebuild) ---- */
+/* ---- issue-level pagination fixes (from ١١ Dec rebuild) ---- */
 h3{page-break-after:avoid;break-after:avoid;}
 h2{page-break-after:avoid;break-after:avoid;}
 .box{page-break-inside:avoid;break-inside:avoid;}
@@ -163,9 +163,9 @@ h2{page-break-after:avoid;break-after:avoid;}
 /* ===== قاعدة مينا الثابتة (١١ ديسمبر): الحركات بلون مختلف وأفتح من الحرف، والحرف بولد ===== */
 :root { --tk-color: #9C3B4A; } /* لون الحركات — يتغير من هنا بس */
 .tk, .tk * { color: #9C3B4A !important; } /* isolate: لازم كده عشان كروم يطبع الحركة بلونها */
-body, p, li, td, .quote, h1, h2, h3, h4 { color: #111111; }
-p, li, td { font-weight: 700; }
-.quote { font-size: 20pt; font-weight: 700; }
+body, p, li, td, .quote, h1, h2, h3, h4 { color: #١١١١١١; }
+p, li, td { font-weight: ٧٠٠; }
+.quote { font-size: 20pt; font-weight: ٧٠٠; }
 h4 { font-size: 20pt; }
 .ref, .src, .srcitem, .note, .quote .who, .verse-line .vref,
 .reading-head .r, .sec .num, .brand-sub, .cover-foot, figcaption,
@@ -178,7 +178,7 @@ table.wt, table.wt th, table.wt td, .audio-box .meta, .occasion,
 /* الغلاف لازم يقعد في صفحة واحدة مع الخط الأكبر */
 .cover .occasion, .cover .readings-strip, .cover .cover-foot, .cover .datebar,
 .cover .brand-sub, .cover .verse-hero .gold, .cover .verse-hero .vref { font-size: 14pt; }
-.cover .verse-hero .vtext { font-size: 20pt; line-height: 1.9; }
+.cover .verse-hero .vtext { font-size: 20pt; line-height: ١.٩; }
 .cover .brand-name { font-size: 21pt; }
 
 </style>
@@ -364,6 +364,6 @@ table.wt, table.wt th, table.wt td, .audio-box .meta, .occasion,
 
 </div>
 <div class="note">ف<span class="tk">ُ</span>ح<span class="tk">ِ</span>ص<span class="tk">َ</span>ت<span class="tk">ْ</span> ج<span class="tk">َ</span>م<span class="tk">ِ</span>يع<span class="tk">ُ</span> الر<span class="tk">َ</span><span class="tk">ّ</span>و<span class="tk">َ</span>اب<span class="tk">ِ</span>ط<span class="tk">ِ</span> و<span class="tk">َ</span>و<span class="tk">ُ</span>ج<span class="tk">ِ</span>د<span class="tk">َ</span>ت<span class="tk">ْ</span> ت<span class="tk">َ</span>ع<span class="tk">ْ</span>م<span class="tk">َ</span>ل<span class="tk">ُ</span> ي<span class="tk">َ</span>و<span class="tk">ْ</span>م<span class="tk">َ</span> ١١ د<span class="tk">ِ</span>يس<span class="tk">َ</span>م<span class="tk">ْ</span>ب<span class="tk">َ</span>ر<span class="tk">َ</span> ٢٠٢٦.</div>
-<style>.srcitem{font-size:17pt !important;line-height:1.95 !important}.srcitem .u a{font-size:16pt !important}</style>
+<style>.srcitem{font-size:17pt !important;line-height:١.٩٥ !important}.srcitem .u a{font-size:16pt !important}</style>
 
 </body></html>

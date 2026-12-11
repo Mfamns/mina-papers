@@ -1189,3 +1189,7 @@ body.has-tabs{padding-bottom:118px}
 
 .aichips{display:flex;gap:6px;flex-wrap:wrap}
 .aichips .aihchip{font-size:12px;padding:7px 11px;border-radius:99px;background:rgba(216,178,106,.09);color:#EBD9B4;border:1px solid rgba(216,178,106,.35)}
+
+.aimic{display:inline-flex;align-items:center;gap:6px;justify-content:center}
+.aimic span{font-size:13px}
+.aimic svg{flex:0 0 auto}
