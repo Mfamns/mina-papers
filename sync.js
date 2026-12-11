@@ -159,6 +159,7 @@
       '<button class="vbtn riss" id="rIssues" aria-label="الأعداد"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M5 4h11l3 3v13H5z"/><path d="M8.5 9h7M8.5 13h7M8.5 17h4"/></svg><span>الأعداد</span></button>' +
       '<button class="vbtn rtoc" id="rToc" aria-label="العناوين"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span>العناوين</span></button>' +
       '<button class="vbtn rmode" id="rMode" aria-label="تبديل العرض">PDF</button>' +
+      '<button class="vbtn" id="rFull" aria-label="ملء الشاشة"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 9V4h5M20 15v5h-5M20 9V4h-5M4 15v5h5"/></svg></button>' +
       '<button class="vbtn" id="rSet" aria-label="إعدادات">' +
       '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="3.2"/><path d="M12 3v2.2M12 18.8V21M3 12h2.2M18.8 12H21M5.6 5.6l1.6 1.6M16.8 16.8l1.6 1.6M18.4 5.6l-1.6 1.6M7.2 16.8l-1.6 1.6"/></svg></button>' +
       '</div>' +
@@ -261,6 +262,8 @@
       speedBtn.textContent = (r === 1 ? '١' : r === 1.25 ? '١٫٢٥' : '١٫٥') + '×';
     });
     modeBtn.addEventListener('click', function () { setMode(mode === 'text' ? 'pdf' : 'text'); });
+    var fullBtn = box.querySelector('#rFull');
+    if (fullBtn) fullBtn.addEventListener('click', function (e) { e.stopPropagation(); toggleFull(); });
     box.querySelector('#rPrev').addEventListener('click', function (e) { e.stopPropagation(); turn(-1); });
     box.querySelector('#rNext').addEventListener('click', function (e) { e.stopPropagation(); turn(1); });
     box.querySelector('#rMark').addEventListener('click', saveBookmark);
@@ -582,6 +585,7 @@
     tocMark();
   }
   function tocGo(page, t) {
+    pdfHold = Date.now() + 9000;
     var e = tocEls(); if (e.sheet) e.sheet.hidden = true;
     if (mode === 'pdf') { showPdfPage(page); if (audio && t > 0 && pdfTimes()) { var pt = pdfTimeForPage(page); if (pt > 0) audio.currentTime = pt + 0.05; } return; }
     if (audio && t > 0) { audio.currentTime = t + 0.05; }
@@ -589,6 +593,7 @@
   }
 
   function buildSections() {
+    computePdfPages();
     sections = [];
     if (doc.sections && doc.sections.length) {
       doc.sections.forEach(function (s2) {
@@ -829,6 +834,23 @@
 
   /* ---------- وضع الـPDF ---------- */
   function pdfTimes() { return (doc && doc.pdfPages) || null; }
+  var pdfHold = 0;
+  /* خريطة الصفحة → وقت بدايتها من أول كلمة في الصفحة (عشان الصفحة تقلب لوحدها مع الصوت) */
+  function computePdfPages() {
+    if (!doc || !doc.pages || !doc.pages.length) return;
+    var arr = [];
+    doc.pages.forEach(function (p) {
+      var t = null;
+      (p.blocks || []).forEach(function (b) {
+        if (t !== null) return;
+        var ws = b.words || [];
+        for (var i = 0; i < ws.length; i++) { if (typeof ws[i].t0 === 'number') { t = ws[i].t0; break; } }
+      });
+      arr.push(t === null ? (arr.length ? arr[arr.length - 1] : 0) : t);
+    });
+    for (var k = 1; k < arr.length; k++) { if (arr[k] < arr[k - 1]) arr[k] = arr[k - 1]; }
+    doc.pdfPages = arr;
+  }
   function pdfPageForTime(t) {
     var a = pdfTimes(); if (!a) return 1;
     var n = 1;
@@ -903,12 +925,12 @@
     /* العرض المتاح جوه #rPdf نفسه (من غير البادينج) — عشان الصفحة تتعرض كاملة في نص الشاشة */
     var pbox = pdfEl || bodyEl;
     var pcs = window.getComputedStyle(pbox);
-    var avail = (pbox.clientWidth || 360) - (parseFloat(pcs.paddingLeft) || 0) - (parseFloat(pcs.paddingRight) || 0) - 4;
+    var avail = (pbox.clientWidth || 360) - (parseFloat(pcs.paddingLeft) || 0) - (parseFloat(pcs.paddingRight) || 0);
     var w = Math.max(240, Math.floor(avail));
     pdfDoc.getPage(n).then(function (pg) {
       var base = pg.getViewport({ scale: 1 });
       var dpr = Math.min(window.devicePixelRatio || 1, 2.5);
-      var scale = (w - 8) / base.width;
+      var scale = w / base.width;
       var vp = pg.getViewport({ scale: scale * dpr });
       canvasEl.width = Math.round(vp.width); canvasEl.height = Math.round(vp.height);
       canvasEl.style.width = Math.round(vp.width / dpr) + 'px';
@@ -923,11 +945,31 @@
     }).catch(function () { endFlip(); pdfMsgEl.textContent = 'الصفحة مش راضية تترسم'; });
   }
   function pdfStep(dir) {
+    pdfHold = Date.now() + 9000;
     var n = Math.min(Math.max((pdfPage || 1) + dir, 1), (pdfDoc && pdfDoc.numPages) || 1);
     /* خريطة توقيت الصفحات موجودة؟ نروح لمقطع الصفحة. مش موجودة؟ منسيبش الصوت يرجع لأول العدد */
     if (audio) { var a = pdfTimes(); if (a) { var pt = pdfTimeForPage(n); if (pt > 0) audio.currentTime = pt + 0.05; } }
     showPdfPage(n);
   }
+  /* ---------- ملء الشاشة: يخفى الهيدر والتاب بار (وعلى أندرويد كروم شريط الحالة كمان) ---------- */
+  function toggleFull() {
+    var el = document.documentElement;
+    if (document.fullscreenElement || document.webkitFullscreenElement) {
+      (document.exitFullscreen || document.webkitExitFullscreen || function () {}).call(document);
+      return;
+    }
+    var req = el.requestFullscreen || el.webkitRequestFullscreen;
+    if (!req) { toast('ملء الشاشة مش مدعوم في المتصفح ده'); return; }
+    try {
+      var r = req.call(el, { navigationUI: 'hide' });
+      if (r && r.catch) r.catch(function () { toast('المتصفح رفض ملء الشاشة'); });
+    } catch (e) { toast('المتصفح رفض ملء الشاشة'); }
+  }
+  document.addEventListener('fullscreenchange', function () {
+    document.body.classList.toggle('fs-on', !!document.fullscreenElement);
+    if (mode === 'pdf' && pdfDoc) setTimeout(function () { showPdfPage(pdfPage || 1); }, 150);
+  });
+
   function setMode(m) {
     if (m === mode) return;
     mode = m;
@@ -970,7 +1012,7 @@
       if (audio) {
         var tp = Math.max(audio.currentTime - (prefs().offset || 0), 0);
         if (audio.duration) { progFill.style.width = (tp / audio.duration * 100) + '%'; timeEl.textContent = fmt(tp); }
-        if (pdfDoc && !audio.paused && pdfTimes()) {
+        if (pdfDoc && !audio.paused && pdfTimes() && Date.now() > pdfHold) {
           var want = pdfPageForTime(tp);
           if (want !== pdfPage) showPdfPage(want);
         }

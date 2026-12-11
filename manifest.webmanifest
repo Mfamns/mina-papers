@@ -6,7 +6,7 @@
   "dir": "rtl",
   "start_url": "./",
   "scope": "./",
-  "display": "standalone",
+  "display": "fullscreen",
   "orientation": "any",
   "background_color": "#0C0B0A",
   "theme_color": "#0C0B0A",
@@ -44,5 +44,9 @@
       "text": "text",
       "url": "url"
     }
-  }
+  },
+  "display_override": [
+    "fullscreen",
+    "standalone"
+  ]
 }

@@ -1115,9 +1115,12 @@
   }
 
   /* ---------- render ---------- */
-  /* ---------- فيديو العدد: مشغل جوه البرنامج ---------- */
+  /* ---------- فيديو العدد: معاينة تيك توك مدمجة جوه البرنامج ---------- */
   function vidOpen(issue) {
-    if (!issue || !issue.video) return;
+    if (!issue) return;
+    var url = issue.tiktok || '';
+    var tid = url ? tiktokId(url) : '';
+    if (!tid && !issue.video) return;
     var sh = document.getElementById('vidSheet');
     if (!sh) {
       sh = document.createElement('div');
@@ -1126,11 +1129,15 @@
       document.body.appendChild(sh);
     }
     var s = sec(issue.section) || {};
+    var inner = tid
+      ? '<div class="ttframe vidsingle" data-ttid="' + esc(tid) + '"><iframe src="' + tkPlayer(tid) + '" allow="autoplay;encrypted-media;picture-in-picture;fullscreen" allowfullscreen playsinline title="فيديو تيك توك"></iframe></div>'
+      : '<video id="vidEl" src="' + esc(issue.video) + '" controls playsinline preload="metadata"></video>';
     sh.innerHTML = '<div class="dlbox vidbox">' +
       '<div class="vidhead"><b>' + esc(s.name || '') + (issue.title ? ' — ' + esc(issue.title) : '') + '</b>' +
       '<button type="button" class="vbtn" id="vidClose" aria-label="اقفل">✕</button></div>' +
-      '<p class="vidsub">' + esc(issue.label || issue.date) + ' — فيديو العدد</p>' +
-      '<video id="vidEl" src="' + esc(issue.video) + '" controls playsinline preload="metadata"></video>' +
+      '<p class="vidsub">' + esc(issue.label || issue.date) + ' — فيديو العدد على تيك توك</p>' +
+      inner +
+      (url ? '<a class="vidopen" href="' + esc(url) + '" target="_blank" rel="noopener">افتح في تيك توك</a>' : '') +
       '</div>';
     sh.hidden = false;
   }
@@ -1173,7 +1180,7 @@
       '<button class="btn primary" data-open="' + esc(issue.id) + '">اقرأ' + (isDownloaded(issue) ? ' ✓' : '') + '</button>' +
       (issue.text ? '<button class="btn" data-text="' + esc(issue.id) + '">نص</button>' : '') +
       (issue.audio ? '<button class="btn" data-sync="' + esc(issue.id) + '">اسمع واقرأ</button>' : '') +
-      (issue.video ? '<button class="btn vidbtn" data-vid="' + esc(issue.id) + '">فيديو</button>' : '') +
+      ((issue.tiktok || issue.video) ? '<button class="btn vidbtn" data-vid="' + esc(issue.id) + '">فيديو</button>' : '') +
       '</div></article>';
   }
 
@@ -1182,7 +1189,7 @@
     return '<button class="row" style="--c:' + esc(col(s)) + '" data-open="' + esc(issue.id) + '">' +
       '<span class="dot"></span>' +
       '<span class="row-main"><span class="row-title">' + esc(s.name) + (issue.title ? ' — ' + esc(issue.title) : '') + '</span>' +
-      '<span class="row-sub">' + esc(s.short) + (issue.pages ? '، ' + ar(issue.pages) + ' صفحة' : '') + (issue.audio ? '، 🎧' : '') + (issue.video ? '، 🎬' : '') + '</span></span>' +
+      '<span class="row-sub">' + esc(s.short) + (issue.pages ? '، ' + ar(issue.pages) + ' صفحة' : '') + (issue.audio ? '، 🎧' : '') + ((issue.tiktok || issue.video) ? '، 🎬' : '') + '</span></span>' +
       (isNew(issue.id) ? '<span class="newbadge">جديد</span>' : '') +
       '<span class="row-go">اقرأ</span></button>';
   }
@@ -1457,6 +1464,26 @@
     if (it && it.section === 'hymn' && it.pdf) { openIssue(it); return; }
     if (it && window.MinaSync && it.pdf) { openSync(it); return; }
     openIssue(it);
+  });
+
+  /* ---------- ملء الشاشة في عارض الـPDF ---------- */
+  function vFullToggle() {
+    if (document.fullscreenElement || document.webkitFullscreenElement) {
+      (document.exitFullscreen || document.webkitExitFullscreen || function () {}).call(document);
+      return;
+    }
+    var el = document.documentElement;
+    var req = el.requestFullscreen || el.webkitRequestFullscreen;
+    if (!req) { toastApp('ملء الشاشة مش مدعوم في المتصفح ده'); return; }
+    try {
+      var r = req.call(el, { navigationUI: 'hide' });
+      if (r && r.catch) r.catch(function () { toastApp('المتصفح رفض ملء الشاشة'); });
+    } catch (e) { toastApp('المتصفح رفض ملء الشاشة'); }
+  }
+  $('#vFull').addEventListener('click', vFullToggle);
+  document.addEventListener('fullscreenchange', function () {
+    document.body.classList.toggle('fs-on', !!document.fullscreenElement);
+    if (!$('#viewer').hidden && pdfDoc) setTimeout(function () { renderPage(pageNum); }, 150);
   });
 
   $('#vAudio').addEventListener('click', function () { if (currentIssue) { playIssue(currentIssue); paintVBtn(); } });

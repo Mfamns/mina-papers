@@ -1218,3 +1218,5 @@ body.has-tabs{padding-bottom:118px}
 .ttopenbtn{white-space:nowrap;flex:0 0 auto;font-size:11px;padding:5px 8px;background:rgba(216,178,106,.14);color:#F0D9A8;border:1px solid rgba(216,178,106,.45)}
 .tlbar b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tlbar{flex-wrap:nowrap}
+.vidsingle{width:100%;max-width:calc((100vh - 210px) * 9 / 16);margin:0 auto}
+.vidopen{display:block;text-align:center;margin-top:12px;color:#E9C27A;font-size:12.5px;text-decoration:underline}
