@@ -12,13 +12,13 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="جرايد مينا">
-<link rel="manifest" href="manifest.webmanifest?v237">
+<link rel="manifest" href="manifest.webmanifest?v238">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v237">
+<link rel="stylesheet" href="styles.css?v238">
 </head>
 <body>
 <header class="top">
@@ -76,7 +76,7 @@
   <span id="updated"></span>
   <span class="dotsep">·</span>
   <span id="netState">متصل</span>
-  <span class="ver" id="verStamp">نسخة 237</span>
+  <span class="ver" id="verStamp">نسخة 238</span>
   <button id="refreshBtn" class="refresh" type="button">تحديث</button>
   <span id="grSpin" class="grspin" hidden aria-hidden="true"></span>
 </footer>
@@ -130,7 +130,7 @@
   <div id="ttFeed" class="ttfeed"></div>
 </div>
 <div id="aiPage" class="aipage" hidden>
-  <div class="tlbar"><button id="aiBack" type="button" class="vbtn">→</button><b>ذكاء اصطناعي</b><span></span><button id="aiCfg" type="button" class="vbtn" aria-label="إعدادات الذكاء">⚙</button></div>
+  <div class="tlbar"><button id="aiBack" type="button" class="vbtn">→</button><b>ذكاء اصطناعي</b><span></span><button id="rfAi" type="button" class="vbtn rfv">تحديث</button><button id="aiCfg" type="button" class="vbtn" aria-label="إعدادات الذكاء">⚙</button></div>
   <div class="aibody">
     <textarea id="aiQ" class="aiq" rows="3" placeholder="اكتب سؤالك مرة واحدة…"></textarea>
     <div class="airow">
@@ -158,13 +158,13 @@
   </div>
 </div>
 <div id="lastView" class="tlview lastview" hidden>
-  <div class="tlbar"><button id="lastBack" type="button" class="vbtn">→</button><b>آخر عدد</b><span class="lastcount" id="lastCount"></span></div>
+  <div class="tlbar"><button id="lastBack" type="button" class="vbtn">→</button><b>آخر عدد</b><span class="lastcount" id="lastCount"></span><button id="rfLast" type="button" class="vbtn rfv">تحديث</button></div>
   <div class="lastfilters" id="lastSecs"></div>
   <div class="lastfilters" id="lastDates"></div>
   <div id="lastList" class="lastlist"></div>
 </div>
 <div id="tlView" class="tlview" hidden>
-  <div class="tlbar"><b>التايم لاين</b><span id="tlUpd"></span></div>
+  <div class="tlbar"><b>التايم لاين</b><span id="tlUpd"></span><button id="rfTl" type="button" class="vbtn rfv">تحديث</button></div>
   <div class="sbox" id="sBox">
   <div class="srow">
     <span class="sico" aria-hidden="true">&#9906;</span>
@@ -203,8 +203,8 @@
   <button id="tabAi" class="tab" type="button"><i>&#10022;</i><span>ذكاء</span></button>
   <button id="tabVg" class="tab" type="button"><i>&#9654;</i><em class="nbadge" id="tabVgBadge" hidden></em><span>موجز الأخبار</span></button>
 </nav>
-<script src="pdf.min.js?v237"></script>
-<script src="sync.js?v237"></script>
-<script src="app.js?v237"></script>
+<script src="pdf.min.js?v238"></script>
+<script src="sync.js?v238"></script>
+<script src="app.js?v238"></script>
 </body>
 </html>

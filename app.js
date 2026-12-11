@@ -3315,7 +3315,12 @@
     });
   }
 
-  $('#refreshBtn').addEventListener('click', function () { globalRefresh().then(function () { toastApp('اتحدّث: ' + hhmm(new Date())); }); });
+  function rfAll() { globalRefresh().then(function () { toastApp('اتحدّث: ' + hhmm(new Date())); }); }
+  $('#refreshBtn').addEventListener('click', rfAll);
+  ['#rfTl', '#rfAi', '#rfLast'].forEach(function (sel) {
+    var b = document.querySelector(sel);
+    if (b) b.addEventListener('click', function (e) { e.preventDefault(); rfAll(); });
+  });
   /* سحب لتحت من أول الصفحة = نفس التحديث الشامل */
   (function () {
     var sy = 0, armed = false;
@@ -3333,6 +3338,7 @@
   $('#updateNow').addEventListener('click', function () {
     var w = swReg && swReg.waiting;
     $('#updateBar').hidden = true;
+    UPD_SEEN = '';
     if (w) { w.postMessage({ type: 'SKIP_WAITING' }); setTimeout(function () { location.reload(); }, 1500); }
     else { clearAndReload(); }
   });
@@ -3345,7 +3351,7 @@
       location.reload();
     });
     window.addEventListener('load', function () {
-      navigator.serviceWorker.register('sw.js?v=173').then(function (reg) {
+      navigator.serviceWorker.register('sw.js?v=238').then(function (reg) {
         swReg = reg;
         if (reg.waiting && navigator.serviceWorker.controller) { $('#updateBar').hidden = false; }
         reg.addEventListener('updatefound', function () {
@@ -3365,7 +3371,17 @@
 
 
   /* ---------- كشف النسخة الجديدة بدون ما يقفل ويفتح ---------- */
-  var APP_CACHE = 'mina-papers-v173', UPD_BUSY = false, UPD_SEEN = '';
+  var APP_CACHE = (function () {
+    /* نسخة البرنامج الشغّالة دلوقتي — من استامب الفوتر أو من رابط السكربت */
+    var n = 0, el = document.getElementById('verStamp');
+    if (el) { var m0 = (el.textContent || '').match(/(\d+)/); if (m0) n = +m0[1]; }
+    if (!n) {
+      var sc = document.querySelector('script[src*="sync.js?v"]');
+      if (sc) { var m1 = (sc.getAttribute('src') || '').match(/v(\d+)/); if (m1) n = +m1[1]; }
+    }
+    return 'mina-papers-v' + (n || 0);
+  })();
+  var UPD_BUSY = false, UPD_SEEN = '';
   function readerOpen() { var r = document.getElementById('reader'); return !!(r && !r.hidden); }
   function idleNow() { return !readerOpen() && audio.paused && !document.querySelector('.dlprog:not([hidden])'); }
   function pollVersion(fromForeground) {
