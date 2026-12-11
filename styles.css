@@ -1007,3 +1007,15 @@ button.ttrow{width:100%;font:inherit;color:inherit;text-align:start;background:n
   padding:7px 12px;border-radius:12px;opacity:0;transform:translateY(4px);transition:opacity .18s,transform .18s;pointer-events:none;white-space:nowrap}
 #fabNote.on{opacity:1;transform:translateY(0)}
 @media (prefers-reduced-motion:reduce){#fabRefresh.busy svg{animation:none;opacity:.6}}
+
+/* ===== قائمة العناوين في القارئ ===== */
+.rtocsheet{z-index:97}
+.tocbody{max-height:64vh;overflow:auto;-webkit-overflow-scrolling:touch;padding:6px 8px 14px}
+.tocrow{display:flex;align-items:center;gap:10px;width:100%;text-align:right;background:transparent;border:0;
+  border-bottom:1px solid rgba(216,178,106,.14);color:#EDE6D6;font:inherit;font-size:13.5px;padding:11px 8px;cursor:pointer}
+.tocrow .tocnum{flex:0 0 auto;min-width:26px;height:26px;display:flex;align-items:center;justify-content:center;
+  border-radius:8px;background:rgba(216,178,106,.14);border:1px solid rgba(216,178,106,.35);color:#E9C27A;font-size:12px}
+.tocrow .toctitle{flex:1 1 auto;line-height:1.5}
+.tocrow.on{background:rgba(233,194,122,.13);border-radius:10px}
+.tocrow.on .toctitle{color:#F4D795;font-weight:600}
+.tocrow.on .tocnum{background:linear-gradient(180deg,#EED39A,#C9974A);color:#171207;border-color:rgba(255,240,205,.6)}

@@ -57,6 +57,7 @@
       '<button class="vbtn" id="rPlay" aria-label="تشغيل">▶</button>' +
       '<div class="rtitle"><span id="rSection"></span><span id="rTitle"></span></div>' +
       '<button class="vbtn rspd" id="rSpeed" aria-label="السرعة">١×</button>' +
+      '<button class="vbtn rtoc" id="rToc" aria-label="العناوين"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>' +
       '<button class="vbtn rmode" id="rMode" aria-label="تبديل العرض">PDF</button>' +
       '<button class="vbtn" id="rSet" aria-label="إعدادات">' +
       '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="3.2"/><path d="M12 3v2.2M12 18.8V21M3 12h2.2M18.8 12H21M5.6 5.6l1.6 1.6M16.8 16.8l1.6 1.6M18.4 5.6l-1.6 1.6M7.2 16.8l-1.6 1.6"/></svg></button>' +
@@ -85,7 +86,9 @@
       '<button class="stx" data-act="share">شير</button>' +
       '<button class="stx ghost" data-act="clear">مسح</button>' +
       '</div>' +
-      '<div class="rsheet" id="rSheet" hidden></div>';
+      '<div class="rsheet" id="rSheet" hidden></div>' +
+      '<div class="rsheet rtocsheet" id="rTocSheet" hidden><div class="sheet-head"><span>العناوين</span>' +
+      '<button class="vbtn" id="tocClose">✕</button></div><div class="tocbody" id="tocBody"></div></div>';
     document.body.appendChild(box);
 
     bodyEl = box.querySelector('#rBody');
@@ -106,6 +109,13 @@
     pdfMsgEl = box.querySelector('#rPdfMsg');
 
     box.querySelector('#rClose').addEventListener('click', close);
+    if (box.querySelector('#rToc')) box.querySelector('#rToc').addEventListener('click', function () { tocOpen(); });
+    if (box.querySelector('#tocClose')) box.querySelector('#tocClose').addEventListener('click', function () { box.querySelector('#rTocSheet').hidden = true; });
+    if (box.querySelector('#tocBody')) box.querySelector('#tocBody').addEventListener('click', function (ev) {
+      var b2 = ev.target.closest ? ev.target.closest('[data-tocpage]') : null;
+      if (!b2) return;
+      tocGo(+b2.getAttribute('data-tocpage'), +b2.getAttribute('data-toct') || 0);
+    });
     btn.addEventListener('click', toggle);
     box.querySelector('#rSet').addEventListener('click', openSettings);
     var jsel0 = box.querySelector('#rJump');
@@ -358,7 +368,63 @@
     bodyEl.scrollTop = 0;
     curIdx = -1;
     paintSecs();
+    tocMark();
     if (ff) flipGo(ff);
+  }
+
+  /* ===== قائمة العناوين المنسدلة في القارئ (v169) ===== */
+  function tocEls() {
+    return { sheet: box && box.querySelector('#rTocSheet'), body: box && box.querySelector('#tocBody') };
+  }
+  function tocItems() {
+    var out = [];
+    if (sections && sections.length) {
+      sections.forEach(function (s2) { out.push({ title: s2.title || '', page: s2.page || 1, t: s2.t || 0 }); });
+    } else if (doc && doc.pages) {
+      doc.pages.forEach(function (p) {
+        (p.blocks || []).forEach(function (b) {
+          if ((b.type === 'h2' || b.type === 'h3') && b.words && b.words.length) {
+            out.push({ title: b.words.map(function (w) { return w.w; }).join(' '), page: p.n || 1, t: (b.words[0] && b.words[0].t0) || 0 });
+          }
+        });
+      });
+    }
+    return out;
+  }
+  function curPageNo() { return mode === 'pdf' ? (pdfPage || 1) : (curPage || 1); }
+  function tocMark() {
+    var e = tocEls(); if (!e.sheet || e.sheet.hidden) return;
+    var items = e.body.querySelectorAll('[data-tocpage]');
+    if (!items.length) return;
+    var cp = curPageNo(), best = 0;
+    items.forEach(function (it, i) { if ((+it.getAttribute('data-tocpage')) <= cp) best = i; });
+    items.forEach(function (it, i) { it.classList.toggle('on', i === best); });
+    var on = items[best];
+    if (on && on.scrollIntoView) { try { on.scrollIntoView({ block: 'nearest' }); } catch (err) {} }
+  }
+  function tocPaint() {
+    var e = tocEls(); if (!e.body) return;
+    var items = tocItems();
+    if (!items.length) {
+      e.body.innerHTML = '<p class="sempty">العدد ده مفيش له عناوين — العناوين بتظهر لما يكون فيه ملف نص أو مزامنة.</p>';
+      return;
+    }
+    e.body.innerHTML = items.map(function (it, i) {
+      return '<button class="tocrow" type="button" data-tocpage="' + it.page + '" data-toct="' + it.t + '" data-toci="' + i + '">' +
+        '<span class="tocnum">' + ar(it.page) + '</span><span class="toctitle">' + esc(it.title) + '</span></button>';
+    }).join('');
+  }
+  function tocOpen() {
+    var e = tocEls(); if (!e.sheet) return;
+    tocPaint();
+    e.sheet.hidden = false;
+    tocMark();
+  }
+  function tocGo(page, t) {
+    var e = tocEls(); if (e.sheet) e.sheet.hidden = true;
+    if (mode === 'pdf') { showPdfPage(page); if (audio && t > 0 && pdfTimes()) { var pt = pdfTimeForPage(page); if (pt > 0) audio.currentTime = pt + 0.05; } return; }
+    if (audio && t > 0) { audio.currentTime = t + 0.05; }
+    renderPage(page);
   }
 
   function buildSections() {
@@ -692,6 +758,7 @@
       bodyEl.scrollTop = 0;
       if (pf) flipGo(pf);
       if (pageEl2) pageEl2.textContent = 'صفحة ' + ar(n) + ' من ' + ar(pdfDoc.numPages);
+      tocMark();
     }).catch(function () { endFlip(); pdfMsgEl.textContent = 'الصفحة مش راضية تترسم'; });
   }
   function pdfStep(dir) {
