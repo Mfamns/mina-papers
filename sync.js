@@ -943,6 +943,193 @@
     return { pages: pages.map(function (b, i) { return { n: i + 1, blocks: b }; }), textOnly: true, pdf: d.pdf || '', id: d.id || '' };
   }
 
+  /* توزيع النص على صفحات الـPDF بنِسَب كلمات كل صفحة من ملف المزامنة،
+     والقطع عند أقرب نهاية جملة أو نهاية فقرة */
+  function repageBySync(d, counts) {
+    var N = counts ? counts.length : 0;
+    if (!d || !d.pages || !d.pages.length || N < 2) return repageDoc(d, N);
+    var blocks = [];
+    d.pages.forEach(function (p) { p.blocks.forEach(function (b) { if (b.words && b.words.length) blocks.push(b); }); });
+    if (!blocks.length) return repageDoc(d, N);
+    var flat = [];
+    blocks.forEach(function (b) {
+      b.words.forEach(function (w, i) { flat.push({ w: w, type: b.type, be: i === b.words.length - 1 }); });
+    });
+    var W = flat.length, tot = 0;
+    counts.forEach(function (c) { tot += c; });
+    if (!tot || W < N) return repageDoc(d, N);
+    var bounds = [0], cum = 0;
+    for (var i = 0; i < N - 1; i++) { cum += counts[i]; bounds.push(Math.round(cum / tot * W)); }
+    bounds.push(W);
+    var isEnd = function (k) {
+      var f = flat[k];
+      if (!f) return false;
+      var w = (f.w && f.w.w) || '';
+      return /[.!؟…»"”]$/.test(w) || !!f.be;
+    };
+    var avg = W / N, rad = Math.max(4, Math.round(avg * 0.2));
+    var snapped = 0, fallback = 0;
+    for (var bi = 1; bi < N; bi++) {
+      var b0 = bounds[bi], prev = bounds[bi - 1];
+      var lo = Math.max(prev + 2, b0 - rad);
+      var hi = Math.min(W - (N - bi) - 1, b0 + rad);
+      var pick = -1, bestD = 1e9;
+      for (var k = lo; k <= hi; k++) {
+        if (!isEnd(k)) continue;
+        var dist = Math.abs(k - b0);
+        if (dist < bestD) { bestD = dist; pick = k; }
+      }
+      if (pick > 0 && (pick - prev) >= avg * 0.5 && (W - pick) >= (N - bi) * avg * 0.5) {
+        if (pick !== b0) snapped++;
+        bounds[bi] = pick;
+      } else { fallback++; bounds[bi] = b0; }
+      if (bounds[bi] <= prev) bounds[bi] = prev + 1;
+    }
+    var pages = [], minRatio = 9;
+    for (var pi = 0; pi < N; pi++) {
+      var a = bounds[pi], z = bounds[pi + 1], out = [], cur = null, ended = true, cnt = 0;
+      for (var k2 = a; k2 < z; k2++) {
+        var f2 = flat[k2];
+        if (!cur || ended) { cur = { type: f2.type, words: [] }; out.push(cur); }
+        cur.words.push(f2.w);
+        ended = f2.be;
+        cnt++;
+      }
+      if (cnt < avg * minRatio) minRatio = cnt / avg;
+      pages.push(out);
+    }
+    window.__repageStats = { pages: N, snapped: snapped, fallback: fallback, minRatio: Math.round(minRatio * 100) / 100, sizes: pages.map(function (b) { var n = 0; b.forEach(function (x) { n += x.words.length; }); return n; }) };
+    if (window.__repageLog) console.log('repageBySync', JSON.stringify(window.__repageStats));
+    return { pages: pages.map(function (b, i) { return { n: i + 1, blocks: b }; }), textOnly: true, pdf: d.pdf || '', id: d.id || '' };
+  }
+
+  /* مطابقة النص بصفحات الـPDF: عناوين الأقسام هي المراسي.
+     كل عنوان في المزامنة معاه رقم صفحته في الـPDF، وبنلاقي نفس العنوان في النص،
+     وبعدها بنوزّع الكلام اللي بين كل عنوانين بالنسبة، والقطع عند أقرب نهاية جملة. */
+  function alignBySync(d, sd) {
+    if (!d || !d.pages || !sd || !sd.pages || sd.pages.length < 2 || !sd.sections || !sd.sections.length) {
+      return repageDoc(d, sd && sd.pages ? sd.pages.length : 0);
+    }
+    var N = sd.pages.length;
+    var blocks = [], flat = [], W = 0;
+    d.pages.forEach(function (p) { p.blocks.forEach(function (b) { if (b.words && b.words.length) blocks.push(b); }); });
+    if (!blocks.length) return repageDoc(d, N);
+    blocks.forEach(function (b) {
+      var startIdx = W;
+      b.words.forEach(function (w, i) { flat.push({ w: w, type: b.type, be: i === b.words.length - 1, page: 0 }); W++; });
+      b._start = startIdx;
+      b._text = nwords(b.words.map(function (x) { return x.w; }).join(' '));
+    });
+    var from = 0, anchors = [];
+    sd.sections.forEach(function (s2) {
+      var sw = nwords(s2.title), best = -1, bestScore = 0;
+      for (var i = from; i < blocks.length; i++) {
+        var hit = 0;
+        sw.forEach(function (w) { if (hasW(blocks[i]._text, w)) hit++; });
+        var sc = sw.length ? hit / sw.length : 0;
+        if (sc > bestScore) { bestScore = sc; best = i; }
+        if (sc >= 0.99) break;
+      }
+      if (best < 0 || bestScore < 0.5) return;
+      var pg = Math.min(N, Math.max(1, s2.page || 1));
+      anchors.push({ i: blocks[best]._start, page: pg });
+      from = best;
+    });
+    if (anchors.length < 2) return repageDoc(d, N);
+    /* ترتيب وضمان التزايد */
+    anchors.sort(function (a, b) { return a.i - b.i; });
+    var clean = [anchors[0]];
+    for (var k = 1; k < anchors.length; k++) {
+      if (anchors[k].i <= clean[clean.length - 1].i) continue;
+      if (anchors[k].page < clean[clean.length - 1].page) continue;
+      clean.push(anchors[k]);
+    }
+    anchors = clean;
+    /* توزيع الصفحات بين المراسي */
+    for (var f = 0; f < flat.length; f++) flat[f].page = 0;
+    for (var ai = 0; ai < anchors.length; ai++) {
+      var cur = anchors[ai], nxt = anchors[ai + 1];
+      var i0 = cur.i, i1 = nxt ? nxt.i : W, p0 = cur.page, p1 = nxt ? nxt.page : N;
+      for (var k2 = i0; k2 < i1; k2++) {
+        var rel = i1 > i0 ? (k2 - i0) / (i1 - i0) : 0;
+        flat[k2].page = Math.min(N, Math.max(1, Math.round(p0 + rel * (p1 - p0))));
+      }
+    }
+    for (var f2 = 0; f2 < anchors[0].i; f2++) flat[f2].page = anchors[0].page;
+    var mx = 1;
+    for (var k3 = 0; k3 < flat.length; k3++) { if (flat[k3].page < mx) flat[k3].page = mx; else mx = flat[k3].page; }
+    /* حدود الصفحات + تحريك لأقرب نهاية جملة */
+    var bounds = [0];
+    for (var pi = 2; pi <= N; pi++) {
+      var idx = -1;
+      for (var k4 = bounds[bounds.length - 1]; k4 < W; k4++) { if (flat[k4].page >= pi) { idx = k4; break; } }
+      bounds.push(idx < 0 ? W : idx);
+    }
+    var avg = W / N, rad = Math.max(4, Math.round(avg * 0.22));
+    var isEnd = function (k) { var f3 = flat[k]; if (!f3) return false; var w = (f3.w && f3.w.w) || ''; return /[.!؟…»"”]$/.test(w) || !!f3.be; };
+    var snapped = 0, fallback = 0;
+    for (var bi = 1; bi < N; bi++) {
+      var b0 = bounds[bi], prev = bounds[bi - 1];
+      if (b0 >= W) { bounds[bi] = W; continue; }
+      if (isEnd(b0 - 1)) continue;
+      var lo = Math.max(prev + 2, b0 - rad), hi = Math.min(W - (N - bi) - 1, b0 + rad), pick = -1, bestD = 1e9;
+      for (var kk = lo; kk <= hi; kk++) {
+        if (!isEnd(kk)) continue;
+        var dist = Math.abs(kk - b0);
+        if (dist < bestD) { bestD = dist; pick = kk; }
+      }
+      if (pick > 0 && (pick - prev) >= avg * 0.45 && (W - pick) >= (N - bi) * avg * 0.45) { snapped++; bounds[bi] = pick; }
+      else fallback++;
+    }
+    for (var bi2 = 1; bi2 < N; bi2++) { if (bounds[bi2] <= bounds[bi2 - 1]) bounds[bi2] = Math.min(W, bounds[bi2 - 1] + 1); }
+    /* مفيش صفحة فاضية ولا صفحة أقصر من ٣٠٪ من المتوسط */
+    var minSize = Math.max(1, Math.round(avg * 0.3)), fixed = 0;
+    if (W >= N * minSize) {
+      var before = bounds.slice();
+      bounds[0] = 0; bounds[N] = W;
+      for (var fw = 1; fw < N; fw++) if (bounds[fw] < bounds[fw - 1] + minSize) bounds[fw] = bounds[fw - 1] + minSize;
+      for (var bw = N - 1; bw >= 1; bw--) {
+        var hi4 = bounds[bw + 1] - minSize;
+        if (bounds[bw] > hi4) bounds[bw] = hi4;
+        if (bounds[bw] < bounds[bw - 1] + 1) bounds[bw] = bounds[bw - 1] + 1;
+      }
+      for (var bc = 0; bc <= N; bc++) if (bounds[bc] !== before[bc]) fixed++;
+    }
+    var pages = [], minRatio = 9, short = 0;
+    for (var pj = 0; pj < N; pj++) {
+      var a2 = bounds[pj], z2 = bounds[pj + 1], out = [], cur2 = null, ended = true, cnt = 0;
+      for (var k5 = a2; k5 < z2; k5++) {
+        var f5 = flat[k5];
+        if (!cur2 || ended) { cur2 = { type: f5.type, words: [] }; out.push(cur2); }
+        cur2.words.push(f5.w);
+        ended = f5.be;
+        cnt++;
+      }
+      if (cnt < avg * 0.5) short++;
+      if (cnt < avg * minRatio) minRatio = cnt / avg;
+      pages.push(out);
+    }
+    window.__repageStats = { pages: N, anchors: anchors.length, textWords: W,
+      snapped: snapped, fallback: fallback, short: short, fixed: fixed, minRatio: Math.round(minRatio * 100) / 100,
+      sizes: pages.map(function (b) { var n = 0; b.forEach(function (x) { n += x.words.length; }); return n; }) };
+    if (window.__repageLog) console.log('alignBySync', JSON.stringify(window.__repageStats));
+    return { pages: pages.map(function (b, i) { return { n: i + 1, blocks: b }; }), textOnly: true, pdf: d.pdf || '', id: d.id || '' };
+  }
+
+  /* تجهيز نص العدد: تقسيمه على عدد صفحات العدد الحقيقي */
+  function prepTextDoc(d0, opt) {
+    if (!d0) return Promise.resolve(d0);
+    if (!issuePages || (d0.pages && d0.pages.length === issuePages)) return Promise.resolve(d0);
+    if (!opt.sync) return Promise.resolve(repageDoc(d0, issuePages));
+    return fetch('sync/' + opt.sync + '.json?v=231')
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (sd) {
+        if (sd && sd.pages && sd.pages.length === issuePages) return alignBySync(d0, sd);
+        return repageDoc(d0, issuePages);
+      })
+      .catch(function () { return repageDoc(d0, issuePages); });
+  }
+
   function pageCount() {
     if (!doc) return 1;
     if (doc.frame) return frameTotal;
@@ -1848,7 +2035,7 @@
   }
   function applySyncSecs(opt) {
     var id = opt.id;
-    fetch('sync/' + opt.sync + '.json?v=230')
+    fetch('sync/' + opt.sync + '.json?v=231')
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (sd) {
         if (!sd || !sd.sections || !sd.sections.length) return;
@@ -2043,9 +2230,9 @@
         if (raf) cancelAnimationFrame(raf);
         raf = requestAnimationFrame(tick);
         swipeInit(bodyEl);
-        var d = isHtml ? blocksToDoc(htmlToTextBlocks(raw), opt) : textToDoc(raw, opt);
-        d = repageDoc(d, issuePages);
-        if (!d) throw new Error('empty text');
+        var d0 = isHtml ? blocksToDoc(htmlToTextBlocks(raw), opt) : textToDoc(raw, opt);
+        if (!d0) throw new Error('empty text');
+        return prepTextDoc(d0, opt).then(function (d) {
         build(d);
         applyPrefs();
         renderPage(startPage || 1);
@@ -2059,6 +2246,7 @@
         swipeInit(bodyEl);
         if (opt.sync) applySyncSecs(opt);
         if ((localStorage.getItem('mina-read-mode') || '') === 'pdf' && opt.pdf) setMode('pdf');
+        });
       })
       .catch(function () { openPdfOnly(opt, startAt); });
   }
@@ -2119,7 +2307,7 @@
     var secsEl = box.querySelector('#rSecs');
     secsEl.hidden = false;
     if (modeBtn) modeBtn.hidden = false;
-    fetch('sync/' + opt.sync + '.json?v=230')
+    fetch('sync/' + opt.sync + '.json?v=231')
       .then(function (r) { if (!r.ok) throw new Error('no sync'); return r.json(); })
       .then(function (d) {
         d.pdf = opt.pdf || '';
