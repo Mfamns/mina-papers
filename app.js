@@ -2152,8 +2152,16 @@
           '<button class="tlfull" type="button" data-fullbtn="' + esc(p.id) + '">النص الكامل من المصدر</button></article>';
       }).join('');
     }
-    $('#tlList').innerHTML = html || ('<p class="empty">' + (tlDate ? 'مفيش بوستات في اليوم ده'
+    var listEl = $('#tlList');
+    listEl.innerHTML = html || ('<p class="empty">' + (tlDate ? 'مفيش بوستات في اليوم ده'
       : (tlFilter !== 'all' ? tlEmptyMsg(tlFilter) : 'مفيش بوستات')) + '</p>');
+    pgCards().then(function (cards) {
+      if (!cards) return;
+      Array.prototype.forEach.call(listEl.querySelectorAll('.pginbrief'), function (n) { n.parentNode.removeChild(n); });
+      var emp = listEl.querySelector('.empty');
+      if (emp) emp.parentNode.removeChild(emp);
+      listEl.insertAdjacentHTML('afterbegin', cards);
+    });
     var at = tgAt(), last = 0;
     for (var k in at) last = Math.max(last, at[k] || 0);
     $('#tlUpd').textContent = (FEED.updatedLabel ? 'آخر تحديث ' + FEED.updatedLabel : '') +
@@ -2513,44 +2521,22 @@
     var txt = p.text ? '<div class="pgtext">' + esc(p.text).replace(/\n+/g, '<br>') + '</div>' : '';
     var cap = p.caption ? '<div class="pgcap">' + esc(p.caption) + '</div>' : '';
     var tag = p.hashtag ? '<span class="pgtag">' + esc(p.hashtag) + '</span>' : '';
+    var who = p.page ? '<span class="pgpage">من صفحة: ' + esc(p.page) + '</span>' : '';
     var when = p.ts ? '<span class="pgwhen">' + esc(pgTime(p.ts)) + '</span>' : '';
     var inner = '<div class="pgmedia">' + img + '</div>' +
-      '<div class="pgbody">' + txt + cap + '<div class="pgfoot">' + tag + when + '</div></div>';
+      '<div class="pgbody">' + txt + cap + '<div class="pgfoot">' + who + tag + when + '</div></div>';
     var href = p.link || '';
     return href
       ? '<a class="pgcard" href="' + esc(href) + '" target="_blank" rel="noopener">' + inner + '</a>'
       : '<div class="pgcard">' + inner + '</div>';
   }
-  function pgRender() {
-    var host = document.getElementById('pgFeed');
-    if (!host) return;
-    host.innerHTML = '<p class="pgempty">بيحمّل أخبار الصفحات…</p>';
-    pgLoad(true).then(function (list) {
-      if (!list.length) { host.innerHTML = '<p class="pgempty">مفيش أخبار صفحات لسه — أول ما تنزل هتظهر هنا.</p>'; return; }
-      host.innerHTML = list.map(pgCard).join('');
+  function pgCards() {
+    return pgLoad(false).then(function (list) {
+      return list.map(function (p) { return '<div class="pginbrief">' + pgCard(p) + '</div>'; }).join('');
     });
   }
-  function pgOpen() {
-    var v = document.getElementById('pgView');
-    if (!v) return;
-    ['tlView', 'tlPost', 'vgView', 'lastView', 'aiPage', 'rdPage', 'ttView'].forEach(function (id) {
-      var el = document.getElementById(id); if (el) el.hidden = true;
-    });
-    v.hidden = false;
-    window.scrollTo(0, 0);
-    pgRender();
-  }
-  function pgClose() {
-    var v = document.getElementById('pgView');
-    if (v) v.hidden = true;
-  }
-  document.addEventListener('click', function (e) {
-    if (!e.target.closest) return;
-    if (e.target.closest('#pgOpenBtn')) { e.preventDefault(); pgOpen(); return; }
-    if (e.target.closest('#pgClose')) { e.preventDefault(); pgClose(); return; }
-  });
   window.__pgFeed = function () { return pgLoad(true); };
-  if ((location.hash || '') === '#pages') setTimeout(function () { try { pgOpen(); } catch (e) {} }, 400);
+  if ((location.hash || '') === '#pages') setTimeout(function () { try { tlOpen(); } catch (e) {} }, 400);
 
   function ttStrip() {
     var host = $('#ttStrip');
@@ -2753,7 +2739,7 @@
     $('#lastCount').textContent = ar(list.length) + ' عدد';
   }
   function closeViews(keep) {
-    ['tlView', 'tlPost', 'vgView', 'lastView', 'aiPage', 'rdPage', 'ttView', 'pgView'].forEach(function (id) {
+    ['tlView', 'tlPost', 'vgView', 'lastView', 'aiPage', 'rdPage', 'ttView'].forEach(function (id) {
       if (id === keep) return;
       var el = document.getElementById(id);
       if (el) el.hidden = true;

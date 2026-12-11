@@ -1268,3 +1268,5 @@ body.fs-on .rfab{display:none}
 .pgtag { font-size: 12px; color: #F0D9A8; background: rgba(216,178,106,.12); border: 1px solid rgba(216,178,106,.3); border-radius: 999px; padding: 2px 10px; }
 .pgwhen { font-size: 12px; color: #9c9384; }
 .pgempty { text-align: center; color: #9c9384; padding: 40px 16px; font-size: 15px; }
+.pginbrief { margin-bottom: 14px; }
+.pgpage { font-size: 12px; color: #F0D9A8; opacity: .9; }
