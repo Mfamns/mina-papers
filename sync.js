@@ -834,7 +834,7 @@
 
   /* ---------- وضع الـPDF ---------- */
   function pdfTimes() { return (doc && doc.pdfPages) || null; }
-  var pdfHold = 0;
+  var pdfHold = 0, pdfFlipAt = 0, pdfRenderTask = null, pdfBusy = false;
   /* خريطة الصفحة → وقت بدايتها من أول كلمة في الصفحة (عشان الصفحة تقلب لوحدها مع الصوت) */
   function computePdfPages() {
     if (!doc || !doc.pages || !doc.pages.length) return;
@@ -917,6 +917,8 @@
   }
   function showPdfPage(n) {
     if (!pdfDoc) return;
+    if (pdfRenderTask) { try { pdfRenderTask.cancel(); } catch (e) {} pdfRenderTask = null; }
+    pdfBusy = true;
     n = Math.min(Math.max(n, 1), pdfDoc.numPages);
     var pdir = (pdfPage > 0 && Math.abs(n - pdfPage) === 1) ? n - pdfPage : 0;
     var pf = pdir ? flipBegin(pdir) : null;
@@ -935,14 +937,17 @@
       canvasEl.width = Math.round(vp.width); canvasEl.height = Math.round(vp.height);
       canvasEl.style.width = Math.round(vp.width / dpr) + 'px';
       canvasEl.style.height = Math.round(vp.height / dpr) + 'px';
-      return pg.render({ canvasContext: canvasEl.getContext('2d'), viewport: vp }).promise;
+      var rt = pg.render({ canvasContext: canvasEl.getContext('2d'), viewport: vp });
+      pdfRenderTask = rt;
+      return rt.promise;
     }).then(function () {
+      pdfBusy = false; pdfRenderTask = null;
       pdfMsgEl.textContent = '';
       bodyEl.scrollTop = 0;
       if (pf) flipGo(pf);
       if (pageEl2) pageEl2.textContent = 'صفحة ' + ar(n) + ' من ' + ar(pdfDoc.numPages);
       tocMark();
-    }).catch(function () { endFlip(); pdfMsgEl.textContent = 'الصفحة مش راضية تترسم'; });
+    }).catch(function () { pdfBusy = false; pdfRenderTask = null; endFlip(); pdfMsgEl.textContent = 'الصفحة مش راضية تترسم'; });
   }
   function pdfStep(dir) {
     pdfHold = Date.now() + 9000;
@@ -1014,7 +1019,7 @@
         if (audio.duration) { progFill.style.width = (tp / audio.duration * 100) + '%'; timeEl.textContent = fmt(tp); }
         if (pdfDoc && !audio.paused && pdfTimes() && Date.now() > pdfHold) {
           var want = pdfPageForTime(tp);
-          if (want !== pdfPage) showPdfPage(want);
+          if (want !== pdfPage && !pdfBusy && Date.now() - pdfFlipAt > 1500) { pdfFlipAt = Date.now(); showPdfPage(want); }
         }
       }
       raf = requestAnimationFrame(tick);
