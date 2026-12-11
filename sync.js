@@ -236,7 +236,7 @@
       var b = Math.round((p.bright || 1) * 100);
       if (dispBright) dispBright.value = b;
       if (dispBrightVal) dispBrightVal.textContent = arPct(b);
-      if (dispAuto) { var on = p.pdfAuto !== false; dispAuto.textContent = on ? 'مفتوح' : 'مقفول'; dispAuto.classList.toggle('on', on); }
+      if (dispAuto) { var on = p.pdfAuto === true; dispAuto.textContent = on ? 'مفتوح' : 'مقفول'; dispAuto.classList.toggle('on', on); }
     }
     function applyBright() {
       var b = prefs().bright || 1;
@@ -257,7 +257,7 @@
       if (mode === 'pdf' && pdfDoc) showPdfPage(pdfPage || 1);
     });
     if (dispAuto) dispAuto.addEventListener('click', function () {
-      var on = prefs().pdfAuto === false;
+      var on = prefs().pdfAuto !== true;
       setPref('pdfAuto', on);
       dispAuto.textContent = on ? 'مفتوح' : 'مقفول';
       dispAuto.classList.toggle('on', on);
@@ -374,6 +374,7 @@
     return rb;
   }
   function flipBegin(dir) {
+    if (mode === 'pdf') return null;
     endFlip();
     var fr = flipRect();
     if (!fr) return null;
@@ -979,8 +980,8 @@
     if (pdfRenderTask) { try { pdfRenderTask.cancel(); } catch (e) {} pdfRenderTask = null; }
     pdfBusy = true;
     n = Math.min(Math.max(n, 1), pdfDoc.numPages);
-    var pdir = (pdfPage > 0 && Math.abs(n - pdfPage) === 1) ? n - pdfPage : 0;
-    var pf = pdir ? flipBegin(pdir) : null;
+    /* وضع الـPDF: من غير أي أنيميشن تقليب — الصفحة تتحط ثابتة عشان القراية تبقى مريحة */
+    var pf = null;
     pdfPage = n;
     pdfMsgEl.textContent = 'بيحضّر الصفحة…';
     /* العرض المتاح جوه #rPdf نفسه (من غير البادينج) — عشان الصفحة تتعرض كاملة في نص الشاشة */
@@ -1005,7 +1006,7 @@
       pdfMsgEl.textContent = '';
       bodyEl.scrollTop = 0;
       if (pf) flipGo(pf);
-      if (canvasEl) { var bb = prefs().bright || 1; canvasEl.style.filter = bb < 1 ? 'brightness(' + bb + ')' : ''; }
+      if (canvasEl) { var bb = prefs().bright || 1; canvasEl.style.filter = bb < 1 ? 'brightness(' + bb + ')' : ''; canvasEl.style.transform = 'none'; canvasEl.style.transition = 'none'; }
       if (pageEl2) pageEl2.textContent = 'صفحة ' + ar(n) + ' من ' + ar(pdfDoc.numPages);
       tocMark();
     }).catch(function () { pdfBusy = false; pdfRenderTask = null; endFlip(); pdfMsgEl.textContent = 'الصفحة مش راضية تترسم'; });
@@ -1078,7 +1079,7 @@
       if (audio) {
         var tp = Math.max(audio.currentTime - (prefs().offset || 0), 0);
         if (audio.duration) { progFill.style.width = (tp / audio.duration * 100) + '%'; timeEl.textContent = fmt(tp); }
-        if (pdfDoc && !audio.paused && pdfTimes() && Date.now() > pdfHold && prefs().pdfAuto !== false) {
+        if (pdfDoc && !audio.paused && pdfTimes() && Date.now() > pdfHold && prefs().pdfAuto === true) {
           var want = pdfPageForTime(tp);
           if (want !== pdfPage && !pdfBusy && Date.now() - pdfFlipAt > 1500) { pdfFlipAt = Date.now(); showPdfPage(want); }
         }
