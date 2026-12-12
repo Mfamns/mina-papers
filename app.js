@@ -382,6 +382,8 @@
   }
   document.addEventListener('click', function (e) {
     if (!e.target.closest) return;
+    var pu = e.target.closest('[data-posturl]');
+    if (pu) { e.preventDefault(); var u = pu.getAttribute('data-posturl'); if (u) window.open(u, '_blank', 'noopener'); return; }
     var a = e.target.closest('[data-mask]');
     if (a) { e.preventDefault(); aiModelAsk(+a.getAttribute('data-mask')); }
   });
@@ -1206,6 +1208,32 @@
       '<div class="secgrid">' + grid + '</div></div>';
   }
 
+  /* ---------- بلوك «آخر أخبار المتحدث باسم الكنيسة» جوه قسم الكنيسة ---------- */
+  function chNewsPaint() {
+    var host = document.getElementById('chNews');
+    if (!host) return;
+    var go = FEED ? Promise.resolve(FEED) : fetch('feed.json?v=' + Date.now(), { cache: 'no-store' })
+      .then(function (r) { return r.json(); })
+      .then(function (d) { d.channels = d.channels || []; d.posts = d.posts || []; FEED = d; return d; })
+      .catch(function () { return null; });
+    go.then(function (f) {
+      var el = document.getElementById('chNews');
+      if (!el || !f) return;
+      var ch = (f.channels || []).filter(function (c) { return c.id === 'chcopsp'; })[0] || {};
+      var ps = (f.posts || []).filter(function (p) { return p.channel === 'chcopsp' && (p.text || p.image); })
+        .sort(function (x, y) { return String(y.at).localeCompare(String(x.at)); }).slice(0, 3);
+      if (!ps.length) { el.innerHTML = ''; return; }
+      el.innerHTML = '<div class="tlgroup">آخر بوستات المتحدث الرسمي</div>' +
+        ps.map(function (p) {
+          return '<article class="tlcard" style="--c:' + esc(ch.color || '#8A5CC8') + '">' +
+            (p.image ? '<img loading="lazy" src="' + esc(p.thumb || p.image) + '" alt="">' : '') +
+            '<p>' + esc(String(p.text || '').slice(0, 110)) + '</p>' +
+            (p.url ? '<button class="tlfull" type="button" data-posturl="' + esc(p.url) + '">افتح البوست</button>' : '') +
+            '</article>';
+        }).join('');
+    });
+  }
+
   function render() {
     var counts = {};
     DATA.issues.forEach(function (i) { counts[i.section] = (counts[i.section] || 0) + 1; });
@@ -1262,7 +1290,8 @@
         if (DATA.sections[hi].id === HOURLY_SEC) { homeIssues.push({ id: 'hourly-empty', section: HOURLY_SEC, placeholder: true }); break; }
       }
     }
-    $('#cards').innerHTML = homeIssues.length ? homeIssues.map(card).join('') : emptyState();
+    $('#cards').innerHTML = (filter === 'church' ? '<div id="chNews" class="chnews"></div>' : '') + (homeIssues.length ? homeIssues.map(card).join('') : emptyState());
+    if (filter === 'church') chNewsPaint();
     $('#latestLabel').textContent = homeIssues.length ? (homeIssues[0].label || '') : '';
 
     var archSec = $('#archiveList').parentNode;
@@ -2218,7 +2247,7 @@
     var listEl = $('#tlList');
     listEl.innerHTML = html || ('<p class="empty">' + (tlDate ? 'مفيش بوستات في اليوم ده'
       : (tlFilter !== 'all' ? tlEmptyMsg(tlFilter) : 'مفيش بوستات')) + '</p>');
-    pgCards().then(function (cards) {
+    pgCards(tlFilter).then(function (cards) {
       if (!cards) return;
       Array.prototype.forEach.call(listEl.querySelectorAll('.pginbrief'), function (n) { n.parentNode.removeChild(n); });
       var emp = listEl.querySelector('.empty');
@@ -2687,9 +2716,18 @@
       ? '<a class="pgcard" href="' + esc(href) + '" target="_blank" rel="noopener">' + inner + '</a>'
       : '<div class="pgcard">' + inner + '</div>';
   }
-  function pgCards() {
+  function pgMatch(p, ch) {
+    if (!ch) return true;
+    var pn = String(p.page || '').toLowerCase().trim();
+    if (!pn) return false;
+    var nm = String(ch.name || '').toLowerCase(), hd = String(ch.handle || '').toLowerCase();
+    return (nm && (nm.indexOf(pn) >= 0 || pn.indexOf(nm) >= 0)) || (hd && hd.indexOf(pn) >= 0);
+  }
+  function pgCards(chFilter) {
     return pgLoad(false).then(function (list) {
-      return list.map(function (p) { return '<div class="pginbrief">' + pgCard(p) + '</div>'; }).join('');
+      var ch = chFilter && chFilter !== 'all' && chFilter.indexOf('g:') !== 0 ? chOf(chFilter) : null;
+      var keep = ch ? list.filter(function (p) { return pgMatch(p, ch); }) : (chFilter && chFilter !== 'all' ? [] : list);
+      return keep.map(function (p) { return '<div class="pginbrief">' + pgCard(p) + '</div>'; }).join('');
     });
   }
   window.__pgFeed = function () { return pgLoad(true); };
@@ -3144,7 +3182,12 @@
     return f;
   }
   function addFb(src, rawUrl) {
-    var url = /^https?:/.test(String(rawUrl || '')) ? String(rawUrl).trim() : 'https://www.facebook.com/' + src.handle;
+    var raw = String(rawUrl || '').trim();
+    if (!/^https?:\/\//i.test(raw)) {
+      res.innerHTML = '<div class="smsg">ده اسم صفحة مش لينك — الصق لينك الصفحة كامل زي https://www.facebook.com/اسم-الصفحة عشان أقدر أسجّلها وأجيب بوستاتها.</div>';
+      return;
+    }
+    var url = raw;
     var f = addSrc({ kind: 'facebook', handle: src.handle, name: src.name });
     var l = custList(), c = l.filter(function (x) { return x.id === f.id; })[0];
     if (c) { c.pending = true; c.url = url; c.addedAt = Date.now(); custSave(l); }
@@ -3229,7 +3272,7 @@
     }
     if (/youtu/.test(q)) { return msg('يوتيوب: الصق لينك قناة أو فيديو، البحث بالاسم مش شغال من المتصفح.'); }
     if (src === 'youtube') return msg('يوتيوب: الصق لينك قناة أو فيديو، البحث بالاسم مش شغال من المتصفح.');
-    if (src === 'facebook') return msg('فيسبوك: البحث بيشتغل جوّا الصفحات المتجمّعة بس. لو الصفحة مش موجودة الصق لينكها.');
+    if (src === 'facebook') return msg('ده اسم مش لينك — الصق لينك الصفحة كامل زي https://www.facebook.com/اسم-الصفحة عشان أقدر أسجّلها وأجيب بوستاتها. (البحث في فيسبوك بيشتغل جوّا الصفحات المتجمّعة بس.)');
     var name = q.replace(/^@/, '');
     msg('بدوّر…');
     var jobs = [];
@@ -3445,7 +3488,7 @@
       location.reload();
     });
     window.addEventListener('load', function () {
-      navigator.serviceWorker.register('sw.js?v=261').then(function (reg) {
+      navigator.serviceWorker.register('sw.js?v=262').then(function (reg) {
         swReg = reg;
         if (reg.waiting && navigator.serviceWorker.controller) { $('#updateBar').hidden = false; }
         reg.addEventListener('updatefound', function () {
