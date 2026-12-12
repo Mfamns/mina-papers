@@ -3,6 +3,14 @@
  "generatedAt": "2026-12-11T04:59:11.302971+02:00",
  "channels": [
   {
+   "id": "chcopsp",
+   "name": "المتحدث باسم الكنيسة القبطية الأرثوذكسية",
+   "handle": "https://www.facebook.com/CopticSP",
+   "color": "#B8832F",
+   "kind": "facebook",
+   "lastAt": "2026-12-11T14:02:00+02:00"
+  },
+  {
    "id": "ch922084",
    "name": "Egyinofficial",
    "handle": "https://www.facebook.com/egyinofficial",
@@ -37,14 +45,6 @@
    "name": "مركز وسائل الإيضاح كنيسة مقر الأنبا بولا الغردقه",
    "handle": "https://www.facebook.com/profile.php?id=100093601747663",
    "color": "#9BB07A"
-  },
-  {
-   "id": "chcopsp",
-   "name": "المتحدث باسم الكنيسة القبطية الأرثوذكسية",
-   "handle": "https://www.facebook.com/CopticSP",
-   "color": "#B8832F",
-   "kind": "facebook",
-   "lastAt": "2026-12-11T14:02:00+02:00"
   },
   {
    "id": "chmanno",
