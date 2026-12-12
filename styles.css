@@ -1297,3 +1297,6 @@ body.fs-on .rfab{display:none}
 .tabbar .tab { flex: 1 1 0; min-width: 0; padding: 0 2px; }
 .tabbar .tab span { font-size: 10.5px; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
 .tabbar .tab i { font-size: 18px; }
+
+.libcount { text-align: center; color: #9c9384; font-size: 13px; margin: 18px 0 34px; }
+.libcount.warn { color: #d8a13a; font-weight: 700; }

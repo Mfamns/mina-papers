@@ -2583,8 +2583,18 @@
     if (!host) return;
     host.innerHTML = '<p class="libempty">بيحمّل المكتبة…</p>';
     libLoad(true).then(function (list) {
-      if (!list.length) { host.innerHTML = '<p class="libempty">مكتبتك فاضية — أول كتاب ينزل هيظهر هنا.</p>'; return; }
+      var cnt = document.getElementById('libCount');
+      if (!list.length) { host.innerHTML = '<p class="libempty">مكتبتك فاضية — أول كتاب ينزل هيظهر هنا.</p>'; if (cnt) cnt.textContent = ''; return; }
       host.innerHTML = list.map(libRow).join('');
+      if (cnt) {
+        var tot = 0, sz = 0;
+        list.forEach(function (b) { if (b.bytes) { tot += b.bytes; sz++; } });
+        var mbv = tot / 1048576;
+        var num = mbv >= 100 ? Math.round(mbv) : Math.round(mbv * 10) / 10;
+        var A='٠١٢٣٤٥٦٧٨٩'; var fa=function(v){return String(v).replace(/[0-9]/g,function(d){return A[+d];});};
+        cnt.textContent = fa(list.length) + ' كتاب · ' + fa(num) + ' ميجا';
+        cnt.classList.toggle('warn', mbv >= 400);
+      }
     });
   }
   function libOpen() {
@@ -3435,7 +3445,7 @@
       location.reload();
     });
     window.addEventListener('load', function () {
-      navigator.serviceWorker.register('sw.js?v=255').then(function (reg) {
+      navigator.serviceWorker.register('sw.js?v=256').then(function (reg) {
         swReg = reg;
         if (reg.waiting && navigator.serviceWorker.controller) { $('#updateBar').hidden = false; }
         reg.addEventListener('updatefound', function () {
