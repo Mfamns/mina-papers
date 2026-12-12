@@ -1,0 +1,27 @@
+# ملف إعداد النشر: الملفات دي بتفضل في الريبو زي ما هي، بس مش بتتنشر على الموقع
+# (نسخ قديمة مستبدلة، مش مربوطة بأي حاجة في التطبيق) — عشان حجم الموقع يفضل تحت حد جيت هاب ١ جيجا
+exclude:
+  - spiritual-2026-12-13-v2.pdf
+  - spiritual-2026-12-14-v3.pdf
+  - spiritual-2026-12-14-v3.mp3
+  - spiritual-2026-12-14-v2.pdf
+  - science-2026-12-08.pdf
+  - spiritual-2026-12-11-v2.pdf
+  - spiritual-2026-12-14-v4.pdf
+  - spiritual-2026-12-14.pdf
+  - spiritual-2026-12-12-v2.pdf
+  - science-2026-12-11.pdf
+  - spiritual-2026-12-12.pdf
+  - spiritual-2026-12-14-v2.mp3
+  - spiritual-2026-12-13.pdf
+  - science-2026-12-11-v2.mp3
+  - daily-2026-12-10.pdf
+  - tech-2026-12-11.mp3
+  - economy-2026-12-11.mp3
+  - science-2026-12-10.mp3
+  - hymn-2026-12-13.mp3
+  - daily-2026-12-10.mp3
+  - daily-2026-12-11.mp3
+  - church-2026-12-11.mp3
+  - culture-2026-12-10.pdf
+  - culture-2026-12-09.pdf
