@@ -119,6 +119,15 @@
  ],
  "issues": [
   {
+   "id": "church-2026-12-12",
+   "section": "church",
+   "date": "2026-12-12",
+   "label": "السبت ١٢ ديسمبر ٢٠٢٦",
+   "title": "العدد الخامس",
+   "pdf": "church-2026-12-12.pdf",
+   "pages": 8
+  },
+  {
    "id": "economy-2026-12-12",
    "section": "economy",
    "date": "2026-12-12",
