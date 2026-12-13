@@ -2218,6 +2218,7 @@
       var d = new Date(p.at);
       if (d.getTime() < cutoff) return false;
       if (tlDate && String(p.at).slice(0, 10) !== tlDate) return false;
+      if (pgQuery.trim() && !postHit(p, pgQuery.trim())) return false;
       return true;
     }).sort(function (x, y) { return String(y.at).localeCompare(String(x.at)); });
     var mid = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
@@ -2245,14 +2246,27 @@
       }).join('');
     }
     var listEl = $('#tlList');
-    listEl.innerHTML = html || ('<p class="empty">' + (tlDate ? 'مفيش بوستات في اليوم ده'
+    listEl.innerHTML = html || ('<p class="empty">' + (pgQuery.trim() ? 'مفيش بوستات مطابقة للبحث'
+      : tlDate ? 'مفيش بوستات في اليوم ده'
       : (tlFilter !== 'all' ? tlEmptyMsg(tlFilter) : 'مفيش بوستات')) + '</p>');
     pgCards(tlFilter).then(function (cards) {
-      if (!cards) return;
       Array.prototype.forEach.call(listEl.querySelectorAll('.pginbrief'), function (n) { n.parentNode.removeChild(n); });
-      var emp = listEl.querySelector('.empty');
-      if (emp) emp.parentNode.removeChild(emp);
-      listEl.insertAdjacentHTML('afterbegin', cards);
+      if (cards) {
+        var emp = listEl.querySelector('.empty');
+        if (emp) emp.parentNode.removeChild(emp);
+        listEl.insertAdjacentHTML('afterbegin', cards);
+      }
+      var resEl = document.getElementById('pgQRes');
+      if (resEl) {
+        var q0 = pgQuery.trim();
+        resEl.hidden = !q0;
+        if (q0) {
+          var n0 = (pgHits || 0) + (posts.length || 0);
+          resEl.innerHTML = n0
+            ? '<b>' + ar(n0) + '</b> نتيجة عن «' + esc(q0) + '» — ' + ar(pgHits || 0) + ' في الصفحات المسحوبة و' + ar(posts.length || 0) + ' في بوستات المصادر'
+            : 'مفيش نتايج عن «' + esc(q0) + '» في المحتوى المسحوب';
+        }
+      }
     });
     var at = tgAt(), last = 0;
     for (var k in at) last = Math.max(last, at[k] || 0);
@@ -2261,6 +2275,20 @@
   }
   function tlOpen() {
     $('#tlView').hidden = false;
+    var qi = document.getElementById('pgQ'), qc = document.getElementById('pgQClear');
+    if (qi && !qi.__w) {
+      qi.__w = 1;
+      var deb = null;
+      qi.addEventListener('input', function () {
+        pgQuery = qi.value || '';
+        if (qc) qc.hidden = !pgQuery;
+        clearTimeout(deb);
+        deb = setTimeout(function () { if (FEED) tlPaint(); }, 180);
+      });
+      if (qc) qc.addEventListener('click', function () {
+        qi.value = ''; pgQuery = ''; qc.hidden = true; if (FEED) tlPaint();
+      });
+    }
     churchSrcLoad().then(function () { paintSrcStrip(); if (FEED) tlPaint(); });
     if (FEED) { tlPaint(); return; }
     fetch('feed.json?v=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (d) {
@@ -2678,6 +2706,25 @@
 
   /* ---------- «أخبار الصفحات»: كروت من data/pages-feed.json ---------- */
   var PGFEED = 'data/pages-feed.json', PG_CACHE = null, PG_AT = 0;
+  var pgQuery = '', pgHits = null;
+  /* تطبيع للبحث والمطابقة: همزات/تاء مربوطة/تشكيل/علامات — عشان «الايبارشية» تلاقي «الإيبارشية» */
+  function pgNorm(s) {
+    return String(s || '').toLowerCase()
+      .replace(/[\u064B-\u0655\u0670\u06D6-\u06ED]/g, '')
+      .replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').replace(/ؤ/g, 'و').replace(/ئ/g, 'ي')
+      .replace(/[^\w\u0600-\u06FF]+/g, ' ').trim();
+  }
+  function pgHit(p, q) {
+    if (!q) return true;
+    var hay = pgNorm([p.page, p.text, p.caption, p.hashtag, p.link].join(' '));
+    return q.split(/\s+/).every(function (w) { return w && hay.indexOf(w) >= 0; });
+  }
+  function postHit(p, q) {
+    if (!q) return true;
+    var ch = (FEED && FEED.channels || []).filter(function (c) { return c.id === p.channel; })[0] || {};
+    var hay = pgNorm([p.text, p.caption, p.hashtag, ch.name, ch.handle].join(' '));
+    return q.split(/\s+/).every(function (w) { return w && hay.indexOf(w) >= 0; });
+  }
   function pgTime(ts) {
     if (!ts) return '';
     var d = new Date(ts);
@@ -2716,15 +2763,28 @@
       ? '<a class="pgcard" href="' + esc(href) + '" target="_blank" rel="noopener">' + inner + '</a>'
       : '<div class="pgcard">' + inner + '</div>';
   }
+  /* المطابقة بالظبط: اسم الصفحة = اسم القناة، أو = مسار اللينك، أو اسم القناة بيبدأ باسم الصفحة.
+     (قبل كده كان أي «جوه بعض» — وده اللي كان بيسرّب كروت صفحة تانية.) */
   function pgMatch(p, ch) {
     if (!ch) return true;
-    var pn = String(p.page || '').toLowerCase().trim();
+    var pn = pgNorm(p.page);
     if (!pn) return false;
-    var nm = String(ch.name || '').toLowerCase(), hd = String(ch.handle || '').toLowerCase();
-    return (nm && (nm.indexOf(pn) >= 0 || pn.indexOf(nm) >= 0)) || (hd && hd.indexOf(pn) >= 0);
+    var nm = pgNorm(ch.name), hd = pgNorm(fbHandle(ch.handle));
+    if (nm && nm === pn) return true;
+    if (hd && hd === pn) return true;
+    if (hd && hd.split(' ').indexOf(pn) >= 0) return true;
+    if (nm && pn.length >= 4 && nm.indexOf(pn) === 0) return true;
+    return false;
   }
   function pgCards(chFilter) {
     return pgLoad(false).then(function (list) {
+      var q = pgQuery.trim();
+      if (q) {                                   /* البحث بيدوّر في كل الصفحات المسحوبة، مش في المصدر المختار بس */
+        var hits = list.filter(function (p) { return pgHit(p, q); });
+        pgHits = hits.length;
+        return hits.map(function (p) { return '<div class="pginbrief">' + pgCard(p) + '</div>'; }).join('');
+      }
+      pgHits = null;
       var ch = chFilter && chFilter !== 'all' && chFilter.indexOf('g:') !== 0 ? chOf(chFilter) : null;
       var keep = ch ? list.filter(function (p) { return pgMatch(p, ch); }) : (chFilter && chFilter !== 'all' ? [] : list);
       return keep.map(function (p) { return '<div class="pginbrief">' + pgCard(p) + '</div>'; }).join('');
@@ -3488,7 +3548,7 @@
       location.reload();
     });
     window.addEventListener('load', function () {
-      navigator.serviceWorker.register('sw.js?v=272').then(function (reg) {
+      navigator.serviceWorker.register('sw.js?v=273').then(function (reg) {
         swReg = reg;
         if (reg.waiting && navigator.serviceWorker.controller) { $('#updateBar').hidden = false; }
         reg.addEventListener('updatefound', function () {

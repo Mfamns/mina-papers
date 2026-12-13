@@ -12,13 +12,13 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="جرايد مينا">
-<link rel="manifest" href="manifest.webmanifest?v272">
+<link rel="manifest" href="manifest.webmanifest?v273">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v272">
+<link rel="stylesheet" href="styles.css?v273">
 </head>
 <body>
 <header class="top">
@@ -76,7 +76,7 @@
   <span id="updated"></span>
   <span class="dotsep">·</span>
   <span id="netState">متصل</span>
-  <span class="ver" id="verStamp">نسخة 272</span>
+  <span class="ver" id="verStamp">نسخة 273</span>
   <button id="refreshBtn" class="refresh" type="button">تحديث</button>
   <span id="grSpin" class="grspin" hidden aria-hidden="true"></span>
 </footer>
@@ -189,6 +189,11 @@
     <span id="tlAddMsg" class="tladdmsg"></span></div>
   <div id="tlAddBox" class="tladdbox" hidden><input id="tlAddInput" type="text" placeholder="t.me/name أو @name" inputmode="text"><button id="tlAddGo" type="button">أضف</button></div>
   <div class="tldaterow"><input id="tlDate" type="date"><button id="tlDateClear" type="button">كل الأيام</button></div>
+  <div class="tldaterow tlsearchrow">
+    <input id="pgQ" type="search" placeholder="ابحث في الصفحات المسحوبة" autocomplete="off" enterkeyhint="search">
+    <button id="pgQClear" type="button" hidden>✕ مسح</button>
+  </div>
+  <div class="tlqres" id="pgQRes" hidden></div>
   <div class="tlchips" id="tlChips"></div>
   <div class="tlsrcupd" id="tlSrcUpd" hidden></div>
   <div id="tlSrcStrip" class="tlsrcstrip" hidden></div>
@@ -213,8 +218,8 @@
   <button id="tabVg" class="tab" type="button"><i>&#9654;</i><em class="nbadge" id="tabVgBadge" hidden></em><span>موجز الأخبار</span></button>
   <button id="tabLib" class="tab" type="button"><i>&#128218;</i><span>مكتبتي</span></button>
 </nav>
-<script src="pdf.min.js?v272"></script>
-<script src="sync.js?v272"></script>
-<script src="app.js?v272"></script>
+<script src="pdf.min.js?v273"></script>
+<script src="sync.js?v273"></script>
+<script src="app.js?v273"></script>
 </body>
 </html>
