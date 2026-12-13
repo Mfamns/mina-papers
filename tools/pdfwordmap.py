@@ -30,7 +30,15 @@ def letters(s):
 
 def page_stream(p, tol=8.0):
     lines = []
-    for it in sorted(p['items'], key=lambda i: -i['y']):
+    seen = set()                      # بعض الـPDF بيرسم الحرف مرتين في نفس المكان (تغميق وهمي)
+    items = []
+    for it in p['items']:
+        k = (round(it['x'], 1), round(it['y'], 1), it['s'])
+        if k in seen:
+            continue
+        seen.add(k)
+        items.append(it)
+    for it in sorted(items, key=lambda i: -i['y']):
         if lines and abs(lines[-1][0] - it['y']) < tol:
             lines[-1][1].append(it)
         else:
