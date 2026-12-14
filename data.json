@@ -3,7 +3,7 @@
   "name": "جرايد مينا",
   "tagline": "كل أعدادك اليومية في مكان واحد"
  },
- "updated": "2026-12-14 ٥:٣٧ م",
+ "updated": "2026-12-14 ٥:٤٧ م",
  "updatedLabel": "١٤ ديسمبر ٢٠٢٦ · ٨:٥٤ ص",
  "sections": [
   {
@@ -118,6 +118,16 @@
   }
  ],
  "issues": [
+  {
+   "id": "spiritual-2026-12-17",
+   "section": "spiritual",
+   "date": "2026-12-17",
+   "label": "الخميس ١٧ ديسمبر ٢٠٢٦",
+   "title": "العدد العاشر",
+   "pdf": "spiritual-2026-12-17.pdf",
+   "pages": 25,
+   "sync": "spiritual-2026-12-17"
+  },
   {
    "id": "culture-2026-12-14",
    "section": "culture",
