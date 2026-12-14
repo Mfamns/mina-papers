@@ -721,8 +721,17 @@
   function tocGo(page, t) {
     pdfHold = Date.now() + 9000;
     var e = tocEls(); if (e.sheet) e.sheet.hidden = true;
-    if (mode === 'pdf') { showPdfPage(pdfPageOf(page)); if (audio && t > 0 && pdfTimes()) { var pt = pdfTimeForPage(page); if (pt > 0) audio.currentTime = pt + 0.05; } return; }
-    if (audio && t > 0) { audio.currentTime = t + 0.05; }
+    /* العنوان بيودّي لمكانه بالظبط: وقت العنوان نفسه لو موجود، وإلا أول الكلمة في الصفحة */
+    if (mode === 'pdf') {
+      showPdfPage(pdfPageOf(page));
+      if (audio) {
+        var pt = t > 0 ? t : pdfTimeForPage(page);
+        if (pt > 0) { try { audio.currentTime = pt + 0.05; } catch (er) {} }
+        if (audio.paused) play();
+      }
+      return;
+    }
+    if (audio && t > 0) { audio.currentTime = t + 0.05; if (audio.paused) play(); }
     renderPage(page);
   }
 
@@ -1174,7 +1183,7 @@
     if (!d0) return Promise.resolve(d0);
     if (!issuePages || (d0.pages && d0.pages.length === issuePages)) return Promise.resolve(d0);
     if (!opt.sync) return Promise.resolve(repageDoc(d0, issuePages));
-    return fetch('sync/' + opt.sync + '.json?v=276')
+    return fetch('sync/' + opt.sync + '.json?v=277')
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (sd) {
         if (sd && sd.pages && sd.pages.length === issuePages) return alignBySync(d0, sd);
@@ -2170,7 +2179,7 @@
   }
   function applySyncSecs(opt) {
     var id = opt.id;
-    fetch('sync/' + opt.sync + '.json?v=276')
+    fetch('sync/' + opt.sync + '.json?v=277')
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (sd) {
         if (!sd || !sd.sections || !sd.sections.length) return;
@@ -2449,7 +2458,7 @@
     var secsEl = box.querySelector('#rSecs');
     secsEl.hidden = false;
     if (modeBtn) modeBtn.hidden = false;
-    fetch('sync/' + opt.sync + '.json?v=276')
+    fetch('sync/' + opt.sync + '.json?v=277')
       .then(function (r) { if (!r.ok) throw new Error('no sync'); return r.json(); })
       .then(function (d) {
         d.pdf = opt.pdf || '';
