@@ -3,7 +3,7 @@
   "name": "جرايد مينا",
   "tagline": "كل أعدادك اليومية في مكان واحد"
  },
- "updated": "2026-12-14 ٥:٢٩ م",
+ "updated": "2026-12-14 ٥:٣٢ م",
  "updatedLabel": "١٤ ديسمبر ٢٠٢٦ · ٨:٥٤ ص",
  "sections": [
   {
@@ -118,6 +118,16 @@
   }
  ],
  "issues": [
+  {
+   "id": "spiritual-2026-12-16",
+   "section": "spiritual",
+   "date": "2026-12-16",
+   "label": "الأربعاء ١٦ ديسمبر ٢٠٢٦",
+   "title": "العدد التاسع",
+   "pdf": "spiritual-2026-12-16.pdf",
+   "pages": 23,
+   "sync": "spiritual-2026-12-16"
+  },
   {
    "id": "hourly-2026-12-14-1730",
    "section": "hourly",
