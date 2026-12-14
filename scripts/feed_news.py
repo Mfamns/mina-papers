@@ -14,7 +14,7 @@ FEED = os.environ.get('FEED_FILE') or os.path.join(ROOT, 'feed.json')
 UA = 'Mozilla/5.0 (compatible; MinaPapersFeed/1.0)'
 TZ = datetime.timezone(datetime.timedelta(hours=2))
 KEEP_POSTS = 250   # حد أقصى لعدد البوستات في feed.json (حجم الملف)
-SNIP = 200
+SNIP = 140
 
 # القناة -> (id في feed.json، الاسم، الرابط، مصادر RSS)
 SOURCES = [
@@ -141,6 +141,11 @@ def main():
         if newest:
             ch['lastAt'] = newest.isoformat()
     feed['posts'] = sorted(posts, key=lambda p: p.get('at') or '', reverse=True)[:KEEP_POSTS]
+    for p in feed['posts']:
+        parts = (p.get('text') or '').split('\n\n')
+        if len(parts) >= 3 and len(parts[1]) > 140:
+            parts[1] = parts[1][:140].rstrip() + '…'
+            p['text'] = '\n\n'.join(parts)
     now = datetime.datetime.now(TZ)
     feed['updatedLabel'] = now.strftime('%-d/%m/%Y · %-I:%M %p').replace('AM', 'ص').replace('PM', 'م')
     feed['generatedAt'] = now.isoformat()
