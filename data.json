@@ -3,7 +3,7 @@
   "name": "جرايد مينا",
   "tagline": "كل أعدادك اليومية في مكان واحد"
  },
- "updated": "2026-12-14 ١٠:٢٨ ص",
+ "updated": "2026-12-14 ٥:٢٤ م",
  "updatedLabel": "١٤ ديسمبر ٢٠٢٦ · ٨:٥٤ ص",
  "sections": [
   {
@@ -118,6 +118,17 @@
   }
  ],
  "issues": [
+  {
+   "id": "church-2026-12-14",
+   "section": "church",
+   "date": "2026-12-14",
+   "label": "الاثنين ١٤ ديسمبر ٢٠٢٦",
+   "title": "العدد السابع",
+   "pdf": "church-2026-12-14.pdf",
+   "pages": 8,
+   "audio": "church-2026-12-14.mp3",
+   "sync": "church-2026-12-14"
+  },
   {
    "id": "church-2026-12-13",
    "section": "church",
