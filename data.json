@@ -3,7 +3,7 @@
   "name": "جرايد مينا",
   "tagline": "كل أعدادك اليومية في مكان واحد"
  },
- "updated": "2026-12-14 ٦:٣٤ م",
+ "updated": "2026-12-14 ٦:٤١ م",
  "updatedLabel": "١٤ ديسمبر ٢٠٢٦ · ٨:٥٤ ص",
  "sections": [
   {
@@ -118,6 +118,24 @@
   }
  ],
  "issues": [
+  {
+   "id": "science-2026-12-14",
+   "section": "science",
+   "date": "2026-12-14",
+   "label": "الاثنين ١٤ ديسمبر ٢٠٢٦",
+   "title": "العدد السابع",
+   "pdf": "science-2026-12-14.pdf",
+   "pages": 7
+  },
+  {
+   "id": "science-2026-12-13",
+   "section": "science",
+   "date": "2026-12-13",
+   "label": "الأحد ١٣ ديسمبر ٢٠٢٦",
+   "title": "العدد السادس",
+   "pdf": "science-2026-12-13.pdf",
+   "pages": 7
+  },
   {
    "id": "spiritual-2026-12-18",
    "section": "spiritual",
