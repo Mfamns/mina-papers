@@ -13,7 +13,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FEED = os.environ.get('FEED_FILE') or os.path.join(ROOT, 'feed.json')
 UA = 'Mozilla/5.0 (compatible; MinaPapersFeed/1.0)'
 TZ = datetime.timezone(datetime.timedelta(hours=2))
-KEEP_DAYS = 30
+KEEP_POSTS = 250   # حد أقصى لعدد البوستات في feed.json (حجم الملف)
+SNIP = 200
 
 # القناة -> (id في feed.json، الاسم، الرابط، مصادر RSS)
 SOURCES = [
@@ -121,7 +122,7 @@ def main():
                 stamp = it['at'].strftime('%Y-%m-%d %H:%M')
                 text = it['title']
                 if it['desc'] and it['desc'] != it['title']:
-                    text += '\n\n' + it['desc'][:400]
+                    text += '\n\n' + it['desc'][:SNIP]
                 text += '\n\nالمصدر: %s · %s' % (name, stamp)
                 posts.append({
                     'id': 'nw' + hashlib.md5(it['link'].encode()).hexdigest()[:12],
@@ -139,16 +140,14 @@ def main():
                     newest = it['at']
         if newest:
             ch['lastAt'] = newest.isoformat()
-    cut = (datetime.datetime.now(TZ) - datetime.timedelta(days=KEEP_DAYS)).isoformat()
-    feed['posts'] = [p for p in posts if (p.get('at') or '') >= cut]
-    feed['posts'].sort(key=lambda p: p.get('at') or '', reverse=True)
+    feed['posts'] = sorted(posts, key=lambda p: p.get('at') or '', reverse=True)[:KEEP_POSTS]
     now = datetime.datetime.now(TZ)
     feed['updatedLabel'] = now.strftime('%-d/%m/%Y · %-I:%M %p').replace('AM', 'ص').replace('PM', 'م')
     feed['generatedAt'] = now.isoformat()
     feed['fullUpdatedAt'] = now.astimezone(datetime.timezone.utc).isoformat()
     print('اتضاف', added, 'بوست — الاجمالي', len(feed['posts']))
     if not dry:
-        json.dump(feed, open(FEED, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+        json.dump(feed, open(FEED, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
     return 0
 
 
