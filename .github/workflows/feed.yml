@@ -2,8 +2,7 @@ name: تحديث الموجز (فيسبوك + تيليجرام)
 
 on:
   schedule:
-    - cron: '*/5 * * * *'   # كل ٥ دقايق
-    - cron: '2,12,22,32,42,52 * * * *'
+    - cron: '*/30 * * * *'   # كل ٣٠ دقيقة
   workflow_dispatch:
 
 permissions:
@@ -21,6 +20,9 @@ jobs:
 
       - name: تجهيز ffmpeg
         run: which ffmpeg || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
+
+      - name: أخبار المواقع (RSS) → feed.json
+        run: python3 scripts/feed_news.py
 
       - name: تحويل مخرجات متابع الصفحات لـ feed.json
         run: python3 scripts/ingest_pages.py
