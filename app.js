@@ -2289,6 +2289,54 @@
     $('#tlUpd').textContent = (FEED.updatedLabel ? 'آخر تحديث ' + FEED.updatedLabel : '') +
       (last ? ' · قنواتي: ' + hhmm(new Date(last)) : '');
   }
+  /* دفعات وكيل الأخبار: docs/feed/inbox/index.json → ملفات فيها صفحات وبوستات */
+  function inboxLoad() {
+    return fetch('docs/feed/inbox/index.json?v=' + Date.now(), { cache: 'no-store' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (ix) {
+        var files = (ix && ix.files) || [];
+        if (!files.length) return null;
+        return Promise.all(files.slice(-4).map(function (f) {
+          return fetch('docs/feed/inbox/' + f + '?v=' + Date.now(), { cache: 'no-store' })
+            .then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
+        }));
+      })
+      .then(function (batches) {
+        if (!batches || !batches.length) return null;
+        var chans = [], posts = [], newest = '';
+        batches.forEach(function (b) {
+          if (!b || !b.pages) return;
+          b.pages.forEach(function (pg) {
+            chans.push({ id: pg.id, name: pg.name, handle: pg.handle, kind: '' });
+            (pg.posts || []).forEach(function (p) {
+              posts.push({ id: p.id, at: p.at, text: p.text, url: p.url, image: p.image, channel: pg.id });
+              if (String(p.at || '') > newest) newest = String(p.at || '');
+            });
+          });
+        });
+        return posts.length ? { channels: chans, posts: posts, newest: newest } : null;
+      })
+      .catch(function () { return null; });
+  }
+  function inboxMerge(extra) {
+    if (!extra || !FEED) return false;
+    var have = {};
+    (FEED.posts || []).forEach(function (p) { have[p.id] = 1; });
+    var added = 0;
+    extra.posts.forEach(function (p) { if (!have[p.id]) { FEED.posts.push(p); added++; } });
+    extra.channels.forEach(function (c) {
+      if (!FEED.channels.some(function (x) { return x.id === c.id; })) FEED.channels.push(c);
+    });
+    if (added && extra.newest) {
+      var d0 = new Date(extra.newest);
+      if (!isNaN(d0.getTime())) {
+        var hh = d0.getHours(), mm = d0.getMinutes(), ap = hh < 12 ? 'ص' : 'م', h12 = hh % 12 || 12;
+        FEED.updatedLabel = ar(d0.getDate()) + '/' + ar(d0.getMonth() + 1) + '/' + ar(d0.getFullYear()) + ' · ' + ar(h12) + ':' + (mm < 10 ? '٠' + ar(mm) : ar(mm)) + ' ' + ap;
+      }
+    }
+    return added > 0;
+  }
+
   function tlOpen() {
     $('#tlView').hidden = false;
     var qi = document.getElementById('pgQ'), qc = document.getElementById('pgQClear');
@@ -2306,12 +2354,14 @@
       });
     }
     churchSrcLoad().then(function () { paintSrcStrip(); if (FEED) tlPaint(); });
+    inboxLoad().then(function (extra) { if (inboxMerge(extra) && FEED) tlPaint(); });
     if (FEED) { tlPaint(); return; }
     fetch('feed.json?v=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (d) {
       FEED = d; FEED.channels = FEED.channels || []; FEED.posts = FEED.posts || [];
       var stored = tgPosts();
       if (stored.length) FEED.posts = FEED.posts.concat(stored);
       tlPaint();
+      inboxLoad().then(function (extra) { if (inboxMerge(extra)) tlPaint(); });
     }).catch(function () { $('#tlList').innerHTML = '<p class="empty">مفيش فيد لسه</p>'; });
   }
   var CURPOST = null, LASTFILE = null;
@@ -3571,7 +3621,7 @@
       location.reload();
     });
     window.addEventListener('load', function () {
-      navigator.serviceWorker.register('sw.js?v=290').then(function (reg) {
+      navigator.serviceWorker.register('sw.js?v=291').then(function (reg) {
         swReg = reg;
         if (reg.waiting && navigator.serviceWorker.controller) { $('#updateBar').hidden = false; }
         reg.addEventListener('updatefound', function () {
