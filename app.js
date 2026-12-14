@@ -154,7 +154,18 @@
   }
 
   function mergeHourly(list) {
-    DATA.issues = (DATA.issues || []).filter(function (i) { return i.section !== HOURLY_SEC; }).concat(list || []);
+    /* ضم مش تدمير: أعداد الساعة اللي في data.json تفضل، وفهرس docs/hourly يزوّد اللي مش موجود بس */
+    var keep = [], seen = {};
+    (DATA.issues || []).forEach(function (i) {
+      if (i.section !== HOURLY_SEC) return;
+      if (!i.id || seen[i.id]) return;
+      seen[i.id] = 1; keep.push(i);
+    });
+    (list || []).forEach(function (e) {
+      if (!e || !e.id || seen[e.id]) return;
+      seen[e.id] = 1; keep.push(e);
+    });
+    DATA.issues = (DATA.issues || []).filter(function (i) { return i.section !== HOURLY_SEC; }).concat(keep);
     sortIssues();
   }
   function sortIssues() {
@@ -3634,7 +3645,7 @@
       location.reload();
     });
     window.addEventListener('load', function () {
-      navigator.serviceWorker.register('sw.js?v=296').then(function (reg) {
+      navigator.serviceWorker.register('sw.js?v=297').then(function (reg) {
         swReg = reg;
         if (reg.waiting && navigator.serviceWorker.controller) { $('#updateBar').hidden = false; }
         reg.addEventListener('updatefound', function () {
