@@ -48,7 +48,8 @@
     "primary": "#38B2C8",
     "accent": "#226E7C"
    },
-   "logo": "logo-tech.png"
+   "logo": "logo-tech.png",
+   "hidden": true
   },
   {
    "id": "economy",

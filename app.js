@@ -4,6 +4,8 @@
   var AR = ['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
   var $ = function (s) { return document.querySelector(s); };
   var ar = function (v) { return String(v).replace(/\d/g, function (d) { return AR[+d]; }); };
+  /* أرقام غربية للعدادات (٥ العربية بتتقري صفر) */
+  var num = function (v) { return String(v == null ? '' : v); };
   var esc = function (s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
@@ -1191,7 +1193,7 @@
     return '<button class="row" style="--c:' + esc(col(s)) + '" data-open="' + esc(issue.id) + '">' +
       '<span class="dot"></span>' +
       '<span class="row-main"><span class="row-title">' + esc(s.name) + (issue.title ? ' — ' + esc(issue.title) : '') + '</span>' +
-      '<span class="row-sub">' + esc(s.short) + (issue.pages ? '، ' + ar(issue.pages) + ' صفحة' : '') + (issue.audio ? '، 🎧' : '') + ((issue.tiktok || issue.video) ? '، 🎬' : '') + '</span></span>' +
+      '<span class="row-sub">' + esc(s.short) + (issue.pages ? '، ' + num(issue.pages) + ' صفحة' : '') + (issue.audio ? '، 🎧' : '') + ((issue.tiktok || issue.video) ? '، 🎬' : '') + '</span></span>' +
       (isNew(issue.id) ? '<span class="newbadge">جديد</span>' : '') +
       '<span class="row-go">اقرأ</span></button>';
   }
@@ -1238,13 +1240,14 @@
     var counts = {};
     DATA.issues.forEach(function (i) { counts[i.section] = (counts[i.section] || 0) + 1; });
 
-    var chips = ['<button class="chip' + (filter === 'all' ? ' on' : '') + '" data-f="all">الكل <b>' + ar(DATA.issues.length) + '</b></button>'];
+    var chips = ['<button class="chip' + (filter === 'all' ? ' on' : '') + '" data-f="all">الكل <b>' + num(DATA.issues.length) + '</b></button>'];
     DATA.sections.forEach(function (s) {
+      if (s.hidden) return;
       if (!counts[s.id] && DATA.issues.length && !s.alwaysShow) return;
       chips.push('<button class="chip' + (filter === s.id ? ' on' : '') + '" data-f="' + esc(s.id) + '" style="--c:' + esc(col(s)) + '">' +
-        esc(s.short) + ' <b>' + ar(counts[s.id] || 0) + '</b></button>');
+        esc(s.short) + ' <b>' + num(counts[s.id] || 0) + '</b></button>');
     });
-    chips.push('<button class="chip' + (filter === 'tiktok' ? ' on' : '') + '" data-f="tiktok" style="--c:#25F4EE">تيك توك <b>' + ar(9) + '</b></button>');
+    chips.push('<button class="chip' + (filter === 'tiktok' ? ' on' : '') + '" data-f="tiktok" style="--c:#25F4EE">تيك توك <b>' + num(9) + '</b></button>');
     $('#filters').innerHTML = chips.join('');
     $('#filters').style.display = DATA.issues.length ? '' : 'none';
 
@@ -2286,7 +2289,17 @@
     });
     var at = tgAt(), last = 0;
     for (var k in at) last = Math.max(last, at[k] || 0);
-    $('#tlUpd').textContent = (FEED.updatedLabel ? 'آخر تحديث ' + FEED.updatedLabel : '') +
+    var newestAt0 = '';
+    FEED.posts.forEach(function (p) { if (String(p.at || '') > newestAt0) newestAt0 = String(p.at || ''); });
+    var updLbl = FEED.updatedLabel || '';
+    if (newestAt0) {
+      var dn = new Date(newestAt0);
+      if (!isNaN(dn.getTime())) {
+        var hh0 = dn.getHours(), mm0 = dn.getMinutes(), ap0 = hh0 < 12 ? 'ص' : 'م', h12b = hh0 % 12 || 12;
+        updLbl = dn.getDate() + '/' + (dn.getMonth() + 1) + '/' + dn.getFullYear() + ' · ' + h12b + ':' + (mm0 < 10 ? '0' + mm0 : mm0) + ' ' + ap0;
+      }
+    }
+    $('#tlUpd').textContent = (updLbl ? 'آخر تحديث ' + updLbl : '') +
       (last ? ' · قنواتي: ' + hhmm(new Date(last)) : '');
   }
   /* دفعات وكيل الأخبار: docs/feed/inbox/index.json → ملفات فيها صفحات وبوستات */
@@ -3621,7 +3634,7 @@
       location.reload();
     });
     window.addEventListener('load', function () {
-      navigator.serviceWorker.register('sw.js?v=294').then(function (reg) {
+      navigator.serviceWorker.register('sw.js?v=295').then(function (reg) {
         swReg = reg;
         if (reg.waiting && navigator.serviceWorker.controller) { $('#updateBar').hidden = false; }
         reg.addEventListener('updatefound', function () {
