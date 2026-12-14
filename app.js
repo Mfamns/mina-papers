@@ -2263,7 +2263,6 @@
           '<p>' + esc((s0.name || '') + (it.title ? ' — ' + it.title : '')) + (it.pages ? ' · ' + ar(it.pages) + ' صفحة' : '') + '</p>' +
           '<button class="tlfull" type="button" data-openissue="' + esc(it.id) + '">افتح العدد</button></article>';
       }).join('');
-      listEl.insertAdjacentHTML('afterbegin', issHtml);
     }
     pgCards(tlFilter).then(function (cards) {
       Array.prototype.forEach.call(listEl.querySelectorAll('.pginbrief'), function (n) { n.parentNode.removeChild(n); });
@@ -2272,6 +2271,7 @@
         if (emp) emp.parentNode.removeChild(emp);
         listEl.insertAdjacentHTML('afterbegin', cards);
       }
+      if (stale && typeof issHtml === 'string' && issHtml) listEl.insertAdjacentHTML('afterbegin', issHtml);
       var resEl = document.getElementById('pgQRes');
       if (resEl) {
         var q0 = pgQuery.trim();
@@ -3571,7 +3571,7 @@
       location.reload();
     });
     window.addEventListener('load', function () {
-      navigator.serviceWorker.register('sw.js?v=288').then(function (reg) {
+      navigator.serviceWorker.register('sw.js?v=289').then(function (reg) {
         swReg = reg;
         if (reg.waiting && navigator.serviceWorker.controller) { $('#updateBar').hidden = false; }
         reg.addEventListener('updatefound', function () {
