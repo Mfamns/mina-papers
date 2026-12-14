@@ -3,7 +3,7 @@
   "name": "جرايد مينا",
   "tagline": "كل أعدادك اليومية في مكان واحد"
  },
- "updated": "2026-12-14 ٥:٣٢ م",
+ "updated": "2026-12-14 ٥:٣٧ م",
  "updatedLabel": "١٤ ديسمبر ٢٠٢٦ · ٨:٥٤ ص",
  "sections": [
   {
@@ -118,6 +118,15 @@
   }
  ],
  "issues": [
+  {
+   "id": "culture-2026-12-14",
+   "section": "culture",
+   "date": "2026-12-14",
+   "label": "الاثنين ١٤ ديسمبر ٢٠٢٦",
+   "title": "العدد السابع",
+   "pdf": "culture-2026-12-14.pdf",
+   "pages": 3
+  },
   {
    "id": "spiritual-2026-12-16",
    "section": "spiritual",
