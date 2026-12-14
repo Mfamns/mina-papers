@@ -3,7 +3,7 @@
   "name": "جرايد مينا",
   "tagline": "كل أعدادك اليومية في مكان واحد"
  },
- "updated": "2026-12-14 ٦:٢٠ م",
+ "updated": "2026-12-14 ٦:٣٤ م",
  "updatedLabel": "١٤ ديسمبر ٢٠٢٦ · ٨:٥٤ ص",
  "sections": [
   {
@@ -118,6 +118,17 @@
   }
  ],
  "issues": [
+  {
+   "id": "spiritual-2026-12-18",
+   "section": "spiritual",
+   "date": "2026-12-18",
+   "label": "الجمعة ١٨ ديسمبر ٢٠٢٦",
+   "title": "العدد الحادي عشر",
+   "pdf": "spiritual-2026-12-18.pdf",
+   "pages": 19,
+   "audio": "spiritual-2026-12-18.mp3",
+   "sync": "spiritual-2026-12-18"
+  },
   {
    "id": "hymn-2026-12-16",
    "section": "hymn",
