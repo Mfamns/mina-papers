@@ -1323,3 +1323,71 @@ body.fs-on .rfab{display:none}
 
 .libcount { text-align: center; color: #9c9384; font-size: 13px; margin: 18px 0 34px; }
 .libcount.warn { color: #d8a13a; font-weight: 700; }
+
+/* ===== الوضع الكنسي (نبيتي وذهبي + صلبان) ===== */
+body.th-church{
+  --bg:#2A0711; --panel:#390C18; --panel-2:#450F1E; --panel-3:#531327;
+  --gold:#E6C57E; --gold-2:#D3A960; --beige:#F7EBD7; --muted:#CBB198;
+  --line:rgba(230,197,126,.22); --line-2:rgba(230,197,126,.40);
+  --shadow:0 10px 30px rgba(18,0,5,.55);
+  background:
+    radial-gradient(900px 480px at 100% -8%, rgba(230,197,126,.15), transparent 62%),
+    radial-gradient(700px 420px at 0% 108%, rgba(230,197,126,.09), transparent 62%),
+    radial-gradient(1400px 900px at 50% 40%, rgba(230,197,126,.045), transparent 70%),
+    var(--bg);
+  color:var(--beige);
+}
+body.th-church .brand-txt h1{color:#FBF1DF}
+body.th-church .brand-txt p{color:#D9BE9F}
+body.th-church .mark{box-shadow:0 0 18px rgba(230,197,126,.34),0 4px 12px rgba(18,0,5,.6)}
+body.th-church .install{background:rgba(230,197,126,.06);border-color:var(--line-2);color:#F2DDB4}
+body.th-church .block-head h2{color:#FBF1DF}
+body.th-church .card{background:linear-gradient(165deg,#470F1F,#360B17);border-color:var(--line)}
+body.th-church .chip{background:#3B0D1A;border-color:var(--line)}
+body.th-church .chip.on{background:linear-gradient(180deg,rgba(230,197,126,.22),rgba(230,197,126,.06))}
+/* صليب ذهبي رفيع تحت الهيدر */
+body.th-church .top::after{
+  content:"";display:block;height:15px;margin:12px 0 0;opacity:.9;
+  background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 16'><path d='M0 8h82' stroke='%23E6C57E' stroke-opacity='.42' stroke-width='1'/><path d='M118 8h82' stroke='%23E6C57E' stroke-opacity='.42' stroke-width='1'/><path d='M100 1.5v13M94.5 6h11' stroke='%23E6C57E' stroke-opacity='.9' stroke-width='1.6' stroke-linecap='round'/></svg>") center/contain no-repeat;
+}
+/* صليب صغير قبل عنوان القسم */
+body.th-church .block-head h2{padding-inline-start:22px}
+body.th-church .block-head h2::before{
+  content:"";width:12px;height:17px;border-radius:0;background:none;
+  background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 17'><path d='M6 1.5v14M2 6h8' stroke='%23E6C57E' stroke-width='1.8' stroke-linecap='round'/></svg>") center/contain no-repeat;
+}
+/* صليب خفيف في ركن الكارت — بره مساحة النص */
+body.th-church .card::before{
+  content:"";position:absolute;inset-inline-end:10px;top:9px;width:16px;height:22px;pointer-events:none;opacity:.15;
+  background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 17'><path d='M6 1.5v14M2 6h8' stroke='%23E6C57E' stroke-width='1.6' stroke-linecap='round'/></svg>") center/contain no-repeat;
+}
+/* القارئ: نفس الثيم الكنسي على الوضع الغامق */
+body.th-church .reader.theme-dark{background:#2A0711}
+body.th-church .reader.theme-dark .rbar,body.th-church .reader.theme-dark .rsecs,body.th-church .reader.theme-dark .rfoot{
+  background:#33091A;border-color:rgba(230,197,126,.22)}
+body.th-church .reader.theme-dark .rp{color:#F5E8D3}
+body.th-church .reader.theme-dark .rh{color:#E6C57E}
+body.th-church .reader.theme-dark #rTitle{color:#FBF1DF}
+body.th-church .reader.theme-dark .w.cur{background:rgba(230,197,126,.26);color:#FFF9EC}
+body.th-church .reader.theme-dark .rchip{background:#3E0F1D;border-color:rgba(230,197,126,.24);color:#F0DCBC}
+body.th-church .reader.theme-dark .rchip.on{background:rgba(230,197,126,.24);border-color:var(--gold);color:#FFF7E6}
+body.th-church .reader.theme-dark .vbtn{background:#3E0F1D;border-color:rgba(230,197,126,.24);color:#F0DCBC}
+body.th-church .reader.theme-dark .rprog{background:rgba(230,197,126,.14)}
+/* زرار التبديل في الهيدر */
+.thbtn{display:inline-flex;align-items:center;gap:7px;font-weight:700}
+.thbtn i{width:10px;height:14px;display:inline-block;background:currentColor;
+  -webkit-mask:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 17'><path d='M6 1.5v14M2 6h8' stroke='black' stroke-width='1.8' stroke-linecap='round'/></svg>") center/contain no-repeat;
+  mask:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 17'><path d='M6 1.5v14M2 6h8' stroke='black' stroke-width='1.8' stroke-linecap='round'/></svg>") center/contain no-repeat}
+body.th-church .bglogos{opacity:.05}
+body.th-church .reader.theme-dark .rpage{--paper:#24060F;border-color:rgba(230,197,126,.20);box-shadow:0 14px 40px rgba(12,0,4,.6)}
+body.th-church .reader.theme-dark .rpage::before{opacity:.10}
+body.th-church .reader.theme-dark .rpage.haslogo::after{
+  background:linear-gradient(180deg,rgba(36,6,15,.70) 0%,rgba(36,6,15,.92) 22%,var(--paper,#24060F) 40%)}
+/* الشاشات الكاملة (موجز الأخبار / التايم لاين / المحمّلة / الذكاء) في الوضع الكنسي */
+body.th-church .aipage{background:linear-gradient(180deg,#2A0711,#3A0C19 55%,#24060F)}
+body.th-church .tlbar{background:rgba(42,7,17,.94);border-color:rgba(230,197,126,.20)}
+body.th-church .tlbar b{color:#FBF1DF}
+body.th-church .tlbar .vbtn{background:#3E0F1D;border-color:rgba(230,197,126,.24);color:#F0DCBC}
+body.th-church .vgrow,body.th-church .tlcard,body.th-church .tlgrow,body.th-church .dlrow{background:linear-gradient(165deg,#450F1E,#360B17);border-color:rgba(230,197,126,.20)}
+body.th-church .dlsheet{background:rgba(18,0,5,.72)}
+body.th-church .dlhead{background:#3A0C19;border-color:rgba(230,197,126,.20);color:#FBF1DF}

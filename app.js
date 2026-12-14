@@ -2564,6 +2564,22 @@
     $('#tlAddMsg').textContent = 'اتضافت على الموبايل ✓';
     $('#tlAddInput').value = '';
   });
+  /* ---------- الوضع الكنسي / الكلاسيكي (زرار واحد في الهيدر، ومحفوظ) ---------- */
+  var THEME_KEY = 'mina-theme';
+  function themeGet() { try { return localStorage.getItem(THEME_KEY) || 'church'; } catch (e) { return 'church'; } }
+  function themeApply(t) {
+    var church = t !== 'classic';
+    document.body.classList.toggle('th-church', church);
+    var lbl = $('#thLbl'); if (lbl) lbl.textContent = church ? 'وضع كنسي' : 'الوضع الكلاسيكي';
+    var btn = $('#thBtn'); if (btn) btn.setAttribute('aria-pressed', church ? 'true' : 'false');
+    var meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute('content', church ? '#2A0711' : '#0C0B0A');
+  }
+  function themeSet(t) { try { localStorage.setItem(THEME_KEY, t); } catch (e) {} themeApply(t); }
+  themeApply(themeGet());
+  if ($('#thBtn')) $('#thBtn').addEventListener('click', function () {
+    themeSet(themeGet() === 'classic' ? 'church' : 'classic');
+  });
   $('#setBtn').addEventListener('click', openAppSettings);
   $('#tlBtn').addEventListener('click', tlOpen);
   /* ---------- تاب «موجز الأخبار»: فيديوهات النشرات على تيك توك ---------- */
@@ -3645,7 +3661,7 @@
       location.reload();
     });
     window.addEventListener('load', function () {
-      navigator.serviceWorker.register('sw.js?v=302').then(function (reg) {
+      navigator.serviceWorker.register('sw.js?v=303').then(function (reg) {
         swReg = reg;
         if (reg.waiting && navigator.serviceWorker.controller) { $('#updateBar').hidden = false; }
         reg.addEventListener('updatefound', function () {
