@@ -1,0 +1,156 @@
+#!/usr/bin/env python3
+"""يحدّث feed.json بأخبار المواقع (RSS) — بديل تلقائي لدفعات الـinbox.
+
+بيتقرأ: feed.json
+بيضيف: بوستات جديدة من RSS اليوم السابع ومصراوي (وأي مصدر في SOURCES)
+الاستخدام: python3 scripts/feed_news.py [--dry]
+"""
+import datetime, hashlib, html, json, os, re, sys
+import urllib.request
+import xml.etree.ElementTree as ET
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+FEED = os.environ.get('FEED_FILE') or os.path.join(ROOT, 'feed.json')
+UA = 'Mozilla/5.0 (compatible; MinaPapersFeed/1.0)'
+TZ = datetime.timezone(datetime.timedelta(hours=2))
+KEEP_DAYS = 30
+
+# القناة -> (id في feed.json، الاسم، الرابط، مصادر RSS)
+SOURCES = [
+    ('ch713e7d', 'اليوم السابع', 'https://www.youm7.com',
+     ['https://www.youm7.com/rss/SectionRss?SectionID=65']),
+    ('ch6134f7', 'مصراوي', 'https://www.masrawy.com',
+     ['https://www.masrawy.com/rss/feed/25/%D8%A3%D8%AE%D8%A8%D8%A7%D8%B1',
+      'https://www.masrawy.com/rss/feed/35/%D9%85%D8%B5%D8%B1']),
+]
+
+AR_MONTHS = {'يناير': 1, 'فبراير': 2, 'مارس': 3, 'أبريل': 4, 'ابريل': 4, 'مايو': 5,
+             'يونيو': 6, 'يونيه': 6, 'يوليو': 7, 'يوليه': 7, 'أغسطس': 8, 'اغسطس': 8,
+             'سبتمبر': 9, 'أكتوبر': 10, 'اكتوبر': 10, 'نوفمبر': 11, 'ديسمبر': 12}
+
+
+def get(url):
+    req = urllib.request.Request(url, headers={'User-Agent': UA})
+    return urllib.request.urlopen(req, timeout=30).read()
+
+
+def clean(s):
+    s = html.unescape(s or '')
+    s = re.sub(r'<br\s*/?>', '\n', s)
+    s = re.sub(r'<[^>]+>', '', s)
+    s = re.sub(r'[ \t]+', ' ', s)
+    return s.strip()
+
+
+def parse_date(s):
+    s = clean(s)
+    if not s:
+        return None
+    # 12/14/2026 6:02:17 PM
+    m = re.match(r'^(\d{1,2})/(\d{1,2})/(\d{4})\s+(\d{1,2}):(\d{2})(?::(\d{2}))?\s*([AP]M)?', s, re.I)
+    if m:
+        mo, d, y, hh, mm = int(m.group(1)), int(m.group(2)), int(m.group(3)), int(m.group(4)), int(m.group(5))
+        ap = (m.group(7) or '').upper()
+        if ap == 'PM' and hh != 12:
+            hh += 12
+        if ap == 'AM' and hh == 12:
+            hh = 0
+        return datetime.datetime(y, mo, d, hh, mm, tzinfo=TZ)
+    # الإثنين، 14 ديسمبر 2026 06:21 م
+    m = re.search(r'(\d{1,2})\s+([^\s،]+)\s+(\d{4})\s+(\d{1,2}):(\d{2})\s*([صم]|AM|PM)?', s)
+    if m:
+        d = int(m.group(1)); mon = AR_MONTHS.get(m.group(2)); y = int(m.group(3))
+        hh = int(m.group(4)); mm = int(m.group(5)); ap = m.group(6)
+        if mon:
+            if ap in ('م', 'PM') and hh != 12:
+                hh += 12
+            if ap in ('ص', 'AM') and hh == 12:
+                hh = 0
+            return datetime.datetime(y, mon, d, hh, mm, tzinfo=TZ)
+    return None
+
+
+def rss_items(url):
+    raw = get(url).decode('utf-8', 'replace')
+    cut = raw.rfind('</rss>')
+    if cut > 0:
+        raw = raw[:cut + 6]
+    try:
+        root = ET.fromstring(raw)
+    except ET.ParseError:
+        return []
+    out = []
+    for it in root.findall('.//item'):
+        link = (it.findtext('link') or '').strip()
+        title = clean(it.findtext('title'))
+        if not link or not title:
+            continue
+        desc = clean(it.findtext('description'))
+        if 'المصدر:' in desc:
+            desc = desc.split('المصدر:')[0].strip()
+        if desc.endswith(title):
+            desc = desc[:-len(title)].strip()
+        out.append({'link': link, 'title': title, 'desc': desc,
+                    'at': parse_date(it.findtext('pubDate'))})
+    return out
+
+
+def main():
+    dry = '--dry' in sys.argv
+    feed = json.load(open(FEED, encoding='utf-8'))
+    posts = feed.setdefault('posts', [])
+    chans = {c['id']: c for c in feed.setdefault('channels', [])}
+    have_url = {p.get('url') for p in posts if p.get('url')}
+    added = 0
+    for cid, name, handle, feeds in SOURCES:
+        ch = chans.get(cid)
+        if not ch:
+            ch = {'id': cid, 'name': name, 'handle': handle, 'color': '#C8A86E'}
+            feed['channels'].append(ch); chans[cid] = ch
+        newest = None
+        for u in feeds:
+            try:
+                items = rss_items(u)
+            except Exception as e:
+                print('! مصدر فشل', name, u, e)
+                continue
+            print(name, len(items), 'خبر')
+            for it in items:
+                if it['link'] in have_url or not it['at']:
+                    continue
+                stamp = it['at'].strftime('%Y-%m-%d %H:%M')
+                text = it['title']
+                if it['desc'] and it['desc'] != it['title']:
+                    text += '\n\n' + it['desc'][:400]
+                text += '\n\nالمصدر: %s · %s' % (name, stamp)
+                posts.append({
+                    'id': 'nw' + hashlib.md5(it['link'].encode()).hexdigest()[:12],
+                    'channel': cid,
+                    'at': it['at'].isoformat(),
+                    'text': text,
+                    'image': None,
+                    'thumb': None,
+                    'url': it['link'],
+                    'type': 'text',
+                })
+                have_url.add(it['link'])
+                added += 1
+                if newest is None or it['at'] > newest:
+                    newest = it['at']
+        if newest:
+            ch['lastAt'] = newest.isoformat()
+    cut = (datetime.datetime.now(TZ) - datetime.timedelta(days=KEEP_DAYS)).isoformat()
+    feed['posts'] = [p for p in posts if (p.get('at') or '') >= cut]
+    feed['posts'].sort(key=lambda p: p.get('at') or '', reverse=True)
+    now = datetime.datetime.now(TZ)
+    feed['updatedLabel'] = now.strftime('%-d/%m/%Y · %-I:%M %p').replace('AM', 'ص').replace('PM', 'م')
+    feed['generatedAt'] = now.isoformat()
+    feed['fullUpdatedAt'] = now.astimezone(datetime.timezone.utc).isoformat()
+    print('اتضاف', added, 'بوست — الاجمالي', len(feed['posts']))
+    if not dry:
+        json.dump(feed, open(FEED, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())
