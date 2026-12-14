@@ -2249,6 +2249,22 @@
     listEl.innerHTML = html || ('<p class="empty">' + (pgQuery.trim() ? 'مفيش بوستات مطابقة للبحث'
       : tlDate ? 'مفيش بوستات في اليوم ده'
       : (tlFilter !== 'all' ? tlEmptyMsg(tlFilter) : 'مفيش بوستات')) + '</p>');
+    /* بديل مؤقت: لو الفيد واقف (مفيش بوست في آخر ٣٦ ساعة) نعرض آخر الأعداد المنشورة */
+    var newestAt = '';
+    FEED.posts.forEach(function (p) { if (String(p.at || '') > newestAt) newestAt = String(p.at || ''); });
+    var stale = !newestAt || (Date.now() - new Date(newestAt).getTime() > 36 * 3600 * 1000);
+    if (stale && DATA.issues && DATA.issues.length) {
+      var issList = DATA.issues.slice().sort(function (a, b) { return String(b.date).localeCompare(String(a.date)); }).slice(0, 10);
+      var issHtml = '<div class="tlgroup">آخر الأعداد المنشورة — الفيد واقف مؤقتًا</div>' + issList.map(function (it) {
+        var s0 = sec(it.section) || {};
+        return '<article class="tlcard" style="--c:' + esc(col(s0)) + '">' +
+          '<div class="tlmeta"><span class="tlch">' + esc(s0.short || s0.name || '') + '</span><span class="tlat">' + esc(it.label || it.date) + '</span>' +
+          (it.audio ? '<span class="tlsrc">🎧 صوت</span>' : '') + '</div>' +
+          '<p>' + esc((s0.name || '') + (it.title ? ' — ' + it.title : '')) + (it.pages ? ' · ' + ar(it.pages) + ' صفحة' : '') + '</p>' +
+          '<button class="tlfull" type="button" data-openissue="' + esc(it.id) + '">افتح العدد</button></article>';
+      }).join('');
+      listEl.insertAdjacentHTML('afterbegin', issHtml);
+    }
     pgCards(tlFilter).then(function (cards) {
       Array.prototype.forEach.call(listEl.querySelectorAll('.pginbrief'), function (n) { n.parentNode.removeChild(n); });
       if (cards) {
@@ -2811,6 +2827,13 @@
     });
   }
   document.addEventListener('click', function (e) {
+    var oi = e.target.closest ? e.target.closest('[data-openissue]') : null;
+    if (oi) {
+      e.preventDefault();
+      var oid = oi.getAttribute('data-openissue');
+      if (oid && window.__readerOpenIssue) window.__readerOpenIssue(oid);
+      return;
+    }
     var b = e.target.closest ? e.target.closest('[data-tkid]') : null;
     if (!b) return;
     e.preventDefault();
@@ -3548,7 +3571,7 @@
       location.reload();
     });
     window.addEventListener('load', function () {
-      navigator.serviceWorker.register('sw.js?v=287').then(function (reg) {
+      navigator.serviceWorker.register('sw.js?v=288').then(function (reg) {
         swReg = reg;
         if (reg.waiting && navigator.serviceWorker.controller) { $('#updateBar').hidden = false; }
         reg.addEventListener('updatefound', function () {

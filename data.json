@@ -3,7 +3,7 @@
   "name": "جرايد مينا",
   "tagline": "كل أعدادك اليومية في مكان واحد"
  },
- "updated": "2026-12-14 ٦:١٨ م",
+ "updated": "2026-12-14 ٦:٢٠ م",
  "updatedLabel": "١٤ ديسمبر ٢٠٢٦ · ٨:٥٤ ص",
  "sections": [
   {
@@ -119,6 +119,41 @@
  ],
  "issues": [
   {
+   "id": "hymn-2026-12-16",
+   "section": "hymn",
+   "date": "2026-12-16",
+   "label": "الأربعاء ١٦ ديسمبر ٢٠٢٦",
+   "title": "العدد الثامن",
+   "pdf": "hymn-2026-12-16-v5.pdf",
+   "audio": "hymn-2026-12-16-v5.mp3",
+   "pages": 21,
+   "sync": "hymn-2026-12-16",
+   "text": "text/hymn-2026-12-16.html"
+  },
+  {
+   "id": "hymn-2026-12-15",
+   "section": "hymn",
+   "date": "2026-12-15",
+   "label": "الثلاثاء ١٥ ديسمبر ٢٠٢٦",
+   "title": "العدد السابع",
+   "pdf": "hymn-2026-12-15-v4.pdf",
+   "audio": "hymn-2026-12-15-v4.mp3",
+   "pages": 8,
+   "sync": "hymn-2026-12-15",
+   "text": "text/hymn-2026-12-15.html"
+  },
+  {
+   "id": "spiritual-2026-12-16",
+   "section": "spiritual",
+   "date": "2026-12-16",
+   "label": "الأربعاء ١٦ ديسمبر ٢٠٢٦",
+   "title": "العدد التاسع",
+   "pdf": "spiritual-2026-12-16-v2.pdf",
+   "pages": 23,
+   "audio": "spiritual-2026-12-16-v2.mp3",
+   "sync": "spiritual-2026-12-16-v2"
+  },
+  {
    "id": "jobs-2026-12-14",
    "section": "jobs",
    "date": "2026-12-14",
@@ -152,19 +187,8 @@
    "date": "2026-12-14",
    "label": "الاثنين ١٤ ديسمبر ٢٠٢٦",
    "title": "العدد السابع",
-   "pdf": "culture-2026-12-14.pdf",
+   "pdf": "culture-2026-12-14-v2.pdf",
    "pages": 3
-  },
-  {
-   "id": "spiritual-2026-12-16",
-   "section": "spiritual",
-   "date": "2026-12-16",
-   "label": "الأربعاء ١٦ ديسمبر ٢٠٢٦",
-   "title": "العدد التاسع",
-   "pdf": "spiritual-2026-12-16.pdf",
-   "pages": 23,
-   "sync": "spiritual-2026-12-16",
-   "audio": "spiritual-2026-12-16.mp3"
   },
   {
    "id": "hourly-2026-12-14-1730",
