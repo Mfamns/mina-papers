@@ -1391,3 +1391,31 @@ body.th-church .tlbar .vbtn{background:#3E0F1D;border-color:rgba(230,197,126,.24
 body.th-church .vgrow,body.th-church .tlcard,body.th-church .tlgrow,body.th-church .dlrow{background:linear-gradient(165deg,#450F1E,#360B17);border-color:rgba(230,197,126,.20)}
 body.th-church .dlsheet{background:rgba(18,0,5,.72)}
 body.th-church .dlhead{background:#3A0C19;border-color:rgba(230,197,126,.20);color:#FBF1DF}
+
+/* ===== تسجيل فيديو العدد + مكتبة الفيديوهات ===== */
+.vrec{background:linear-gradient(180deg,#7A1226,#5A0E1C)!important;border-color:#C8607A!important;color:#FFE9EF!important;font-weight:700}
+.vidsheet{position:fixed;inset:auto 0 0 0;z-index:96;background:#24060F;border-top:1px solid rgba(230,197,126,.28);
+  border-radius:18px 18px 0 0;padding:0 0 calc(10px + env(safe-area-inset-bottom));max-height:78vh;overflow:auto}
+.vidsheet[hidden]{display:none}
+.vidsheet .sheet-head{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid rgba(230,197,126,.16)}
+.vidsheet .sheet-head span{font-weight:700;color:#FBF1DF}
+.vidsheet .sheet-body{padding:14px 16px}
+.vidhint{color:#CBB198;font-size:12.5px;line-height:1.7;margin:6px 0 12px}
+.vidgo{width:100%;padding:14px;border-radius:14px;border:0;font-family:inherit;font-size:16px;font-weight:700;
+  background:linear-gradient(180deg,#E6C57E,#C79E4F);color:#2A0711}
+.vidlib .vidlist{padding:14px 14px calc(30px + env(safe-area-inset-bottom));overflow:auto;flex:1}
+.vidempty{color:#CBB198;text-align:center;padding:40px 16px;font-size:14px}
+.vidcard{background:linear-gradient(165deg,#450F1E,#33091A);border:1px solid rgba(230,197,126,.20);
+  border-radius:16px;padding:10px;margin-bottom:14px}
+.vidcard video{width:100%;border-radius:12px;background:#000;display:block;max-height:420px}
+.vidmeta{display:flex;flex-direction:column;gap:2px;padding:8px 4px 4px}
+.vidmeta b{color:#FBF1DF;font-size:14px}
+.vidmeta span{color:#CBB198;font-size:11.5px}
+.vidacts{display:flex;gap:8px;padding:6px 2px 2px;flex-wrap:wrap}
+.vidbtn{flex:1;min-width:80px;padding:9px 10px;border-radius:10px;border:1px solid rgba(230,197,126,.34);
+  background:rgba(230,197,126,.10);color:#F3E6D0;font-family:inherit;font-size:12.5px;font-weight:600}
+.vidbtn.ghost{border-color:rgba(230,197,126,.18);background:transparent;color:#CBB198}
+.vidtoast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%) translateY(20px);z-index:120;
+  background:rgba(36,6,15,.96);color:#F7EBD7;border:1px solid rgba(230,197,126,.36);border-radius:999px;
+  padding:10px 18px;font-size:13px;opacity:0;pointer-events:none;transition:.25s;max-width:88vw;text-align:center}
+.vidtoast.on{opacity:1;transform:translateX(-50%) translateY(0)}

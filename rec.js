@@ -1,0 +1,357 @@
+/* rec.js — تسجيل فيديو للعدد (PDF + الصوت) وحفظه جوه التطبيق */
+(function () {
+  'use strict';
+  var DB = 'minavid', STORE = 'videos', VKEY = 'minavid-lib';
+
+  /* ---------- IndexedDB ---------- */
+  function idb() {
+    return new Promise(function (res, rej) {
+      var r = indexedDB.open(DB, 1);
+      r.onupgradeneeded = function () {
+        var d = r.result;
+        if (!d.objectStoreNames.contains(STORE)) d.createObjectStore(STORE, { keyPath: 'id' });
+      };
+      r.onsuccess = function () { res(r.result); };
+      r.onerror = function () { rej(r.error); };
+    });
+  }
+  function dbPut(rec) {
+    return idb().then(function (d) {
+      return new Promise(function (res, rej) {
+        var t = d.transaction(STORE, 'readwrite');
+        t.objectStore(STORE).put(rec);
+        t.oncomplete = function () { res(rec); };
+        t.onerror = function () { rej(t.error); };
+      });
+    });
+  }
+  function dbAll() {
+    return idb().then(function (d) {
+      return new Promise(function (res, rej) {
+        var t = d.transaction(STORE, 'readonly'), out = [];
+        var c = t.objectStore(STORE).openCursor();
+        c.onsuccess = function (e) {
+          var cur = e.target.result;
+          if (cur) { out.push(cur.value); cur.continue(); } else res(out);
+        };
+        c.onerror = function () { rej(c.error); };
+      });
+    });
+  }
+  function dbDel(id) {
+    return idb().then(function (d) {
+      return new Promise(function (res) {
+        var t = d.transaction(STORE, 'readwrite');
+        t.objectStore(STORE).delete(id);
+        t.oncomplete = function () { res(true); };
+      });
+    });
+  }
+
+  /* ---------- أدوات ---------- */
+  function ar(n) { return String(n).replace(/[0-9]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[+d]; }); }
+  function tstr(s) {
+    s = Math.max(0, Math.floor(s || 0));
+    var m = Math.floor(s / 60), ss = s % 60;
+    return ar(m) + ':' + (ss < 10 ? '٠' : '') + ar(ss);
+  }
+  function el(tag, cls, html) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (html != null) e.innerHTML = html;
+    return e;
+  }
+  function supported() {
+    return !!(window.MediaRecorder && window.HTMLCanvasElement &&
+      HTMLCanvasElement.prototype.captureStream && window.MediaStream);
+  }
+  function pickMime() {
+    var list = ['video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm', 'video/mp4'];
+    for (var i = 0; i < list.length; i++) {
+      try { if (MediaRecorder.isTypeSupported(list[i])) return list[i]; } catch (e) {}
+    }
+    return '';
+  }
+
+  /* ---------- الحالة ---------- */
+  var rec = null, chunks = [], stream = null, raf = 0, ctxA = null, startedAt = 0;
+  var canvas = null, cx = null, pdf = null, pdfUrl = '', pagesN = 0, curP = 0, pageImg = null;
+  var issueInfo = null, audioEl = null, srcNode = null, destNode = null, t0 = 0, t1 = 0, started = false;
+
+  /* ---------- الرسم ---------- */
+  var W = 720, H = 1280;
+  function drawFrame() {
+    if (!cx) return;
+    var ct = audioEl ? audioEl.currentTime : 0;
+    var p = 1;
+    if (t1 > t0) p = Math.min(1, Math.max(0, (ct - t0) / (t1 - t0)));
+    /* خلفية */
+    var g = cx.createLinearGradient(0, 0, 0, H);
+    g.addColorStop(0, '#2A0711'); g.addColorStop(1, '#1B040B');
+    cx.fillStyle = g; cx.fillRect(0, 0, W, H);
+    /* هيدر */
+    cx.fillStyle = '#E6C57E';
+    cx.fillRect(W / 2 - 8, 34, 16, 46); cx.fillRect(W / 2 - 26, 52, 52, 12); /* صليب */
+    cx.textAlign = 'center'; cx.direction = 'rtl';
+    cx.fillStyle = '#FBF1DF'; cx.font = 'bold 34px Cairo, sans-serif';
+    cx.fillText(issueInfo ? issueInfo.title || '' : '', W / 2, 132);
+    cx.fillStyle = '#D9BE9F'; cx.font = '24px Cairo, sans-serif';
+    cx.fillText(issueInfo ? issueInfo.sectionName || '' : '', W / 2, 170);
+    /* الصفحة */
+    var top = 200, bottom = H - 130;
+    if (pageImg) {
+      var maxW = W - 48, maxH = bottom - top;
+      var k = Math.min(maxW / pageImg.width, maxH / pageImg.height);
+      var w = pageImg.width * k, h = pageImg.height * k;
+      cx.fillStyle = 'rgba(0,0,0,.25)';
+      cx.fillRect((W - w) / 2 + 6, top + 6, w, h);
+      cx.drawImage(pageImg, (W - w) / 2, top, w, h);
+    }
+    /* فوتر */
+    cx.fillStyle = 'rgba(230,197,126,.18)'; cx.fillRect(48, H - 96, W - 96, 8);
+    cx.fillStyle = '#E6C57E'; cx.fillRect(48, H - 96, (W - 96) * p, 8);
+    cx.fillStyle = '#F3E6D0'; cx.font = '26px Cairo, sans-serif'; cx.textAlign = 'center';
+    cx.fillText('صفحة ' + ar(curP || 1) + ' من ' + ar(pagesN || 1) + '   ·   ' + tstr(ct), W / 2, H - 44);
+  }
+  function loop() {
+    drawFrame();
+    if (started) raf = requestAnimationFrame(loop);
+  }
+  function renderPage(n) {
+    if (!pdf || !n) return Promise.resolve();
+    if (n === curP && pageImg) return Promise.resolve();
+    return pdf.getPage(n).then(function (pg) {
+      var scale = 2.2;
+      var vp = pg.getViewport({ scale: scale });
+      var c = document.createElement('canvas');
+      c.width = Math.round(vp.width); c.height = Math.round(vp.height);
+      return pg.render({ canvasContext: c.getContext('2d'), viewport: vp }).promise.then(function () {
+        pageImg = c; curP = n;
+      });
+    }).catch(function () {});
+  }
+
+  /* ---------- التسجيل ---------- */
+  function start(opts) {
+    if (started) return Promise.resolve(false);
+    if (!supported()) return Promise.resolve('nosupport');
+    var info = (window.MinaSync && MinaSync.getIssue) ? MinaSync.getIssue() : null;
+    if (!info) return Promise.resolve('noissue');
+    issueInfo = { title: info.title || info.label || '', sectionName: info.sectionName || '', pdf: info.pdf || '' };
+    audioEl = (window.MinaSync && MinaSync.getAudio) ? MinaSync.getAudio() : null;
+    if (!audioEl) return Promise.resolve('noaudio');
+    var mime = pickMime();
+    if (!mime) return Promise.resolve('nomime');
+    t0 = opts && opts.from != null ? opts.from : audioEl.currentTime;
+    t1 = opts && opts.to != null ? opts.to : (audioEl.duration || t0 + 60);
+    if (t1 <= t0) t1 = t0 + 60;
+
+    canvas = el('canvas'); canvas.width = W; canvas.height = H;
+    cx = canvas.getContext('2d');
+    pagesN = (window.MinaSync.debug().pages || window.MinaSync.debug().issuePages || 1);
+    pageImg = null; curP = 0;
+
+    pdfUrl = issueInfo.pdf;
+    var ready = pdfUrl && window.pdfjsLib
+      ? window.pdfjsLib.getDocument(pdfUrl).promise.then(function (d) { pdf = d; pagesN = d.numPages; })
+      : Promise.resolve();
+
+    return ready.then(function () {
+      return renderPage(1);
+    }).then(function () {
+      try {
+        ctxA = ctxA || new (window.AudioContext || window.webkitAudioContext)();
+        if (ctxA.state === 'suspended') ctxA.resume();
+        if (!srcNode) {
+          srcNode = ctxA.createMediaElementSource(audioEl);
+          srcNode.connect(ctxA.destination);          /* يسمع الصوت */
+        }
+        destNode = ctxA.createMediaStreamDestination();
+        srcNode.connect(destNode);
+      } catch (e) { /* لو الصوت متوصل قبل كده */ }
+      var vs = canvas.captureStream(25);
+      stream = new MediaStream();
+      vs.getVideoTracks().forEach(function (t) { stream.addTrack(t); });
+      if (destNode) destNode.stream.getAudioTracks().forEach(function (t) { stream.addTrack(t); });
+      try {
+        rec = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 2500000, audioBitsPerSecond: 128000 });
+      } catch (e) { rec = new MediaRecorder(stream); }
+      chunks = [];
+      rec.ondataavailable = function (e) { if (e.data && e.data.size) chunks.push(e.data); };
+      rec.onstop = function () { finish(mime); };
+      audioEl.currentTime = t0;
+      audioEl.play().catch(function () {});
+      started = true; startedAt = Date.now();
+      rec.start(1000);
+      loop();
+      /* قلب الصفحات مع الصوت */
+      var tick = setInterval(function () {
+        if (!started) { clearInterval(tick); return; }
+        var ct = audioEl.currentTime;
+        var pg = null;
+        try { pg = (window.MinaSync.probe(ct) || {}).pdfPage; } catch (e) {}
+        if (pg && pg !== curP) renderPage(pg);
+        if (ct >= t1 - 0.15) stop();
+      }, 400);
+      return true;
+    });
+  }
+
+  function stop() {
+    if (!started || !rec) return false;
+    started = false;
+    try { audioEl.pause(); } catch (e) {}
+    try { rec.stop(); } catch (e) {}
+    if (raf) cancelAnimationFrame(raf);
+    return true;
+  }
+
+  function finish(mime) {
+    var blob = new Blob(chunks, { type: (mime || 'video/webm').split(';')[0] });
+    var id = 'vid-' + Date.now();
+    var item = {
+      id: id, title: (issueInfo.title || 'فيديو'), section: issueInfo.sectionName || '',
+      created: Date.now(), size: blob.size, mime: blob.type, blob: blob
+    };
+    dbPut(item).then(function () {
+      toast('الفيديو اتحفظ في «فيديوهات» (' + (blob.size / 1048576).toFixed(1) + ' ميجا)');
+      openLib();
+    }).catch(function () { toast('مقدرتش أحفظ الفيديو'); });
+    try { if (destNode && srcNode) srcNode.disconnect(destNode); } catch (e) {}
+    stream = null; rec = null;
+  }
+
+  /* ---------- واجهة ---------- */
+  function toast(msg) {
+    var t = document.getElementById('vidToast');
+    if (!t) {
+      t = el('div', 'vidtoast'); t.id = 'vidToast';
+      document.body.appendChild(t);
+    }
+    t.textContent = msg; t.classList.add('on');
+    clearTimeout(t._h); t._h = setTimeout(function () { t.classList.remove('on'); }, 3200);
+  }
+
+  function recSheet() {
+    var s = document.getElementById('vidSheet');
+    if (!s) {
+      s = el('div', 'rsheet vidsheet'); s.id = 'vidSheet'; s.hidden = true;
+      s.innerHTML = '<div class="sheet-head"><span>تسجيل فيديو للعدد</span><button class="vbtn" id="vidClose">✕</button></div>' +
+        '<div class="sheet-body" id="vidBody"></div>';
+      document.body.appendChild(s);
+      s.querySelector('#vidClose').addEventListener('click', function () { s.hidden = true; });
+    }
+    var body = s.querySelector('#vidBody');
+    var d = window.MinaSync.debug();
+    var ct = Math.round(d.ct || 0);
+    var dur = Math.round((window.MinaSync.getAudio() || {}).duration || 0);
+    body.innerHTML = '<p class="vidhint">بيسجّل الصفحات مع الصوت زي ما بتتقرأ دلوقتي. المدة = من اللحظة الحالية لآخر العدد (' +
+      tstr(Math.max(0, dur - ct)) + ').</p>' +
+      '<div class="asrow"><span>من</span><b id="vidFrom">' + tstr(ct) + '</b></div>' +
+      '<div class="asrow"><span>لـ</span><b>' + tstr(dur) + '</b></div>' +
+      '<button class="vidgo" id="vidStart">ابدأ التسجيل</button>' +
+      '<p class="vidhint">سيب الشاشة مفتوحة والصوت شغال لحد ما تخلص. الفيديو بيتحفظ في التطبيق وممكن تشاركه.</p>';
+    body.querySelector('#vidStart').addEventListener('click', function () {
+      s.hidden = true;
+      toast('جاري التسجيل…');
+      start({ from: ct, to: dur || ct + 60 }).then(function (r) {
+        if (r !== true) toast(r === 'nosupport' ? 'المتصفح ده مش بيدعم التسجيل' : 'مقدرتش أبدأ: ' + r);
+      });
+    });
+    s.hidden = false;
+  }
+
+  function openLib() {
+    var o = document.getElementById('vidLib');
+    if (!o) {
+      o = el('div', 'aipage vidlib'); o.id = 'vidLib'; o.hidden = true;
+      o.innerHTML = '<div class="tlbar"><button class="vbtn" id="vidLibClose">→</button><b>فيديوهات</b><span id="vidCount"></span></div>' +
+        '<div class="vidlist" id="vidList"></div>';
+      document.body.appendChild(o);
+      o.querySelector('#vidLibClose').addEventListener('click', function () { o.hidden = true; });
+    }
+    o.hidden = false;
+    var list = o.querySelector('#vidList');
+    list.innerHTML = '<p class="vidhint">بيحمّل…</p>';
+    dbAll().then(function (items) {
+      items.sort(function (a, b) { return b.created - a.created; });
+      o.querySelector('#vidCount').textContent = items.length ? ar(items.length) + ' فيديو' : '';
+      if (!items.length) { list.innerHTML = '<p class="vidempty">مفيش فيديوهات محفوظة لسه. افتح عدد من القارئ ودوس «فيديو».</p>'; return; }
+      list.innerHTML = '';
+      items.forEach(function (it) {
+        var url = URL.createObjectURL(it.blob);
+        var card = el('div', 'vidcard');
+        card.innerHTML = '<video controls playsinline preload="metadata" src="' + url + '"></video>' +
+          '<div class="vidmeta"><b>' + (it.title || 'فيديو') + '</b>' +
+          '<span>' + (it.section || '') + ' · ' + (it.size / 1048576).toFixed(1) + ' ميجا</span></div>' +
+          '<div class="vidacts"><button class="vidbtn" data-share="' + it.id + '">شارك</button>' +
+          '<button class="vidbtn" data-save="' + it.id + '">حمّل</button>' +
+          '<button class="vidbtn ghost" data-del="' + it.id + '">امسح</button></div>';
+        list.appendChild(card);
+        card.querySelector('[data-share]').addEventListener('click', function () { share(it, url); });
+        card.querySelector('[data-save]').addEventListener('click', function () { download(it, url); });
+        card.querySelector('[data-del]').addEventListener('click', function () {
+          if (!confirm('تمسح الفيديو ده؟')) return;
+          dbDel(it.id).then(function () { URL.revokeObjectURL(url); openLib(); });
+        });
+      });
+    });
+  }
+  function fileName(it) {
+    return 'mina-' + (it.title || 'video').replace(/[^\u0600-\u06FF\w-]+/g, '-') + '.webm';
+  }
+  function share(it, url) {
+    var f = null;
+    try { f = new File([it.blob], fileName(it), { type: it.blob.type || 'video/webm' }); } catch (e) {}
+    if (f && navigator.canShare && navigator.canShare({ files: [f] })) {
+      navigator.share({ files: [f], title: it.title }).catch(function () {});
+    } else if (navigator.share) {
+      navigator.share({ title: it.title, text: it.title + ' — جرايد مينا', url: location.href }).catch(function () {});
+    } else {
+      download(it, url);
+    }
+  }
+  function download(it, url) {
+    var a = document.createElement('a');
+    a.href = url; a.download = fileName(it);
+    document.body.appendChild(a); a.click(); a.remove();
+  }
+
+  /* زرار «فيديو» جوه القارئ + زرار «فيديوهات» في الهيدر */
+  function addReaderBtn() {
+    var bar = document.querySelector('#reader .rbar');
+    if (!bar || bar.querySelector('#vidRecBtn')) return;
+    var b = el('button', 'vbtn vrec', '<span>فيديو</span>');
+    b.id = 'vidRecBtn'; b.type = 'button'; b.setAttribute('aria-label', 'تسجيل فيديو للعدد');
+    b.addEventListener('click', function () {
+      if (started) { stop(); toast('بيخلص التسجيل…'); return; }
+      recSheet();
+    });
+    var closeBtn = bar.querySelector('#rClose');
+    if (closeBtn) bar.insertBefore(b, closeBtn); else bar.appendChild(b);
+  }
+  function watchReader() {
+    var mo = new MutationObserver(function () { addReaderBtn(); });
+    mo.observe(document.body, { childList: true, subtree: true });
+    addReaderBtn();
+  }
+
+  function addHeaderBtn() {
+    var acts = document.querySelector('.top-actions');
+    if (!acts || acts.querySelector('#vidLibBtn')) return;
+    var b = el('button', 'install', 'فيديوهات');
+    b.id = 'vidLibBtn'; b.type = 'button';
+    b.addEventListener('click', openLib);
+    acts.insertBefore(b, acts.firstChild);
+  }
+
+  document.addEventListener('DOMContentLoaded', function () {
+    addHeaderBtn(); watchReader();
+  });
+  if (document.readyState !== 'loading') { addHeaderBtn(); watchReader(); }
+
+  window.MinaVid = {
+    start: start, stop: stop, openLib: openLib, supported: supported,
+    list: dbAll, del: dbDel, _state: function () { return { started: started, curP: curP, pagesN: pagesN, t0: t0, t1: t1 }; }
+  };
+})();
