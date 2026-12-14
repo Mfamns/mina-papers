@@ -3,8 +3,8 @@
   "name": "جرايد مينا",
   "tagline": "كل أعدادك اليومية في مكان واحد"
  },
- "updated": "2026-12-14 ٩:٣٦ م",
- "updatedLabel": "١٤ ديسمبر ٢٠٢٦ · ٩:٣٦ م",
+ "updated": "2026-12-14 ٩:٥٢ م",
+ "updatedLabel": "١٤ ديسمبر ٢٠٢٦ · ٩:٥٢ م",
  "sections": [
   {
    "id": "daily",
@@ -173,7 +173,8 @@
    "label": "الاثنين ١٤ ديسمبر ٢٠٢٦",
    "title": "العدد السابع",
    "pdf": "science-2026-12-14.pdf",
-   "pages": 7
+   "pages": 7,
+   "audio": "science-2026-12-14-v2.mp3"
   },
   {
    "id": "science-2026-12-13",
@@ -182,7 +183,8 @@
    "label": "الأحد ١٣ ديسمبر ٢٠٢٦",
    "title": "العدد السادس",
    "pdf": "science-2026-12-13.pdf",
-   "pages": 7
+   "pages": 7,
+   "audio": "science-2026-12-13.mp3"
   },
   {
    "id": "spiritual-2026-12-18",
