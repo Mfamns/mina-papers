@@ -260,7 +260,7 @@
     var s = sec(issue.section);
     if (window.MinaSync) window.MinaSync.open({
       id: issue.id, sync: issue.sync || '', text: issue.text || '', sections: issue.sections || '', audio: issue.audio || '', pdf: issue.pdf || '', pages: issue.pages || 0,
-      preferSync: !!(opts && opts.preferSync),
+      preferSync: !!(opts && opts.preferSync) && !issue.syncOff,
       title: (issue.title ? s.short + ' — ' + issue.title : s.short),
       sectionName: s.name, label: issue.label || issue.date, logo: s.logo || '',
       t: (opts && opts.t) || 0, page: (opts && opts.page) || 0,
@@ -1215,7 +1215,7 @@
       '<div class="actions">' +
       '<button class="btn primary" data-open="' + esc(issue.id) + '">اقرأ' + (isDownloaded(issue) ? ' ✓' : '') + '</button>' +
       (issue.text ? '<button class="btn" data-text="' + esc(issue.id) + '">نص</button>' : '') +
-      (issue.audio ? '<button class="btn" data-sync="' + esc(issue.id) + '">اسمع واقرأ</button>' : '') +
+      ((issue.audio && !issue.syncOff) ? '<button class="btn" data-sync="' + esc(issue.id) + '">اسمع واقرأ</button>' : '') +
       ((issue.tiktok || issue.video) ? '<button class="btn vidbtn" data-vid="' + esc(issue.id) + '">فيديو</button>' : '') +
       '</div></article>';
   }
@@ -3682,7 +3682,7 @@
       location.reload();
     });
     window.addEventListener('load', function () {
-      navigator.serviceWorker.register('sw.js?v=336').then(function (reg) {
+      navigator.serviceWorker.register('sw.js?v=337').then(function (reg) {
         swReg = reg;
         if (reg.waiting && navigator.serviceWorker.controller) { $('#updateBar').hidden = false; }
         reg.addEventListener('updatefound', function () {
