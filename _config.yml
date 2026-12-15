@@ -51,3 +51,9 @@ exclude:
   - tools/hymn-tools-2026-12-15.tar.gz
   - tools/econ-digest-toolkit.tar.gz
   - tools/spiritual-tools.tar.gz
+  - church-2026-12-15.mp3
+  - church-2026-12-15.pdf
+  - economy-2026-12-15.pdf
+  - videos/hymn-2026-12-09.mp4
+  - videos/science-2026-12-08.mp4
+  - videos/science-2026-12-09.mp4
