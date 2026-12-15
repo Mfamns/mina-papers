@@ -47,3 +47,6 @@ exclude:
   - science-2026-12-15.pdf
   - science-2026-12-15.mp3
   - videos/science-2026-12-15.mp4
+  - tools/papers-tools.tar.gz
+  - tools/hymn-tools-2026-12-15.tar.gz
+  - tools/econ-digest-toolkit.tar.gz
