@@ -83,8 +83,10 @@ def lis(cand):
 def align(stream, words, window=120):
     cand = []
     for k, w in enumerate(words):
-        if len(w) >= 5 and stream.count(w) == 1:
-            cand.append((k, stream.find(w)))
+        if len(w) >= 5:
+            q = stream.find(w)
+            if q >= 0:
+                cand.append((k, q))
     chain = lis(cand)
     res = [None] * len(words)
 
