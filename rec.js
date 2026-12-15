@@ -66,12 +66,15 @@
       HTMLCanvasElement.prototype.captureStream && window.MediaStream);
   }
   function pickMime() {
-    var list = ['video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm', 'video/mp4'];
+    /* mp4 الأول عشان واتساب يقبله — وبعده webm */
+    var list = ['video/mp4;codecs=avc1.42E01E,mp4a.40.2', 'video/mp4;codecs=avc1', 'video/mp4',
+                'video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm'];
     for (var i = 0; i < list.length; i++) {
       try { if (MediaRecorder.isTypeSupported(list[i])) return list[i]; } catch (e) {}
     }
     return '';
   }
+  function extOf(mime) { return /mp4/i.test(mime || '') ? '.mp4' : '.webm'; }
 
   /* ---------- الحالة ---------- */
   var rec = null, chunks = [], stream = null, raf = 0, ctxA = null, startedAt = 0;
@@ -207,7 +210,8 @@
   }
 
   function finish(mime) {
-    var blob = new Blob(chunks, { type: (mime || 'video/webm').split(';')[0] });
+    var base = (mime || 'video/webm').split(';')[0];
+    var blob = new Blob(chunks, { type: base });
     var id = 'vid-' + Date.now();
     var item = {
       id: id, title: (issueInfo.title || 'فيديو'), section: issueInfo.sectionName || '',
@@ -298,18 +302,27 @@
     });
   }
   function fileName(it) {
-    return 'mina-' + (it.title || 'video').replace(/[^\u0600-\u06FF\w-]+/g, '-') + '.webm';
+    return 'mina-' + (it.title || 'video').replace(/[^\u0600-\u06FF\w-]+/g, '-') + extOf(it.mime);
   }
   function share(it, url) {
     var f = null;
     try { f = new File([it.blob], fileName(it), { type: it.blob.type || 'video/webm' }); } catch (e) {}
+    var isWebm = !/mp4/i.test(it.mime || '');
     if (f && navigator.canShare && navigator.canShare({ files: [f] })) {
-      navigator.share({ files: [f], title: it.title }).catch(function () {});
-    } else if (navigator.share) {
-      navigator.share({ title: it.title, text: it.title + ' — جرايد مينا', url: location.href }).catch(function () {});
-    } else {
-      download(it, url);
+      navigator.share({ files: [f], title: it.title }).catch(function () { download(it, url); });
+      return;
     }
+    if (isWebm) {
+      /* واتساب مش بيقبل webm — بننزّل الملف ونقول للمستخدم */
+      toast('واتساب مش بيقبل webm — الملف اتنزّل، ابعته من المعرض أو حوّله لـmp4');
+      download(it, url);
+      return;
+    }
+    if (navigator.share) {
+      navigator.share({ files: f ? [f] : undefined, title: it.title, text: it.title + ' — جرايد مينا' }).catch(function () { download(it, url); });
+      return;
+    }
+    download(it, url);
   }
   function download(it, url) {
     var a = document.createElement('a');
