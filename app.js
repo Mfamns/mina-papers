@@ -84,7 +84,7 @@
   }
   /* ---------- فهرس الأعداد من ملفات الريبو نفسها (GitHub API عام + كاش) ---------- */
   var GH_OWNER = 'Mfamns', GH_REPO = 'mina-papers';
-  var GH_FILES = 'mina-gh-files', GH_AT = 'mina-gh-at', GH_EVERY = 10 * 60 * 1000;
+  var GH_FILES = 'mina-gh-files2', GH_AT = 'mina-gh-at2', GH_EVERY = 10 * 60 * 1000;
   var GH_SECS = ['daily', 'church', 'science', 'tech', 'economy', 'spiritual', 'hymn', 'culture', 'jobs'];
   function ghCache() { try { return JSON.parse(localStorage.getItem(GH_FILES) || 'null'); } catch (e) { return null; } }
   function ghApi(path) {
@@ -102,11 +102,30 @@
     return DAYS[dt.getUTCDay()] + ' ' + an(+m[3]) + ' ' + MON[+m[2] - 1] + ' ' + an(+m[1]);
   }
   function ghBuild() {
-    return Promise.all([ghApi(''), ghApi('text').catch(function () { return []; })]).then(function (res) {
+    return Promise.all([ghApi(''), ghApi('text').catch(function () { return []; }), ghApi('sync').catch(function () { return []; })]).then(function (res) {
       var root = Array.isArray(res[0]) ? res[0] : [], txt = Array.isArray(res[1]) ? res[1] : [];
+      var syn = Array.isArray(res[2]) ? res[2] : [];
       var has = {}, textHas = {}, best = {};
       root.forEach(function (f) { if (f && f.name) has[f.name] = 1; });
       txt.forEach(function (f) { if (f && f.name) textHas[f.name] = 1; });
+      /* v335: العدد اللي بيتلقط من ملفات الريبو (لسه مش في data.json) كان بيتعرض
+         من غير مزامنة، مع إن ملف sync/<id>.json موجود — فالقارئ كان بيفتحه PDF
+         لوحده من غير صوت متزامن. هنا بنقرا مجلد sync كمان وبناخد أحدث نسخة. */
+      var syncBest = {}, audioBest = {};
+      var pick = function (map, name, re) {
+        var m = re.exec(name);
+        if (!m) return;
+        var id = m[1].toLowerCase(), rank = m[2] ? 100 + (+m[3]) : 1;
+        if (!map[id] || rank > map[id].rank) map[id] = { rank: rank, name: name };
+      };
+      syn.forEach(function (f) {
+        if (!f || !f.name) return;
+        pick(syncBest, f.name, /^([a-z]+-\d{4}-\d{2}-\d{2})(?:-v(\d+))?\.json$/i);
+      });
+      root.forEach(function (f) {
+        if (!f || !f.name) return;
+        pick(audioBest, f.name, /^([a-z]+-\d{4}-\d{2}-\d{2})(?:-v(\d+))?\.mp3$/i);
+      });
       Object.keys(has).forEach(function (n) {
         var m = /^([a-z]+)-(\d{4}-\d{2}-\d{2})(.*)\.pdf$/i.exec(n);
         if (!m || GH_SECS.indexOf(m[1].toLowerCase()) < 0) return;
@@ -117,8 +136,9 @@
       var out = Object.keys(best).map(function (id) {
         var b = best[id];
         return { id: id, section: b.sec, date: b.date, pdf: b.pdf,
-          audio: has[id + '.mp3'] ? id + '.mp3' : '',
-          text: textHas[id + '.html'] ? 'text/' + id + '.html' : '' };
+          audio: audioBest[id] ? audioBest[id].name : (has[id + '.mp3'] ? id + '.mp3' : ''),
+          text: textHas[id + '.html'] ? 'text/' + id + '.html' : '',
+          sync: syncBest[id] ? syncBest[id].name.replace(/\.json$/i, '') : '' };
       });
       try { localStorage.setItem(GH_FILES, JSON.stringify(out)); localStorage.setItem(GH_AT, String(Date.now())); } catch (e) {}
       return out;
@@ -135,9 +155,10 @@
         if (g.pdf && it.pdf !== g.pdf && /-v\d+|-full/.test(g.pdf)) it.pdf = g.pdf;
         if (g.audio && !it.audio) it.audio = g.audio;
         if (g.text && !it.text) it.text = g.text;
+        if (g.sync && !it.sync) it.sync = g.sync;
       } else {
         by[g.id] = { id: g.id, section: g.section, date: g.date, label: ghLabel(g.date), title: '',
-          pdf: g.pdf, audio: g.audio, text: g.text, pages: null, fromRepo: true };
+          pdf: g.pdf, audio: g.audio, text: g.text, sync: g.sync || '', pages: null, fromRepo: true };
         DATA.issues.push(by[g.id]);
         added++;
       }
@@ -3661,7 +3682,7 @@
       location.reload();
     });
     window.addEventListener('load', function () {
-      navigator.serviceWorker.register('sw.js?v=334').then(function (reg) {
+      navigator.serviceWorker.register('sw.js?v=335').then(function (reg) {
         swReg = reg;
         if (reg.waiting && navigator.serviceWorker.controller) { $('#updateBar').hidden = false; }
         reg.addEventListener('updatefound', function () {

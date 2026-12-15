@@ -763,15 +763,30 @@
     paintSecsBar();
   }
 
+  /* v335: شريط العناوين لازم يتصفّر مع كل عدد جديد — من غير كده عناوين العدد
+     اللي فتحته قبل كده (مثلا موضوع النشرة الروحية) تفضل ظاهرة في عدد تاني */
+  function clearSecsUI() {
+    if (!box) return;
+    var bar = box.querySelector('#rSecs'), jb = box.querySelector('#rJumpBar'), js = box.querySelector('#rJump');
+    if (bar) { bar.innerHTML = ''; bar.hidden = true; }
+    if (js) js.innerHTML = '';
+    if (jb) jb.hidden = true;
+  }
+
   function paintSecsBar() {
     var bar = box.querySelector('#rSecs');
     if (!bar) return;
-    if (sections.length < 2) { bar.innerHTML = ''; bar.hidden = true; var jb0 = box.querySelector('#rJumpBar'); if (jb0) jb0.hidden = true; return; }
+    var jb = box.querySelector('#rJumpBar'), jsel = box.querySelector('#rJump');
+    if (sections.length < 2) {
+      bar.innerHTML = ''; bar.hidden = true;
+      if (jsel) jsel.innerHTML = '';
+      if (jb) jb.hidden = true;
+      return;
+    }
     bar.hidden = false;
     bar.innerHTML = sections.map(function (s2, i) {
       return '<button class="rchip' + (s2.est ? ' est' : '') + '" data-sec="' + i + '">' + esc(s2.title) + '</button>';
     }).join('');
-    var jb = box.querySelector('#rJumpBar'), jsel = box.querySelector('#rJump');
     if (jsel) {
       jsel.innerHTML = sections.map(function (s2, i) {
         return '<option value="' + i + '">' + esc(s2.title) + (s2.est ? ' — تقديري' : '') + '</option>';
@@ -1188,7 +1203,7 @@
     if (!d0) return Promise.resolve(d0);
     if (!issuePages || (d0.pages && d0.pages.length === issuePages)) return Promise.resolve(d0);
     if (!opt.sync) return Promise.resolve(repageDoc(d0, issuePages));
-    return fetch('sync/' + opt.sync + '.json?v=334')
+    return fetch('sync/' + opt.sync + '.json?v=335')
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (sd) {
         if (sd && sd.pages && sd.pages.length === issuePages) return alignBySync(d0, sd);
@@ -2023,7 +2038,7 @@
     words = []; sections = []; curIdx = -1;
     mode = 'text'; pdfDoc = null; pdfLoading = null; pdfPage = 0;
     pdfEl.hidden = true; pageEl.hidden = false;
-    box.querySelector('#rSecs').hidden = true;
+    clearSecsUI();
     if (modeBtn) modeBtn.hidden = true;
     if (opt.audio) setAudio(opt.audio); else if (audio) audio.removeAttribute('src');
     if (btn) btn.hidden = !opt.audio;
@@ -2184,7 +2199,7 @@
   }
   function applySyncSecs(opt) {
     var id = opt.id;
-    fetch('sync/' + opt.sync + '.json?v=334')
+    fetch('sync/' + opt.sync + '.json?v=335')
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (sd) {
         if (!sd || !sd.sections || !sd.sections.length) return;
@@ -2414,6 +2429,7 @@
     if (!wasOpen && window.__nav) window.__nav.push(close);
     /* تصفير وضع الأقسام: عدد مقفول الصوت مينفعش يورّث مسار الأقسام من العدد اللي قبله */
     secMode = false; secMan = null; curSec = -1; secWords = []; secCache = {};
+    sections = []; clearSecsUI();
     box.hidden = false;
     document.body.classList.add('locked');
     subEl.textContent = opt.sectionName || '';
@@ -2460,10 +2476,8 @@
   }
 
   function openSyncDoc(opt, startAt, startPage) {
-    var secsEl = box.querySelector('#rSecs');
-    secsEl.hidden = false;
     if (modeBtn) modeBtn.hidden = false;
-    fetch('sync/' + opt.sync + '.json?v=334')
+    fetch('sync/' + opt.sync + '.json?v=335')
       .then(function (r) { if (!r.ok) throw new Error('no sync'); return r.json(); })
       .then(function (d) {
         d.pdf = opt.pdf || '';
@@ -2476,7 +2490,7 @@
         mode = 'text';
         modeBtn.hidden = false; modeBtn.textContent = 'PDF'; modeBtn.classList.remove('on');
         if (btn) btn.hidden = !opt.audio;
-        box.querySelector('#rSecs').hidden = false;
+        box.querySelector('#rSecs').hidden = sections.length < 2;
         pdfEl.hidden = true; pageEl.hidden = false;
         if (raf) cancelAnimationFrame(raf);
         raf = requestAnimationFrame(tick);
