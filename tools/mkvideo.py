@@ -107,9 +107,10 @@ def main():
         acc = 0.0
         for _, dd in concat:
             kf.append('%.3f' % acc); acc += dd
-        audio = pdf_path[:-4] + '.mp3'
-        out = os.path.join(os.path.dirname(os.path.abspath(pdf_path)), 'videos',
-                           os.path.basename(pdf_path)[:-4] + '.mp4')
+        audio = sys.argv[7] if len(sys.argv) > 7 else pdf_path[:-4] + '.mp3'
+        out = sys.argv[8] if len(sys.argv) > 8 else os.path.join(
+            os.path.dirname(os.path.abspath(pdf_path)), 'videos',
+            os.path.basename(pdf_path)[:-4] + '.mp4')
         os.makedirs(os.path.dirname(out), exist_ok=True)
         cmd = ['ffmpeg', '-v', 'error', '-y', '-f', 'concat', '-safe', '0',
                '-i', os.path.join(out_dir, 'list.txt'), '-i', audio, '-t', '%.3f' % total,

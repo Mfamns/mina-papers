@@ -262,7 +262,8 @@
    "audio": "hymn-2026-12-16-v5.mp3",
    "pages": 21,
    "sync": "hymn-2026-12-16",
-   "text": "text/hymn-2026-12-16.html"
+   "text": "text/hymn-2026-12-16.html",
+   "video": "videos/hymn-2026-12-16.mp4"
   },
   {
    "id": "hymn-2026-12-15",
@@ -286,7 +287,8 @@
    "pdf": "spiritual-2026-12-16-v2.pdf",
    "pages": 23,
    "audio": "spiritual-2026-12-16-v2.mp3",
-   "sync": "spiritual-2026-12-16-v2"
+   "sync": "spiritual-2026-12-16-v2",
+   "video": "videos/spiritual-2026-12-16.mp4"
   },
   {
    "id": "jobs-2026-12-14",
@@ -315,7 +317,8 @@
    "pdf": "spiritual-2026-12-17-v2.pdf",
    "pages": 25,
    "audio": "spiritual-2026-12-17-v2.mp3",
-   "sync": "spiritual-2026-12-17-v2"
+   "sync": "spiritual-2026-12-17-v2",
+   "video": "videos/spiritual-2026-12-17.mp4"
   },
   {
    "id": "culture-2026-12-14",
