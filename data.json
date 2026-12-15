@@ -464,7 +464,8 @@
    "pages": 5,
    "audio": "science-2026-12-08-v2.mp3",
    "sync": "science-2026-12-08",
-   "text": "text/science-2026-12-08.html"
+   "text": "text/science-2026-12-08.html",
+   "video": "videos/science-2026-12-08.mp4"
   },
   {
    "id": "science-2026-12-11",
@@ -488,7 +489,8 @@
    "pdf": "hymn-2026-12-09.pdf",
    "pages": 16,
    "audio": "hymn-2026-12-09-v2.mp3",
-   "sync": "hymn-2026-12-09"
+   "sync": "hymn-2026-12-09",
+   "video": "videos/hymn-2026-12-09.mp4"
   },
   {
    "id": "spiritual-2026-12-14",
