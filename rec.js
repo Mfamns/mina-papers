@@ -426,22 +426,28 @@
     return 'mina-' + (it.title || 'video').replace(/[^\u0600-\u06FF\w-]+/g, '-') + extOf(it.mime);
   }
   var _prebuilt = null;
-  function prebuiltFor(issueId) {
-    if (!issueId) return Promise.resolve(null);
-    if (_prebuilt) return Promise.resolve(_prebuilt[issueId] || null);
+  function prebuiltFor(it) {
+    var issueId = (it && it.issueId) || '';
+    var key = issueId || ((it && it.title) || '') + '|' + ((it && it.section) || '');
+    if (_prebuilt) return Promise.resolve(_prebuilt[key] || (issueId ? _prebuilt[issueId] : null) || null);
     return fetch('data.json?v=' + Date.now(), { cache: 'no-store' })
       .then(function (r) { return r.json(); })
       .then(function (d) {
         _prebuilt = {};
-        (d.issues || []).forEach(function (i) { if (i.video) _prebuilt[i.id] = i; });
-        return _prebuilt[issueId] || null;
+        (d.issues || []).forEach(function (i) {
+          if (!i.video) return;
+          _prebuilt[i.id] = i;
+          var secName = (i.section === 'church' ? 'أخبار الكنيسة اليومية' : i.section === 'daily' ? 'أخبار مينا اليومية' : i.section === 'economy' ? 'ملخص الاقتصاد' : i.section === 'spiritual' ? 'النشرة الروحية من القراءات' : i.section === 'hymn' ? 'نشرة لحن اليوم' : i.section === 'science' ? 'نشرة مينا العلمية' : i.section === 'jobs' ? 'أخبار وظائف مينا اليومية' : i.section === 'culture' ? 'الثقافية' : '');
+          if (i.title && secName) _prebuilt[(i.title) + '|' + secName] = i;
+        });
+        return _prebuilt[key] || (issueId ? _prebuilt[issueId] : null) || null;
       })
       .catch(function () { return null; });
   }
 
   function share(it, url) {
     /* فيديو العدد الجاهز (mp4 H.264+AAC) هو اللي بيتشارك — مش التسجيل المحلي */
-    prebuiltFor(it.issueId).then(function (ready) {
+    prebuiltFor(it).then(function (ready) {
       if (ready) { shareReady(ready, ready.video); return; }
       shareLocal(it, url);
     });
