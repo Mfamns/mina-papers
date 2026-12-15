@@ -3,7 +3,7 @@
   "name": "جرايد مينا",
   "tagline": "كل أعدادك اليومية في مكان واحد"
  },
- "updated": "2026-12-15 ٧:٠٥ ص",
+ "updated": "2026-12-15 ٧:٢٣ ص",
  "updatedLabel": "١٥ ديسمبر ٢٠٢٦ · ٢:٠٢ ص",
  "sections": [
   {
@@ -212,6 +212,18 @@
    "pdf": "daily-2026-12-14.pdf",
    "pages": 6,
    "audio": "daily-2026-12-14.mp3"
+  },
+  {
+   "id": "economy-2026-12-15",
+   "section": "economy",
+   "date": "2026-12-15",
+   "label": "الثلاثاء ١٥ ديسمبر ٢٠٢٦",
+   "title": "العدد الخامس عشر",
+   "pdf": "economy-2026-12-15.pdf",
+   "pages": 4,
+   "audio": "economy-2026-12-15.mp3",
+   "sync": "economy-2026-12-15",
+   "video": "videos/economy-2026-12-15.mp4"
   },
   {
    "id": "economy-2026-12-14",
