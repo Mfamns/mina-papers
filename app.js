@@ -1150,7 +1150,7 @@
     sh.innerHTML = '<div class="dlbox vidbox">' +
       '<div class="vidhead"><b>' + esc(s.name || '') + (issue.title ? ' — ' + esc(issue.title) : '') + '</b>' +
       '<button type="button" class="vbtn" id="vidClose" aria-label="اقفل">✕</button></div>' +
-      '<p class="vidsub">' + esc(issue.label || issue.date) + ' — فيديو العدد على تيك توك</p>' +
+      '<p class="vidsub">' + esc(issue.label || issue.date) + ' — ' + (tid ? 'فيديو العدد على تيك توك' : 'فيديو العدد — اسمع واقرأ') + '</p>' +
       inner +
       (url ? '<a class="vidopen" href="' + esc(url) + '" target="_blank" rel="noopener">افتح في تيك توك</a>' : '') +
       '</div>';
@@ -3661,7 +3661,7 @@
       location.reload();
     });
     window.addEventListener('load', function () {
-      navigator.serviceWorker.register('sw.js?v=317').then(function (reg) {
+      navigator.serviceWorker.register('sw.js?v=318').then(function (reg) {
         swReg = reg;
         if (reg.waiting && navigator.serviceWorker.controller) { $('#updateBar').hidden = false; }
         reg.addEventListener('updatefound', function () {
