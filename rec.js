@@ -140,7 +140,7 @@
     if (!supported()) return Promise.resolve('nosupport');
     var info = (window.MinaSync && MinaSync.getIssue) ? MinaSync.getIssue() : null;
     if (!info) return Promise.resolve('noissue');
-    issueInfo = { title: info.title || info.label || '', sectionName: info.sectionName || '', pdf: info.pdf || '' };
+    issueInfo = { id: info.id || '', title: info.title || info.label || '', sectionName: info.sectionName || '', pdf: info.pdf || '' };
     audioEl = (window.MinaSync && MinaSync.getAudio) ? MinaSync.getAudio() : null;
     if (!audioEl) return Promise.resolve('noaudio');
     var mime = pickMime();
@@ -209,12 +209,79 @@
     return true;
   }
 
+
+  /* ---------- كتابة المدة جوه ملف webm (MediaRecorder بيسيبه من غير Duration) ---------- */
+  function vintSize(b, i) {
+    for (var n = 1; n <= 8; n++) { if (b[i] & (0x80 >> (n - 1))) return n; }
+    return 8;
+  }
+  function readVint(b, i) {
+    var n = vintSize(b, i), v = b[i] & (0xff >> n);
+    for (var k = 1; k < n; k++) v = v * 256 + b[i + k];
+    return { val: v, len: n, unknown: v === Math.pow(2, 7 * n) - 1 };
+  }
+  function writeVint(b, i, val, len) {
+    var v = val;
+    for (var k = len - 1; k >= 0; k--) { b[i + k] = v & 0xff; v = Math.floor(v / 256); }
+    b[i] |= 0x80 >> (len - 1);
+  }
+  function fixWebmDuration(blob, durationMs) {
+    return blob.arrayBuffer().then(function (ab) {
+      var b = new Uint8Array(ab), i, segAt = -1, segSizeLen = 0, segSizePos = 0, segSize = -1;
+      /* Segment */
+      for (i = 0; i + 4 < b.length; i++) {
+        if (b[i] === 0x18 && b[i + 1] === 0x53 && b[i + 2] === 0x80 && b[i + 3] === 0x67) { segAt = i; break; }
+      }
+      if (segAt < 0) return blob;
+      segSizePos = segAt + 4;
+      var sv = readVint(b, segSizePos);
+      segSizeLen = sv.len; if (!sv.unknown) segSize = sv.val;
+      /* Info */
+      var infoAt = -1;
+      for (i = segSizePos + segSizeLen; i + 4 < b.length; i++) {
+        if (b[i] === 0x15 && b[i + 1] === 0x49 && b[i + 2] === 0xA9 && b[i + 3] === 0x66) { infoAt = i; break; }
+        if (b[i] === 0x1F && b[i + 1] === 0x43 && b[i + 2] === 0xB6 && b[i + 3] === 0x75) break; /* Cluster: مفيش Info */
+      }
+      if (infoAt < 0) return blob;
+      var infoSizePos = infoAt + 4, iv = readVint(b, infoSizePos), infoStart = infoSizePos + iv.len;
+      var durAt = -1;
+      for (i = infoStart; i + 2 < infoStart + iv.val; i++) {
+        if (b[i] === 0x44 && b[i + 1] === 0x89) { durAt = i; break; }
+      }
+      var out;
+      if (durAt >= 0) {
+        out = new Uint8Array(b); /* Duration موجود: نكتب القيمة بس */
+        var dv = new DataView(out.buffer);
+        dv.setFloat64(durAt + 3, durationMs, false);
+      } else {
+        var ins = new Uint8Array(11);
+        ins[0] = 0x44; ins[1] = 0x89; ins[2] = 0x88;
+        new DataView(ins.buffer).setFloat64(3, durationMs, false);
+        out = new Uint8Array(b.length + 11);
+        out.set(b.subarray(0, infoStart), 0);
+        out.set(ins, infoStart);
+        out.set(b.subarray(infoStart), infoStart + 11);
+        var newInfoSize = iv.val + 11;
+        if (newInfoSize >= Math.pow(2, 7 * iv.len) - 1) return blob;
+        writeVint(out, infoSizePos, newInfoSize, iv.len);
+        if (segSize >= 0) writeVint(out, segSizePos, segSize + 11, segSizeLen);
+      }
+      return new Blob([out], { type: 'video/webm' });
+    }).catch(function () { return blob; });
+  }
+
   function finish(mime) {
     var base = (mime || 'video/webm').split(';')[0];
     var blob = new Blob(chunks, { type: base });
+    var elapsed = Math.max(0, Date.now() - startedAt);
+    var done = /webm/i.test(base) ? fixWebmDuration(blob, elapsed) : Promise.resolve(blob);
+    done.then(function (fixed) { saveItem(fixed, base); });
+  }
+
+  function saveItem(blob, base) {
     var id = 'vid-' + Date.now();
     var item = {
-      id: id, title: (issueInfo.title || 'فيديو'), section: issueInfo.sectionName || '',
+      id: id, issueId: issueInfo.id || '', title: (issueInfo.title || 'فيديو'), section: issueInfo.sectionName || '',
       created: Date.now(), size: blob.size, mime: blob.type, blob: blob
     };
     dbPut(item).then(function () {
@@ -358,7 +425,29 @@
   function fileName(it) {
     return 'mina-' + (it.title || 'video').replace(/[^\u0600-\u06FF\w-]+/g, '-') + extOf(it.mime);
   }
+  var _prebuilt = null;
+  function prebuiltFor(issueId) {
+    if (!issueId) return Promise.resolve(null);
+    if (_prebuilt) return Promise.resolve(_prebuilt[issueId] || null);
+    return fetch('data.json?v=' + Date.now(), { cache: 'no-store' })
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        _prebuilt = {};
+        (d.issues || []).forEach(function (i) { if (i.video) _prebuilt[i.id] = i; });
+        return _prebuilt[issueId] || null;
+      })
+      .catch(function () { return null; });
+  }
+
   function share(it, url) {
+    /* فيديو العدد الجاهز (mp4 H.264+AAC) هو اللي بيتشارك — مش التسجيل المحلي */
+    prebuiltFor(it.issueId).then(function (ready) {
+      if (ready) { shareReady(ready, ready.video); return; }
+      shareLocal(it, url);
+    });
+  }
+
+  function shareLocal(it, url) {
     var f = null;
     try { f = new File([it.blob], fileName(it), { type: it.blob.type || 'video/webm' }); } catch (e) {}
     var isWebm = !/mp4/i.test(it.mime || '');
@@ -367,7 +456,6 @@
       return;
     }
     if (isWebm) {
-      /* واتساب مش بيقبل webm — بننزّل الملف ونقول للمستخدم */
       toast('واتساب مش بيقبل webm — الملف اتنزّل، ابعته من المعرض أو حوّله لـmp4');
       download(it, url);
       return;
