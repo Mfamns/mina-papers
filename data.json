@@ -347,7 +347,8 @@
    "pdf": "church-2026-12-14-v2.pdf",
    "pages": 8,
    "audio": "church-2026-12-14.mp3",
-   "sync": "church-2026-12-14"
+   "sync": "church-2026-12-14",
+   "video": "videos/church-2026-12-14.mp4"
   },
   {
    "id": "church-2026-12-13",
@@ -359,7 +360,8 @@
    "pages": 8,
    "audio": "church-2026-12-13.mp3",
    "sync": "church-2026-12-13",
-   "text": "text/church-2026-12-13.html"
+   "text": "text/church-2026-12-13.html",
+   "video": "videos/church-2026-12-13.mp4"
   },
   {
    "id": "daily-2026-12-13",
@@ -370,7 +372,8 @@
    "pdf": "daily-2026-12-13.pdf",
    "pages": 4,
    "audio": "daily-2026-12-13.mp3",
-   "sync": "daily-2026-12-13"
+   "sync": "daily-2026-12-13",
+   "video": "videos/daily-2026-12-13.mp4"
   },
   {
    "id": "hymn-2026-12-14",
@@ -382,7 +385,8 @@
    "audio": "hymn-2026-12-14-v5.mp3",
    "pages": 16,
    "sync": "hymn-2026-12-14",
-   "text": "text/hymn-2026-12-14.html"
+   "text": "text/hymn-2026-12-14.html",
+   "video": "videos/hymn-2026-12-14.mp4"
   },
   {
    "id": "spiritual-2026-12-15",
@@ -434,7 +438,8 @@
    "pages": 9,
    "audio": "science-2026-12-12.mp3",
    "sync": "science-2026-12-12-v2",
-   "text": "text/science-2026-12-12.html"
+   "text": "text/science-2026-12-12.html",
+   "video": "videos/science-2026-12-12.mp4"
   },
   {
    "id": "science-2026-12-09",
@@ -494,7 +499,8 @@
    "text": "text/spiritual-2026-12-14.html",
    "sync": "spiritual-2026-12-14",
    "audio": "spiritual-2026-12-14-v5.mp3",
-   "tiktok": "https://www.tiktok.com/@mannofarag/video/7717979387747978517"
+   "tiktok": "https://www.tiktok.com/@mannofarag/video/7717979387747978517",
+   "video": "videos/spiritual-2026-12-14.mp4"
   },
   {
    "id": "spiritual-2026-12-13",
@@ -507,7 +513,8 @@
    "pages": 22,
    "sync": "spiritual-2026-12-13",
    "publishAt": "2026-12-13T05:00:00+02:00",
-   "text": "text/spiritual-2026-12-13.html"
+   "text": "text/spiritual-2026-12-13.html",
+   "video": "videos/spiritual-2026-12-13.mp4"
   },
   {
    "id": "hymn-2026-12-13",
@@ -520,7 +527,8 @@
    "pages": 34,
    "sync": "hymn-2026-12-13",
    "text": "text/hymn-2026-12-13.html",
-   "tiktok": "https://www.tiktok.com/@mannofarag/video/7717979736395320597"
+   "tiktok": "https://www.tiktok.com/@mannofarag/video/7717979736395320597",
+   "video": "videos/hymn-2026-12-13.mp4"
   },
   {
    "id": "spiritual-2026-12-12",
@@ -532,7 +540,8 @@
    "audio": "spiritual-2026-12-12.mp3",
    "pages": 20,
    "text": "text/spiritual-2026-12-12.html",
-   "sync": "spiritual-2026-12-12"
+   "sync": "spiritual-2026-12-12",
+   "video": "videos/spiritual-2026-12-12.mp4"
   },
   {
    "id": "hymn-2026-12-12",
@@ -545,7 +554,8 @@
    "publishAt": "2026-12-12T05:00:00+02:00",
    "text": "text/hymn-2026-12-12.html",
    "audio": "hymn-2026-12-12-v2.mp3",
-   "sync": "hymn-2026-12-12"
+   "sync": "hymn-2026-12-12",
+   "video": "videos/hymn-2026-12-12.mp4"
   },
   {
    "id": "spiritual-2026-12-11",
