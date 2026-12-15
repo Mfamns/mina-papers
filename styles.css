@@ -1368,7 +1368,7 @@ body.th-church .reader.theme-dark .rbar,body.th-church .reader.theme-dark .rsecs
 body.th-church .reader.theme-dark .rp{color:#F5E8D3}
 body.th-church .reader.theme-dark .rh{color:#E6C57E}
 body.th-church .reader.theme-dark #rTitle{color:#FBF1DF}
-body.th-church .reader.theme-dark .w.cur{background:rgba(230,197,126,.26);color:#FFF9EC}
+body.th-church .reader.theme-dark .w.cur{background-color:rgba(230,197,126,.26);color:#FFF9EC}
 body.th-church .reader.theme-dark .rchip{background:#3E0F1D;border-color:rgba(230,197,126,.24);color:#F0DCBC}
 body.th-church .reader.theme-dark .rchip.on{background:rgba(230,197,126,.24);border-color:var(--gold);color:#FFF7E6}
 body.th-church .reader.theme-dark .vbtn{background:#3E0F1D;border-color:rgba(230,197,126,.24);color:#F0DCBC}
