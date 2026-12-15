@@ -1215,7 +1215,8 @@
       '<div class="actions">' +
       '<button class="btn primary" data-open="' + esc(issue.id) + '">اقرأ' + (isDownloaded(issue) ? ' ✓' : '') + '</button>' +
       (issue.text ? '<button class="btn" data-text="' + esc(issue.id) + '">نص</button>' : '') +
-      ((issue.audio && !issue.syncOff) ? '<button class="btn" data-sync="' + esc(issue.id) + '">اسمع واقرأ</button>' : '') +
+      ((issue.audio && issue.sync && !issue.syncOff) ? '<button class="btn" data-sync="' + esc(issue.id) + '">اسمع واقرأ</button>' : '') +
+      ((issue.audio && (!issue.sync || issue.syncOff)) ? '<button class="btn" data-listen="' + esc(issue.id) + '">اسمع</button>' : '') +
       ((issue.tiktok || issue.video) ? '<button class="btn vidbtn" data-vid="' + esc(issue.id) + '">فيديو</button>' : '') +
       '</div></article>';
   }
@@ -1520,6 +1521,7 @@
     if (t.hasAttribute('data-f')) { filter = t.getAttribute('data-f'); render(); window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
     if (t.hasAttribute('data-vid')) { var vi = findIssue(t.getAttribute('data-vid')); if (vi) { markSeen(vi.id); render(); vidOpen(vi); } return; }
     if (t.hasAttribute('data-sync')) { var si = findIssue(t.getAttribute('data-sync')); markSeen(si.id); render(); openSync(si, { preferSync: true }); return; }
+    if (t.hasAttribute('data-listen')) { var li = findIssue(t.getAttribute('data-listen')); if (li) { markSeen(li.id); render(); openSync(Object.assign({}, li, { sync: '', text: '', sections: '' }), { preferSync: false }); } return; }
     if (t.hasAttribute('data-text')) { var ti = findIssue(t.getAttribute('data-text')); markSeen(ti.id); render(); openSync(ti, { preferSync: false }); return; }
     if (t.hasAttribute('data-listen')) { playIssue(findIssue(t.getAttribute('data-listen'))); return; }
     var it = findIssue(t.getAttribute('data-open'));
@@ -3682,7 +3684,7 @@
       location.reload();
     });
     window.addEventListener('load', function () {
-      navigator.serviceWorker.register('sw.js?v=337').then(function (reg) {
+      navigator.serviceWorker.register('sw.js?v=338').then(function (reg) {
         swReg = reg;
         if (reg.waiting && navigator.serviceWorker.controller) { $('#updateBar').hidden = false; }
         reg.addEventListener('updatefound', function () {
