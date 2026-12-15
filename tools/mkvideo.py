@@ -102,6 +102,26 @@ def main():
             f.write("file '%s'\nduration %.3f\n" % (fp, dur))
         f.write("file '%s'\n" % concat[-1][0])
     print('frames:', len(concat), 'total:', total)
+    if len(sys.argv) > 6 and sys.argv[6] == 'encode':
+        import subprocess
+        kf = []
+        acc = 0.0
+        for _, dd in concat:
+            kf.append('%.3f' % acc); acc += dd
+        audio = pdf_path[:-4] + '.mp3'
+        out = os.path.join(os.path.dirname(os.path.abspath(pdf_path)), 'videos',
+                           os.path.basename(pdf_path)[:-4] + '.mp4')
+        os.makedirs(os.path.dirname(out), exist_ok=True)
+        cmd = ['ffmpeg', '-v', 'error', '-y', '-f', 'concat', '-safe', '0',
+               '-i', os.path.join(out_dir, 'list.txt'), '-i', audio, '-t', '%.3f' % total,
+               '-c:v', 'libx264', '-preset', 'veryfast', '-tune', 'stillimage',
+               '-crf', '30', '-r', '3', '-pix_fmt', 'yuv420p',
+               '-force_key_frames', ','.join(kf),
+               '-c:a', 'aac', '-ac', '1', '-b:a', '48k', '-ar', '44100',
+               '-movflags', '+faststart', out]
+        print('encoding:', out)
+        subprocess.run(cmd, check=True)
+        print('size: %.1f MB' % (os.path.getsize(out) / 1048576.0))
 
 if __name__ == '__main__':
     main()
