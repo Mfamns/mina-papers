@@ -265,6 +265,49 @@
     s.hidden = false;
   }
 
+  function readyVids() {
+    return fetch('data.json?v=' + Date.now(), { cache: 'no-store' })
+      .then(function (r) { return r.json(); })
+      .then(function (d) { return (d.issues || []).filter(function (i) { return i.video; }); })
+      .catch(function () { return []; });
+  }
+
+  function shareReady(it, src) {
+    var name = 'mina-' + (it.title || 'video').replace(/[^\u0600-\u06FF\w-]+/g, '-') + '.mp4';
+    function dl() {
+      var a = document.createElement('a');
+      a.href = src; a.download = name;
+      document.body.appendChild(a); a.click(); a.remove();
+      toast('الملف اتنزّل — ابعته من المعرض');
+    }
+    fetch(src).then(function (r) { return r.blob(); }).then(function (b) {
+      var f = null;
+      try { f = new File([b], name, { type: 'video/mp4' }); } catch (e) {}
+      if (f && navigator.canShare && navigator.canShare({ files: [f] })) {
+        navigator.share({ files: [f], title: it.title }).catch(function () {});
+        return;
+      }
+      dl();
+    }).catch(function () { window.open(src, '_blank'); });
+  }
+
+  function readyCard(it, list) {
+    var src = it.video;
+    var card = el('div', 'vidcard');
+    card.innerHTML = '<video controls playsinline preload="metadata" src="' + src + '"></video>' +
+      '<div class="vidmeta"><b>' + (it.title || 'فيديو') + '</b>' +
+      '<span>' + (it.label || '') + ' · فيديو جاهز</span></div>' +
+      '<div class="vidacts"><button class="vidbtn" data-rshare="1">شارك</button>' +
+      '<button class="vidbtn" data-rsave="1">حمّل</button></div>';
+    list.appendChild(card);
+    card.querySelector('[data-rshare]').addEventListener('click', function () { shareReady(it, src); });
+    card.querySelector('[data-rsave]').addEventListener('click', function () {
+      var a = document.createElement('a');
+      a.href = src; a.download = src.split('/').pop();
+      document.body.appendChild(a); a.click(); a.remove();
+    });
+  }
+
   function openLib() {
     var o = document.getElementById('vidLib');
     if (!o) {
@@ -277,28 +320,39 @@
     o.hidden = false;
     var list = o.querySelector('#vidList');
     list.innerHTML = '<p class="vidhint">بيحمّل…</p>';
-    dbAll().then(function (items) {
+    Promise.all([readyVids(), dbAll()]).then(function (res) {
+      var ready = res[0] || [];
+      var items = res[1] || [];
       items.sort(function (a, b) { return b.created - a.created; });
-      o.querySelector('#vidCount').textContent = items.length ? ar(items.length) + ' فيديو' : '';
-      if (!items.length) { list.innerHTML = '<p class="vidempty">مفيش فيديوهات محفوظة لسه. افتح عدد من القارئ ودوس «فيديو».</p>'; return; }
+      o.querySelector('#vidCount').textContent = (ready.length + items.length) ? ar(ready.length + items.length) + ' فيديو' : '';
       list.innerHTML = '';
-      items.forEach(function (it) {
-        var url = URL.createObjectURL(it.blob);
-        var card = el('div', 'vidcard');
-        card.innerHTML = '<video controls playsinline preload="metadata" src="' + url + '"></video>' +
-          '<div class="vidmeta"><b>' + (it.title || 'فيديو') + '</b>' +
-          '<span>' + (it.section || '') + ' · ' + (it.size / 1048576).toFixed(1) + ' ميجا</span></div>' +
-          '<div class="vidacts"><button class="vidbtn" data-share="' + it.id + '">شارك</button>' +
-          '<button class="vidbtn" data-save="' + it.id + '">حمّل</button>' +
-          '<button class="vidbtn ghost" data-del="' + it.id + '">امسح</button></div>';
-        list.appendChild(card);
-        card.querySelector('[data-share]').addEventListener('click', function () { share(it, url); });
-        card.querySelector('[data-save]').addEventListener('click', function () { download(it, url); });
-        card.querySelector('[data-del]').addEventListener('click', function () {
-          if (!confirm('تمسح الفيديو ده؟')) return;
-          dbDel(it.id).then(function () { URL.revokeObjectURL(url); openLib(); });
+      if (ready.length) {
+        var h1 = el('div', 'vidsec'); h1.textContent = 'فيديوهات الأعداد الجاهزة'; list.appendChild(h1);
+        ready.forEach(function (it) { readyCard(it, list); });
+      }
+      if (items.length) {
+        var h2 = el('div', 'vidsec'); h2.textContent = 'اللي سجلته بنفسك'; list.appendChild(h2);
+        items.forEach(function (it) {
+          var url = URL.createObjectURL(it.blob);
+          var card = el('div', 'vidcard');
+          card.innerHTML = '<video controls playsinline preload="metadata" src="' + url + '"></video>' +
+            '<div class="vidmeta"><b>' + (it.title || 'فيديو') + '</b>' +
+            '<span>' + (it.section || '') + ' · ' + (it.size / 1048576).toFixed(1) + ' ميجا</span></div>' +
+            '<div class="vidacts"><button class="vidbtn" data-share="' + it.id + '">شارك</button>' +
+            '<button class="vidbtn" data-save="' + it.id + '">حمّل</button>' +
+            '<button class="vidbtn ghost" data-del="' + it.id + '">امسح</button></div>';
+          list.appendChild(card);
+          card.querySelector('[data-share]').addEventListener('click', function () { share(it, url); });
+          card.querySelector('[data-save]').addEventListener('click', function () { download(it, url); });
+          card.querySelector('[data-del]').addEventListener('click', function () {
+            if (!confirm('تمسح الفيديو ده؟')) return;
+            dbDel(it.id).then(function () { URL.revokeObjectURL(url); openLib(); });
+          });
         });
-      });
+      }
+      if (!ready.length && !items.length) {
+        list.innerHTML = '<p class="vidempty">مفيش فيديوهات لسه. افتح عدد من القارئ ودوس «فيديو».</p>';
+      }
     });
   }
   function fileName(it) {

@@ -1419,3 +1419,5 @@ body.th-church .dlhead{background:#3A0C19;border-color:rgba(230,197,126,.20);col
   background:rgba(36,6,15,.96);color:#F7EBD7;border:1px solid rgba(230,197,126,.36);border-radius:999px;
   padding:10px 18px;font-size:13px;opacity:0;pointer-events:none;transition:.25s;max-width:88vw;text-align:center}
 .vidtoast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+
+.vidsec{color:#E6C57E;font-size:12.5px;font-weight:700;padding:10px 4px 2px;opacity:.9}
