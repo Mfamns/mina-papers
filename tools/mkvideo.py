@@ -103,7 +103,6 @@ def main():
         f.write("file '%s'\n" % concat[-1][0])
     print('frames:', len(concat), 'total:', total)
     if len(sys.argv) > 6 and sys.argv[6] == 'encode':
-        import subprocess
         kf = []
         acc = 0.0
         for _, dd in concat:
