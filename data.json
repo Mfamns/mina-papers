@@ -451,7 +451,8 @@
    "pages": 18,
    "audio": "science-2026-12-09-v2.mp3",
    "sync": "science-2026-12-09",
-   "text": "text/science-2026-12-09.html"
+   "text": "text/science-2026-12-09.html",
+   "video": "videos/science-2026-12-09.mp4"
   },
   {
    "id": "science-2026-12-08",
@@ -475,7 +476,8 @@
    "pages": 12,
    "audio": "science-2026-12-11-v3.mp3",
    "sync": "science-2026-12-11",
-   "text": "text/science-2026-12-11.html"
+   "text": "text/science-2026-12-11.html",
+   "video": "videos/science-2026-12-11.mp4"
   },
   {
    "id": "hymn-2026-12-09",
@@ -567,7 +569,8 @@
    "audio": "spiritual-2026-12-11-v2.mp3",
    "pages": 18,
    "text": "text/spiritual-2026-12-11.html",
-   "sync": "spiritual-2026-12-11"
+   "sync": "spiritual-2026-12-11",
+   "video": "videos/spiritual-2026-12-11.mp4"
   },
   {
    "id": "hymn-2026-12-11",
@@ -580,7 +583,8 @@
    "pages": 14,
    "publishAt": "2026-12-11T18:00:00+02:00",
    "text": "text/hymn-2026-12-11.html",
-   "sync": "hymn-2026-12-11"
+   "sync": "hymn-2026-12-11",
+   "video": "videos/hymn-2026-12-11.mp4"
   },
   {
    "id": "economy-2026-12-11",
@@ -592,7 +596,8 @@
    "audio": "economy-2026-12-11-v2.mp3",
    "text": "text/economy-2026-12-11.html",
    "pages": 4,
-   "sync": "economy-2026-12-11"
+   "sync": "economy-2026-12-11",
+   "video": "videos/economy-2026-12-11.mp4"
   },
   {
    "id": "daily-2026-12-11",
@@ -605,7 +610,8 @@
    "text": "text/daily-2026-12-11.html",
    "sync": "daily-2026-12-11",
    "pages": 15,
-   "tiktok": "https://www.tiktok.com/@mannofarag/video/7717978607792033044"
+   "tiktok": "https://www.tiktok.com/@mannofarag/video/7717978607792033044",
+   "video": "videos/daily-2026-12-11.mp4"
   },
   {
    "id": "church-2026-12-11",
@@ -628,7 +634,8 @@
    "pages": 8,
    "text": "text/tech-2026-12-11.html",
    "audio": "tech-2026-12-11-v2.mp3",
-   "sync": "tech-2026-12-11"
+   "sync": "tech-2026-12-11",
+   "video": "videos/tech-2026-12-11.mp4"
   },
   {
    "id": "tech-2026-12-10",
@@ -652,7 +659,8 @@
    "pages": 12,
    "text": "text/science-2026-12-10.html",
    "sync": "science-2026-12-10",
-   "tiktok": "https://www.tiktok.com/@mannofarag/video/7717979060881673492"
+   "tiktok": "https://www.tiktok.com/@mannofarag/video/7717979060881673492",
+   "video": "videos/science-2026-12-10.mp4"
   },
   {
    "id": "jobs-2026-12-10",
@@ -675,7 +683,8 @@
    "pages": 14,
    "text": "text/hymn-2026-12-10.html",
    "audio": "hymn-2026-12-10-v2.mp3",
-   "sync": "hymn-2026-12-10"
+   "sync": "hymn-2026-12-10",
+   "video": "videos/hymn-2026-12-10.mp4"
   },
   {
    "id": "economy-2026-12-10",
@@ -699,7 +708,8 @@
    "audio": "daily-2026-12-10-v2.mp3",
    "pages": 15,
    "text": "text/daily-2026-12-10.html",
-   "sync": "daily-2026-12-10"
+   "sync": "daily-2026-12-10",
+   "video": "videos/daily-2026-12-10.mp4"
   },
   {
    "id": "culture-2026-12-10",
