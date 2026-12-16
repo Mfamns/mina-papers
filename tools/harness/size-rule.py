@@ -30,7 +30,7 @@ def main():
         if a == '--days' and i + 1 < len(sys.argv): force_days = int(sys.argv[i + 1])
     ex, tracked, pub, before = published_files()
     today = date.today()
-    days = force_days if force_days else (2 if before > WIDEN_AT else 3)
+    days = force_days if force_days is not None else (2 if before > WIDEN_AT else 3)
     vids = []
     for f in tracked:
         m = re.match(r'videos/([a-z]+)-(\d{4}-\d{2}-\d{2})(?:-v\d+)?\.mp4$', f)
