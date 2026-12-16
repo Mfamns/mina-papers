@@ -38,7 +38,9 @@
   "text": "text/spiritual-2026-12-11.html"
  },
  "science-2026-12-11": {
-  "text": "text/science-2026-12-11.html"
+  "text": "text/science-2026-12-11.html",
+  "audio": "science-2026-12-11-v3.mp3",
+  "sync": "science-2026-12-11"
  },
  "hymn-2026-12-11": {
   "text": "text/hymn-2026-12-11.html"
@@ -66,5 +68,8 @@
  },
  "church-2026-12-10": {
   "text": "text/church-2026-12-10.html"
+ },
+ "economy-2026-12-10": {
+  "audio": "economy-2026-12-10.mp3"
  }
 }
