@@ -31,3 +31,7 @@
 
 ## ملاحظة
 - أدوات العلوم/التكنولوجيا (`build5.py`, `stamp.py`, `script_from_content.py`) **مش موجودة هنا** — كانت عند وكيل العلوم واتمسحت مع مجلده. لازم تُبنى من جديد أو تُطلب من وكيل العلوم لو لسه عنده نسخة.
+
+## أدوات العلوم/التكنولوجيا
+
+موجودة في `tools/science/` (build5.py، build5.sh، stamp.py، script_from_content.py، split6.py، measure.py، img/).
