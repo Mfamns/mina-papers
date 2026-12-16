@@ -142,8 +142,7 @@
    "pdf": "spiritual-2026-12-18.pdf",
    "pages": 19,
    "audio": "spiritual-2026-12-18.mp3",
-   "sync": "spiritual-2026-12-18",
-   "video": "videos/spiritual-2026-12-18-v2.mp4"
+   "sync": "spiritual-2026-12-18"
   },
   {
    "id": "spiritual-2026-12-17",
@@ -942,6 +941,15 @@
    "label": "الأربعاء ١٦ ديسمبر ٢٠٢٦ · ١٢ م",
    "title": "ملحق ١٢ م · ٥ بوستات (أرقام ٢٩٩–٣٠٣)",
    "pdf": "hourly-2026-12-16-1200.pdf",
+   "pages": 1
+  },
+  {
+   "id": "hourly-2026-12-16-1300",
+   "section": "hourly",
+   "date": "2026-12-16",
+   "label": "الأربعاء ١٦ ديسمبر ٢٠٢٦ · ١ م",
+   "title": "ملحق ١ م · ٥ بوستات (أرقام ٣٠٤–٣٠٨)",
+   "pdf": "hourly-2026-12-16-1300.pdf",
    "pages": 1
   }
  ],
