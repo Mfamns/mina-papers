@@ -1,3 +1,6 @@
+/* خط قبطي (١٦ ديسمبر): النص القبطي في نشرات الكنيسة كان بيطلع بحروف لاتينية مقلوبة */
+@font-face{font-family:"MinaCoptic";src:url("fonts/NotoSansCoptic-Regular.ttf") format("truetype");
+  font-display:swap;unicode-range:U+2C80-2CFF,U+03E2-03EF,U+102E0-102FF}
 :root{
   --bg:#0C0B0A; --panel:#14120F; --panel-2:#1A1713; --panel-3:#221E18;
   --gold:#D8B26A; --gold-2:#C9A45C; --beige:#EDE3D2; --muted:#A2947E;
@@ -196,9 +199,9 @@ body.has-audio .vfoot{padding-bottom:calc(58px + var(--safe-b))}
 .pgbtn.on{background:rgba(216,178,106,.32);border-color:var(--gold);color:#FFF8EA;font-weight:700}
 .rbody{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:18px 18px 40px}
 .rpage{max-width:660px;margin:0 auto}
-.rp{font-family:"Amiri",Georgia,serif;font-size:19px;line-height:2.02;color:#EFE3CE;
+.rp{font-family:"MinaCoptic","Amiri",Georgia,serif;font-size:19px;line-height:2.02;color:#EFE3CE;
   text-align:right;margin:0 0 16px;letter-spacing:0;word-spacing:normal;text-align-last:right;hyphens:none}
-.rh{font-family:"Amiri",Georgia,serif;font-size:20px;color:var(--gold);margin:22px 0 12px;
+.rh{font-family:"MinaCoptic","Amiri",Georgia,serif;font-size:20px;color:var(--gold);margin:22px 0 12px;
   padding-inline-start:0;border-inline-start:0;line-height:1.7}
 .rh:first-child{margin-top:0}
 .rh3{font-size:17px;margin:16px 0 8px;opacity:.92}
