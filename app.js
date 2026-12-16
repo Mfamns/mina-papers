@@ -189,6 +189,13 @@
     DATA.issues = (DATA.issues || []).filter(function (i) { return i.section !== HOURLY_SEC; }).concat(keep);
     sortIssues();
   }
+  /* v360: الأعداد اللي تاريخها بعد النهاردة (بتوقيت القاهرة) ما تظهرش في القوائم
+     ولا تتحسب كـ«أحدث عدد» — تفضل مخزّنة وتظهر في يومها. */
+  function cairoToday() {
+    try { return new Date().toLocaleDateString('en-CA', { timeZone: 'Africa/Cairo' }); }
+    catch (e) { return new Date().toISOString().slice(0, 10); }
+  }
+  function isFutureIssue(i) { var t = cairoToday(); return !!(i && i.date && String(i.date) > t); }
   function sortIssues() {
     DATA.issues.sort(function (a, b) {
       var d = String(b.date || '').localeCompare(String(a.date || ''));
@@ -1270,19 +1277,20 @@
   }
 
   function render() {
+    var vis = (DATA.issues || []).filter(function (i) { return !isFutureIssue(i); });
     var counts = {};
-    DATA.issues.forEach(function (i) { counts[i.section] = (counts[i.section] || 0) + 1; });
+    vis.forEach(function (i) { counts[i.section] = (counts[i.section] || 0) + 1; });
 
-    var chips = ['<button class="chip' + (filter === 'all' ? ' on' : '') + '" data-f="all">الكل <b>' + num(DATA.issues.length) + '</b></button>'];
+    var chips = ['<button class="chip' + (filter === 'all' ? ' on' : '') + '" data-f="all">الكل <b>' + num(vis.length) + '</b></button>'];
     DATA.sections.forEach(function (s) {
       if (s.hidden) return;
-      if (!counts[s.id] && DATA.issues.length && !s.alwaysShow) return;
+      if (!counts[s.id] && vis.length && !s.alwaysShow) return;
       chips.push('<button class="chip' + (filter === s.id ? ' on' : '') + '" data-f="' + esc(s.id) + '" style="--c:' + esc(col(s)) + '">' +
         esc(s.short) + ' <b>' + num(counts[s.id] || 0) + '</b></button>');
     });
     chips.push('<button class="chip' + (filter === 'tiktok' ? ' on' : '') + '" data-f="tiktok" style="--c:#25F4EE">تيك توك <b>' + num(9) + '</b></button>');
     $('#filters').innerHTML = chips.join('');
-    $('#filters').style.display = DATA.issues.length ? '' : 'none';
+    $('#filters').style.display = vis.length ? '' : 'none';
 
     /* قسم تيك توك: كروت فيديو مش أعداد */
     if (filter === 'tiktok') {
@@ -1307,13 +1315,13 @@
       paintBg();
       return;
     }
-    var list = DATA.issues.filter(function (i) { return filter === 'all' || i.section === filter; });
+    var list = vis.filter(function (i) { return filter === 'all' || i.section === filter; });
     var dates = [];
     list.forEach(function (i) { if (dates.indexOf(i.date) < 0) dates.push(i.date); });
 
     /* الرئيسية: أحدث عدد لكل قسم، مع احترام موعد النشر */
     var nowMs = Date.now();
-    function released(i) { return !i.publishAt || Date.parse(i.publishAt) <= nowMs; }
+    function released(i) { return (!i.publishAt || Date.parse(i.publishAt) <= nowMs) && !isFutureIssue(i); }
     var latestBySec = {}, order = [];
     list.forEach(function (i) {
       if (!released(i) || latestBySec[i.section]) return;
@@ -2291,7 +2299,7 @@
     FEED.posts.forEach(function (p) { if (String(p.at || '') > newestAt) newestAt = String(p.at || ''); });
     var stale = !newestAt || (Date.now() - new Date(newestAt).getTime() > 36 * 3600 * 1000);
     if (stale && DATA.issues && DATA.issues.length) {
-      var issList = DATA.issues.slice().sort(function (a, b) { return String(b.date).localeCompare(String(a.date)); }).slice(0, 10);
+      var issList = DATA.issues.filter(function (i) { return !isFutureIssue(i); }).slice().sort(function (a, b) { return String(b.date).localeCompare(String(a.date)); }).slice(0, 10);
       var issHtml = '<div class="tlgroup">آخر الأعداد المنشورة — الفيد واقف مؤقتًا</div>' + issList.map(function (it) {
         var s0 = sec(it.section) || {};
         return '<article class="tlcard" style="--c:' + esc(col(s0)) + '">' +
@@ -2627,7 +2635,8 @@
   function newIssues() { var seen = seenIssues(); return (DATA.issues || []).filter(function (i) { return seen.indexOf(i.id) < 0; }); }
   function markAllIssuesSeen() { try { localStorage.setItem(SEEN_KEY, JSON.stringify((DATA.issues || []).map(function (i) { return i.id; }))); } catch (e) {} }
   function vgLatest() {
-    return (DATA.issues || []).slice().sort(function (a, b) { return String(b.date).localeCompare(String(a.date)); }).slice(0, 8);
+    return (DATA.issues || []).filter(function (i) { return !isFutureIssue(i); })
+      .slice().sort(function (a, b) { return String(b.date).localeCompare(String(a.date)); }).slice(0, 8);
   }
   function vgRefresh(btn) {
     if (btn) { btn.disabled = true; btn.dataset.t = btn.textContent; btn.textContent = '…'; }
@@ -3684,7 +3693,7 @@
       location.reload();
     });
     window.addEventListener('load', function () {
-      navigator.serviceWorker.register('sw.js?v=359').then(function (reg) {
+      navigator.serviceWorker.register('sw.js?v=360').then(function (reg) {
         swReg = reg;
         if (reg.waiting && navigator.serviceWorker.controller) { $('#updateBar').hidden = false; }
         reg.addEventListener('updatefound', function () {
