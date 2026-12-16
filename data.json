@@ -923,6 +923,19 @@
    "audio": "church-2026-12-16-v2.mp3",
    "sync": "church-2026-12-16",
    "video": "videos/church-2026-12-16-v2.mp4"
+  },
+  {
+   "id": "science-2026-12-16",
+   "section": "science",
+   "date": "2026-12-16",
+   "label": "الأربعاء ١٦ ديسمبر ٢٠٢٦",
+   "title": "العدد التاسع",
+   "pdf": "science-2026-12-16.pdf",
+   "pages": 8,
+   "audio": "science-2026-12-16.mp3",
+   "sync": "science-2026-12-16",
+   "text": "text/science-2026-12-16.html",
+   "video": "videos/science-2026-12-16.mp4"
   }
  ],
  "tiktok": [
