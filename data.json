@@ -549,8 +549,7 @@
    "audio": "spiritual-2026-12-13-v8.mp3",
    "pages": 22,
    "sync": "spiritual-2026-12-13-v2",
-   "publishAt": "2026-12-13T05:00:00+02:00",
-   "text": "text/spiritual-2026-12-13.html"
+   "publishAt": "2026-12-13T05:00:00+02:00"
   },
   {
    "id": "science-2026-12-13",
@@ -572,7 +571,6 @@
    "audio": "hymn-2026-12-13-v2.mp3",
    "pages": 34,
    "sync": "hymn-2026-12-13",
-   "text": "text/hymn-2026-12-13.html",
    "tiktok": "https://www.tiktok.com/@mannofarag/video/7717979736395320597",
    "untimedPages": [
     27,
@@ -606,7 +604,6 @@
    "pages": 8,
    "audio": "church-2026-12-13.mp3",
    "sync": "church-2026-12-13",
-   "text": "text/church-2026-12-13.html",
    "untimedPages": [
     8
    ]
@@ -620,7 +617,6 @@
    "pdf": "spiritual-2026-12-12-v3.pdf",
    "audio": "spiritual-2026-12-12.mp3",
    "pages": 20,
-   "text": "text/spiritual-2026-12-12.html",
    "sync": "spiritual-2026-12-12-v2"
   },
   {
@@ -632,8 +628,7 @@
    "pdf": "science-2026-12-12-v2.pdf",
    "pages": 9,
    "audio": "science-2026-12-12.mp3",
-   "sync": "science-2026-12-12-v2",
-   "text": "text/science-2026-12-12.html"
+   "sync": "science-2026-12-12-v2"
   },
   {
    "id": "hymn-2026-12-12",
@@ -644,7 +639,6 @@
    "pdf": "hymn-2026-12-12-full.pdf",
    "pages": 15,
    "publishAt": "2026-12-12T05:00:00+02:00",
-   "text": "text/hymn-2026-12-12.html",
    "audio": "hymn-2026-12-12-v2.mp3",
    "sync": "hymn-2026-12-12"
   },
@@ -683,7 +677,6 @@
    "title": "العدد الرابع",
    "pdf": "tech-2026-12-11.pdf",
    "pages": 8,
-   "text": "text/tech-2026-12-11.html",
    "audio": "tech-2026-12-11-v2.mp3",
    "sync": "tech-2026-12-11"
   },
@@ -696,7 +689,6 @@
    "pdf": "spiritual-2026-12-11-v3.pdf",
    "audio": "spiritual-2026-12-11-v2.mp3",
    "pages": 18,
-   "text": "text/spiritual-2026-12-11.html",
    "sync": "spiritual-2026-12-11-v2"
   },
   {
@@ -708,8 +700,7 @@
    "pdf": "science-2026-12-11-v2.pdf",
    "pages": 12,
    "audio": "science-2026-12-11-v3.mp3",
-   "sync": "science-2026-12-11",
-   "text": "text/science-2026-12-11.html"
+   "sync": "science-2026-12-11"
   },
   {
    "id": "hymn-2026-12-11",
@@ -721,7 +712,6 @@
    "audio": "hymn-2026-12-11-v2.mp3",
    "pages": 14,
    "publishAt": "2026-12-11T18:00:00+02:00",
-   "text": "text/hymn-2026-12-11.html",
    "sync": "hymn-2026-12-11"
   },
   {
@@ -732,7 +722,6 @@
    "label": "الجمعة ١١ ديسمبر ٢٠٢٦",
    "title": "",
    "audio": "economy-2026-12-11-v2.mp3",
-   "text": "text/economy-2026-12-11.html",
    "pages": 4,
    "sync": "economy-2026-12-11"
   },
@@ -744,7 +733,6 @@
    "label": "الجمعة ١١ ديسمبر ٢٠٢٦",
    "title": "",
    "audio": "daily-2026-12-11-v2.mp3",
-   "text": "text/daily-2026-12-11.html",
    "sync": "daily-2026-12-11-v2",
    "pages": 15,
    "tiktok": "https://www.tiktok.com/@mannofarag/video/7717978607792033044"
@@ -757,7 +745,6 @@
    "label": "الجمعة ١١ ديسمبر ٢٠٢٦",
    "title": "",
    "audio": "church-2026-12-11-v2.mp3",
-   "text": "text/church-2026-12-11.html",
    "pages": 7
   },
   {
@@ -768,8 +755,7 @@
    "title": "العدد الثالث",
    "pdf": "tech-2026-12-10.pdf",
    "audio": "tech-2026-12-10.mp3",
-   "pages": 7,
-   "text": "text/tech-2026-12-10.html"
+   "pages": 7
   },
   {
    "id": "science-2026-12-10",
@@ -780,7 +766,6 @@
    "pdf": "science-2026-12-10.pdf",
    "audio": "science-2026-12-10-v2.mp3",
    "pages": 12,
-   "text": "text/science-2026-12-10.html",
    "sync": "science-2026-12-10",
    "tiktok": "https://www.tiktok.com/@mannofarag/video/7717979060881673492"
   },
@@ -803,7 +788,6 @@
    "title": "العدد الثاني",
    "pdf": "hymn-2026-12-10.pdf",
    "pages": 14,
-   "text": "text/hymn-2026-12-10.html",
    "audio": "hymn-2026-12-10-v2.mp3",
    "sync": "hymn-2026-12-10"
   },
@@ -828,7 +812,6 @@
    "pdf": "daily-2026-12-10-v2.pdf",
    "audio": "daily-2026-12-10-v2.mp3",
    "pages": 15,
-   "text": "text/daily-2026-12-10.html",
    "sync": "daily-2026-12-10-v2"
   },
   {
@@ -851,7 +834,6 @@
    "pdf": "church-2026-12-10-v3.pdf",
    "audio": "church-2026-12-10.mp3",
    "pages": 7,
-   "text": "text/church-2026-12-10.html",
    "tiktok": "https://www.tiktok.com/@mannofarag/video/7717978867402689813"
   },
   {
@@ -861,10 +843,7 @@
    "label": "الأربعاء ٩ ديسمبر ٢٠٢٦",
    "title": "العدد الثاني",
    "pdf": "science-2026-12-09.pdf",
-   "pages": 18,
-   "audio": "science-2026-12-09-v2.mp3",
-   "sync": "science-2026-12-09",
-   "text": "text/science-2026-12-09.html"
+   "pages": 18
   },
   {
    "id": "hymn-2026-12-09",
@@ -873,9 +852,7 @@
    "label": "الثلاثاء ٩ ديسمبر ٢٠٢٦",
    "title": "العدد الأول",
    "pdf": "hymn-2026-12-09.pdf",
-   "pages": 16,
-   "audio": "hymn-2026-12-09-v2.mp3",
-   "sync": "hymn-2026-12-09"
+   "pages": 16
   },
   {
    "id": "culture-2026-12-09",
@@ -895,10 +872,7 @@
    "label": "الثلاثاء ٨ ديسمبر ٢٠٢٦",
    "title": "العدد الأول",
    "pdf": "science-2026-12-08-v2.pdf",
-   "pages": 5,
-   "audio": "science-2026-12-08-v2.mp3",
-   "sync": "science-2026-12-08",
-   "text": "text/science-2026-12-08.html"
+   "pages": 5
   },
   {
    "id": "church-2026-12-16",
