@@ -656,12 +656,12 @@ html.ui-sys body,html.ui-sys button,html.ui-sys input,html.ui-sys select{font-fa
 /* لون التشكيل (١١:٢٥ م): التشكيل أزرق والحروف زي ما هي.
    كروم بيلوّن علامات الحرف بلون الحرف نفسه، فبنلوّن الشريط العلوي من الكلمة بالأزرق
    والشريط اللي تحته بلون الحبر — ده بيحافظ على وصل الحروف وعلى التظليل. */
-.rpage .w{--tkc:#4EA8FF;--wink:#FFF8EA;
-  background:linear-gradient(to bottom,var(--tkc) 0 31%,var(--wink) 31%,var(--wink) 100%);
-  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent}
-.rpage .w.cur{box-shadow:0 0 0 3px rgba(216,178,106,.22),inset 0 0 0 1px rgba(216,178,106,.34);
-  background:linear-gradient(to bottom,#69BEFF 0 31%,#FFF8EA 31%,#FFF8EA 100%);
-  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+/* v340: شِلت حيلة «التدرّج + background-clip:text» اللي كانت بتلوّن التشكيل أزرق،
+   لأنها كانت بتوقّع حرف «لا» (لام-ألف) والتنوين في بعض الكلمات — الكلمة كانت بتختفي.
+   النص بقى بلون واحد واضح. */
+.rpage .w{--wink:#FFF8EA;color:var(--wink);background:none;-webkit-text-fill-color:currentColor}
+.rpage .w.cur{box-shadow:0 0 0 3px rgba(216,178,106,.18),inset 0 0 0 1px rgba(216,178,106,.34);
+  background:rgba(216,178,106,.26);border-radius:3px;color:#FFF8EA}
 .reader.theme-sepia .rpage .w{--wink:#241C12;--tkc:#1D6FD0}
 .reader.theme-day .rpage .w{--wink:#141414;--tkc:#1D6FD0}
 
