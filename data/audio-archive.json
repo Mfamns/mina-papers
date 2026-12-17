@@ -54,7 +54,9 @@
   "text": "text/hymn-2026-12-11.html"
  },
  "economy-2026-12-11": {
-  "text": "text/economy-2026-12-11.html"
+  "text": "text/economy-2026-12-11.html",
+  "audio": "economy-2026-12-11-v2.mp3",
+  "sync": "economy-2026-12-11"
  },
  "daily-2026-12-11": {
   "text": "text/daily-2026-12-11.html"

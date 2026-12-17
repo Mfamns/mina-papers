@@ -709,9 +709,7 @@
    "pdf": "economy-2026-12-11-v3.pdf",
    "label": "الجمعة ١١ ديسمبر ٢٠٢٦",
    "title": "",
-   "audio": "economy-2026-12-11-v2.mp3",
-   "pages": 4,
-   "sync": "economy-2026-12-11"
+   "pages": 4
   },
   {
    "id": "daily-2026-12-11",
@@ -1148,6 +1146,17 @@
    "title": "ملحق ١٠ ص · ٣ بنود (أرقام ٣٥٣–٣٥٥)",
    "pdf": "hourly-2026-12-17-1000.pdf",
    "pages": 1
+  },
+  {
+   "id": "culture-2026-12-17",
+   "section": "culture",
+   "date": "2026-12-17",
+   "label": "الخميس ١٧ ديسمبر ٢٠٢٦",
+   "title": "العدد العاشر",
+   "pdf": "culture-2026-12-17.pdf",
+   "audio": "culture-2026-12-17.mp3",
+   "pages": 3,
+   "sync": "culture-2026-12-17"
   }
  ],
  "tiktok": [
