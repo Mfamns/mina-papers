@@ -1100,6 +1100,28 @@
    "pages": 7,
    "audio": "church-2026-12-17-v2.mp3",
    "sync": "church-2026-12-17"
+  },
+  {
+   "id": "daily-2026-12-17",
+   "section": "daily",
+   "date": "2026-12-17",
+   "label": "الخميس ١٧ ديسمبر ٢٠٢٦",
+   "title": "العدد الحادي عشر",
+   "pdf": "daily-2026-12-17-v2.pdf",
+   "audio": "daily-2026-12-17-v2.mp3",
+   "pages": 9,
+   "sync": "daily-2026-12-17"
+  },
+  {
+   "id": "jobs-2026-12-17",
+   "section": "jobs",
+   "date": "2026-12-17",
+   "label": "الخميس ١٧ ديسمبر ٢٠٢٦",
+   "title": "العدد الثامن",
+   "pdf": "jobs-2026-12-17-v2.pdf",
+   "audio": "jobs-2026-12-17-v2.mp3",
+   "pages": 4,
+   "sync": "jobs-2026-12-17"
   }
  ],
  "tiktok": [
