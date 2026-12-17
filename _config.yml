@@ -88,8 +88,6 @@ exclude:
   - videos/science-2026-12-15-v2.mp4
   - videos/spiritual-2026-12-15.mp4
   - videos/spiritual-2026-12-19.mp4
-  - videos/spiritual-2026-12-17.mp4
-  - videos/hymn-2026-12-17.mp4
   - videos/spiritual-2026-12-18-v2.mp4
   - sync/spiritual-2026-12-14/00.mp3
   - sync/spiritual-2026-12-14/01.mp3
@@ -126,3 +124,6 @@ exclude:
   - science-2026-12-11-v3.mp3
   - economy-2026-12-10.mp3
   - tools
+  - hymn-2026-12-13-v2.mp3
+  - spiritual-2026-12-13-v8.mp3
+  - spiritual-2026-12-12.mp3

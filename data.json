@@ -153,7 +153,8 @@
    "pdf": "spiritual-2026-12-17-v2.pdf",
    "pages": 25,
    "audio": "spiritual-2026-12-17-v2.mp3",
-   "sync": "spiritual-2026-12-17-v2"
+   "sync": "spiritual-2026-12-17-v2",
+   "video": "videos/spiritual-2026-12-17.mp4"
   },
   {
    "id": "hymn-2026-12-17",
@@ -164,7 +165,8 @@
    "pdf": "hymn-2026-12-17.pdf",
    "pages": 30,
    "audio": "hymn-2026-12-17.mp3",
-   "sync": "hymn-2026-12-17"
+   "sync": "hymn-2026-12-17",
+   "video": "videos/hymn-2026-12-17.mp4"
   },
   {
    "id": "spiritual-2026-12-16",
@@ -546,9 +548,7 @@
    "label": "الأحد ١٣ ديسمبر ٢٠٢٦",
    "title": "العدد السادس",
    "pdf": "spiritual-2026-12-13-v3.pdf",
-   "audio": "spiritual-2026-12-13-v8.mp3",
    "pages": 22,
-   "sync": "spiritual-2026-12-13-v2",
    "publishAt": "2026-12-13T05:00:00+02:00"
   },
   {
@@ -568,9 +568,7 @@
    "label": "الأحد ١٣ ديسمبر ٢٠٢٦",
    "title": "العدد الخامس",
    "pdf": "hymn-2026-12-13-full.pdf",
-   "audio": "hymn-2026-12-13-v2.mp3",
    "pages": 34,
-   "sync": "hymn-2026-12-13",
    "tiktok": "https://www.tiktok.com/@mannofarag/video/7717979736395320597",
    "untimedPages": [
     27,
@@ -615,9 +613,7 @@
    "label": "السبت ١٢ ديسمبر ٢٠٢٦",
    "title": "العدد الخامس",
    "pdf": "spiritual-2026-12-12-v3.pdf",
-   "audio": "spiritual-2026-12-12.mp3",
-   "pages": 20,
-   "sync": "spiritual-2026-12-12-v2"
+   "pages": 20
   },
   {
    "id": "science-2026-12-12",
@@ -1083,6 +1079,15 @@
    "label": "الخميس ١٧ ديسمبر ٢٠٢٦ · ٦ ص",
    "title": "ملحق ٦ ص · ٣ بنود (أرقام ٣٤٨–٣٥٠)",
    "pdf": "hourly-2026-12-17-0600.pdf",
+   "pages": 1
+  },
+  {
+   "id": "hourly-2026-12-17-0800",
+   "section": "hourly",
+   "date": "2026-12-17",
+   "label": "الخميس ١٧ ديسمبر ٢٠٢٦ · ٨ ص",
+   "title": "ملحق ٨ ص · بند واحد (رقم ٣٥١)",
+   "pdf": "hourly-2026-12-17-0800.pdf",
    "pages": 1
   }
  ],

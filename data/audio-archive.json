@@ -14,16 +14,22 @@
   "text": "text/science-2026-12-08.html"
  },
  "spiritual-2026-12-13": {
-  "text": "text/spiritual-2026-12-13.html"
+  "text": "text/spiritual-2026-12-13.html",
+  "audio": "spiritual-2026-12-13-v8.mp3",
+  "sync": "spiritual-2026-12-13-v2"
  },
  "hymn-2026-12-13": {
-  "text": "text/hymn-2026-12-13.html"
+  "text": "text/hymn-2026-12-13.html",
+  "audio": "hymn-2026-12-13-v2.mp3",
+  "sync": "hymn-2026-12-13"
  },
  "church-2026-12-13": {
   "text": "text/church-2026-12-13.html"
  },
  "spiritual-2026-12-12": {
-  "text": "text/spiritual-2026-12-12.html"
+  "text": "text/spiritual-2026-12-12.html",
+  "audio": "spiritual-2026-12-12.mp3",
+  "sync": "spiritual-2026-12-12-v2"
  },
  "science-2026-12-12": {
   "text": "text/science-2026-12-12.html"
