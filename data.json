@@ -402,8 +402,7 @@
    "label": "الاثنين ١٤ ديسمبر ٢٠٢٦",
    "title": "العدد السابع",
    "pdf": "science-2026-12-14.pdf",
-   "pages": 7,
-   "audio": "science-2026-12-14-v2.mp3"
+   "pages": 7
   },
   {
    "id": "jobs-2026-12-14",
@@ -1136,7 +1135,8 @@
    "audio": "science-2026-12-17.mp3",
    "pages": 8,
    "sync": "science-2026-12-17",
-   "text": "text/science-2026-12-17.html"
+   "text": "text/science-2026-12-17.html",
+   "video": "videos/science-2026-12-17.mp4"
   },
   {
    "id": "hourly-2026-12-17-1000",
