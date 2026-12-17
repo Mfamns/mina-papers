@@ -586,9 +586,7 @@
    "label": "الأحد ١٣ ديسمبر ٢٠٢٦",
    "title": "العدد السابع",
    "pdf": "daily-2026-12-13.pdf",
-   "pages": 4,
-   "audio": "daily-2026-12-13.mp3",
-   "sync": "daily-2026-12-13"
+   "pages": 4
   },
   {
    "id": "church-2026-12-13",
@@ -1129,6 +1127,18 @@
    "audio": "economy-2026-12-17-v2.mp3",
    "pages": 4,
    "sync": "economy-2026-12-17"
+  },
+  {
+   "id": "science-2026-12-17",
+   "section": "science",
+   "date": "2026-12-17",
+   "label": "الخميس ١٧ ديسمبر ٢٠٢٦",
+   "title": "العدد العاشر",
+   "pdf": "science-2026-12-17.pdf",
+   "audio": "science-2026-12-17.mp3",
+   "pages": 8,
+   "sync": "science-2026-12-17",
+   "text": "text/science-2026-12-17.html"
   }
  ],
  "tiktok": [
