@@ -19,7 +19,7 @@ SNIP = 90
 # القناة -> (id في feed.json، الاسم، الرابط، مصادر RSS)
 SOURCES = [
     ('ch713e7d', 'اليوم السابع', 'https://www.youm7.com',
-     ['https://www.youm7.com/rss/SectionRss?SectionID=65']),
+     ['https://www.youm7.com/rss/SectionRss?SectionID=65&v=' + __import__('time').strftime('%Y%m%d%H')]),
     ('ch6134f7', 'مصراوي', 'https://www.masrawy.com',
      ['https://www.masrawy.com/rss/feed/25/%D8%A3%D8%AE%D8%A8%D8%A7%D8%B1',
       'https://www.masrawy.com/rss/feed/35/%D9%85%D8%B5%D8%B1']),
