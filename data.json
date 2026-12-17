@@ -421,9 +421,7 @@
    "label": "الاثنين ١٤ ديسمبر ٢٠٢٦",
    "title": "العدد السادس",
    "pdf": "hymn-2026-12-14-v5.pdf",
-   "audio": "hymn-2026-12-14-v5.mp3",
    "pages": 16,
-   "sync": "hymn-2026-12-14",
    "text": "text/hymn-2026-12-14.html"
   },
   {
@@ -1120,6 +1118,17 @@
    "audio": "jobs-2026-12-17-v2.mp3",
    "pages": 4,
    "sync": "jobs-2026-12-17"
+  },
+  {
+   "id": "economy-2026-12-17",
+   "section": "economy",
+   "date": "2026-12-17",
+   "label": "الخميس ١٧ ديسمبر ٢٠٢٦",
+   "title": "العدد السابع عشر",
+   "pdf": "economy-2026-12-17-v2.pdf",
+   "audio": "economy-2026-12-17-v2.mp3",
+   "pages": 4,
+   "sync": "economy-2026-12-17"
   }
  ],
  "tiktok": [
