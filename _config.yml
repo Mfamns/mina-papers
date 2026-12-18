@@ -44,7 +44,6 @@ exclude:
   - spiritual-2026-12-12.pdf
   - spiritual-2026-12-14-v2.mp3
   - spiritual-2026-12-13.pdf
-  - science-2026-12-11-v2.mp3
   - daily-2026-12-10.pdf
   - tech-2026-12-11.mp3
   - economy-2026-12-11.mp3
@@ -127,9 +126,7 @@ exclude:
   - sync/spiritual-2026-12-14/06.mp3
   - docs/hourly/mina-hourly-2026-12-10-20.pdf
   - docs/hourly/mina-hourly-2026-12-11-08.pdf
-  - science-2026-12-09-v2.mp3
   - hymn-2026-12-09-v2.mp3
-  - science-2026-12-08-v2.mp3
   - text/spiritual-2026-12-13.html
   - text/hymn-2026-12-13.html
   - text/church-2026-12-13.html
@@ -163,7 +160,6 @@ exclude:
   - daily-2026-12-13.mp3
   - economy-2026-12-11-v2.mp3
   - spiritual-2026-12-18.pdf
-  - science-2026-12-14-v2.mp3
   - church-2026-12-17-v2.pdf
   - templates
   - jobs-2026-12-15.mp3
