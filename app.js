@@ -1125,7 +1125,7 @@
           render();
         }
         var f = res[1];
-        if (f) { f.channels = f.channels || []; f.posts = f.posts || []; FEED = f; }
+        if (f) { f.channels = f.channels || []; f.posts = f.posts || []; FEED = tlNorm(f); }
         badgePaint();
         if (f) feedApplyBatches().then(function () { badgePaint(); var v2 = $('#vgView'); if (v2 && !v2.hidden) { vgRender(); ttStrip(); } var t2 = $('#tlView'); if (t2 && !t2.hidden) tlPaint(); });
         var vg = $('#vgView');
@@ -1256,7 +1256,7 @@
     if (!host) return;
     var go = FEED ? Promise.resolve(FEED) : fetch('feed.json?v=' + Date.now(), { cache: 'no-store' })
       .then(function (r) { return r.json(); })
-      .then(function (d) { d.channels = d.channels || []; d.posts = d.posts || []; FEED = d; return d; })
+      .then(function (d) { d.channels = d.channels || []; d.posts = d.posts || []; FEED = tlNorm(d); return d; })
       .catch(function () { return null; });
     go.then(function (f) {
       var el = document.getElementById('chNews');
@@ -1746,7 +1746,7 @@
     var box = $('#srcBox'), sheet = $('#srcSheet');
     if (!FEED) {
       fetch('feed.json?v=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (d) {
-        d.channels = d.channels || []; d.posts = d.posts || []; FEED = d; openSrcSheet();
+        d.channels = d.channels || []; d.posts = d.posts || []; FEED = tlNorm(d); openSrcSheet();
       }).catch(function () {});
       return;
     }
@@ -1895,7 +1895,7 @@
       fetch('feed.json?v=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (d) {
         d.channels = d.channels || []; d.posts = d.posts || [];
         var st = tgPosts(); if (st.length) d.posts = d.posts.concat(st);
-        FEED = d; openAppSettings();
+        FEED = tlNorm(d); openAppSettings();
       }).catch(function () {});
     }
     var chans = FEED ? FEED.channels : [];
@@ -1950,6 +1950,24 @@
 
   /* ---------- تايم لاين ---------- */
   var DDOPEN = false, FEED = null, tlFilter = 'all', tlDate = '', TLSEEN = 'mina-tl-seen';
+  /* ---------- تنظيم التايم لاين ----------
+     ترتيب من الأحدث للأقدم على وقت النشر الحقيقي (at)، ومسح أي بند عدّى عليه
+     ٥ أيام. المسح على التايم لاين بس — مش بيمس الجرايد ولا المكتبة. */
+  var TL_MAX_AGE_MS = 5 * 24 * 3600 * 1000;
+  function tlAt(p) {
+    var t = new Date(p && p.at).getTime();
+    if (isNaN(t) || !t) t = new Date(p && p.scrapedAt).getTime() || 0;
+    return t;
+  }
+  function tlNorm(d) {
+    if (!d) return d;
+    d.channels = d.channels || [];
+    var posts = d.posts || [], cut = Date.now() - TL_MAX_AGE_MS, out = [];
+    for (var i = 0; i < posts.length; i++) { var t = tlAt(posts[i]); if (t && t >= cut) out.push(posts[i]); }
+    out.sort(function (a, b) { return tlAt(b) - tlAt(a); });
+    d.posts = out;
+    return d;
+  }
   /* ---------- نقطة تسليم اللينكات ----------
      سيبها فاضية = اللينك بيتحفظ على الموبايل ويظهر «في انتظار الجمع» + زرار واتساب.
      حطّ عنوان endpoint صغير (POST JSON) هنا وهو اللي هيستقبل اللينكات أوتوماتيك. */
@@ -2412,7 +2430,7 @@
     inboxLoad().then(function (extra) { if (inboxMerge(extra) && FEED) tlPaint(); });
     if (FEED) { tlPaint(); return; }
     fetch('feed.json?v=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (d) {
-      FEED = d; FEED.channels = FEED.channels || []; FEED.posts = FEED.posts || [];
+      FEED = tlNorm(d); FEED.channels = FEED.channels || []; FEED.posts = FEED.posts || [];
       var stored = tgPosts();
       if (stored.length) FEED.posts = FEED.posts.concat(stored);
       tlPaint();
@@ -3088,7 +3106,7 @@
     return fetch('feed.json?v=' + Date.now(), { cache: 'no-store' })
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (f) {
-        if (f) { f.channels = f.channels || []; f.posts = f.posts || []; FEED = f; }
+        if (f) { f.channels = f.channels || []; f.posts = f.posts || []; FEED = tlNorm(f); }
         return feedApplyBatches();
       })
       .then(function (n) { badgePaint(); return n; })
@@ -3693,7 +3711,7 @@
       location.reload();
     });
     window.addEventListener('load', function () {
-      navigator.serviceWorker.register('sw.js?v=425').then(function (reg) {
+      navigator.serviceWorker.register('sw.js?v=426').then(function (reg) {
         swReg = reg;
         if (reg.waiting && navigator.serviceWorker.controller) { $('#updateBar').hidden = false; }
         reg.addEventListener('updatefound', function () {
