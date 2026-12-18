@@ -9,11 +9,13 @@
   • الكلام مقلوب = «ال» في آخر الكلمة أكتر من أولها.
   • روابط مقطوعة = «s://» أو «.www» جوه الرابط.
 """
-import re,subprocess,sys
+import os,re,subprocess,sys
 PRES=re.compile(r'[\uFB50-\uFDFF\uFE70-\uFEFF]')
 BIDI=re.compile(r'[\u200e\u200f\u202a-\u202e\u2066-\u2069\u061c]')
 LAMALEF=('األ','اإل','اآل','اًل')
 def pages(pdf):
+    if not os.path.exists(pdf):
+        print('مفيش ملف بالاسم ده: '+pdf); sys.exit(2)
     n=int([l for l in subprocess.run(['pdfinfo',pdf],capture_output=True,text=True).stdout.splitlines() if l.startswith('Pages')][0].split()[1])
     out=[]
     for i in range(1,n+1):
