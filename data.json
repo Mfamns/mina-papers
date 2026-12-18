@@ -259,9 +259,7 @@
    "label": "الثلاثاء ١٥ ديسمبر ٢٠٢٦",
    "title": "العدد السادس",
    "pdf": "jobs-2026-12-15.pdf",
-   "pages": 3,
-   "audio": "jobs-2026-12-15.mp3",
-   "sync": "jobs-2026-12-15"
+   "pages": 3
   },
   {
    "id": "hymn-2026-12-15",
@@ -367,9 +365,7 @@
    "label": "الثلاثاء ١٥ ديسمبر ٢٠٢٦",
    "title": "العدد الثامن",
    "pdf": "culture-2026-12-15.pdf",
-   "pages": 3,
-   "audio": "culture-2026-12-15.mp3",
-   "sync": "culture-2026-12-15"
+   "pages": 3
   },
   {
    "id": "church-2026-12-15",
@@ -729,7 +725,6 @@
    "pdf": "church-2026-12-11.pdf",
    "label": "الجمعة ١١ ديسمبر ٢٠٢٦",
    "title": "",
-   "audio": "church-2026-12-11-v2.mp3",
    "pages": 7
   },
   {
@@ -1157,6 +1152,17 @@
    "audio": "culture-2026-12-17.mp3",
    "pages": 3,
    "sync": "culture-2026-12-17"
+  },
+  {
+   "id": "daily-2026-12-18",
+   "section": "daily",
+   "date": "2026-12-18",
+   "label": "الجمعة ١٨ ديسمبر ٢٠٢٦",
+   "title": "العدد الثاني عشر",
+   "pdf": "daily-2026-12-18.pdf",
+   "audio": "daily-2026-12-18.mp3",
+   "pages": 9,
+   "sync": "daily-2026-12-18"
   }
  ],
  "tiktok": [

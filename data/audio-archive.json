@@ -62,7 +62,8 @@
   "text": "text/daily-2026-12-11.html"
  },
  "church-2026-12-11": {
-  "text": "text/church-2026-12-11.html"
+  "text": "text/church-2026-12-11.html",
+  "audio": "church-2026-12-11-v2.mp3"
  },
  "tech-2026-12-10": {
   "text": "text/tech-2026-12-10.html"
@@ -92,5 +93,13 @@
  },
  "science-2026-12-14": {
   "audio": "science-2026-12-14-v2.mp3"
+ },
+ "jobs-2026-12-15": {
+  "audio": "jobs-2026-12-15.mp3",
+  "sync": "jobs-2026-12-15"
+ },
+ "culture-2026-12-15": {
+  "audio": "culture-2026-12-15.mp3",
+  "sync": "culture-2026-12-15"
  }
 }
