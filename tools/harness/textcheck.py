@@ -8,6 +8,7 @@
   • لام-ألف مقطوع («األ»، «اإل»، «اآل»، «اًل») = الورقة بترسم حرف حرف، النص بيتقرأ مقلوب.
   • الكلام مقلوب = «ال» في آخر الكلمة أكتر من أولها.
   • روابط مقطوعة = «s://» أو «.www» جوه الرابط.
+  • أرقام مقلوبة = رقم متخزّن بالعكس («٦٢٠٢» بدل «٢٠٢٦»، «٪٠٢» بدل «٢٠٪»).
 """
 import os,re,subprocess,sys
 PRES=re.compile(r'[\uFB50-\uFDFF\uFE70-\uFEFF]')
@@ -23,22 +24,31 @@ def pages(pdf):
     return out
 def analyse(text):
     toks=[t for t in text.split() if re.search(r'[\u0621-\u06FF]',t)]
-    if not toks: return []
+    if not toks: return None
     start=sum(1 for t in toks if t.startswith('ال')); end=sum(1 for t in toks if t.endswith('ال'))
     lam=sum(text.count(x) for x in LAMALEF)
     pres=len(PRES.findall(text))
     broken=len(re.findall(r'(?<![a-z])s://|[a-z]\.www\.',text))
+    ARD=re.compile(r'[\u0660-\u0669]+')
+    rev=0
+    for d in ARD.findall(text):
+        r=d[::-1]
+        if re.fullmatch(r'٢٠\d\d',r) or re.fullmatch(r'[١-٩]٠٠',r) or re.fullmatch(r'[١-٩]٠',r): rev+=1
     f=[]
     if pres>0: f.append('حروف صورية %d'%pres)
     if lam>3: f.append('لام-ألف مقطوع %d'%lam)
     if len(toks)>=40 and start*2<end: f.append('الكلام مقلوب (ال في الآخر %d مقابل %d)'%(end,start))
     if broken: f.append('روابط مقطوعة %d'%broken)
+    if rev>2: f.append('أرقام مقلوبة %d'%rev)
     return f
 pdf=sys.argv[1]; quiet='--quiet' in sys.argv
 ps=pages(pdf); bad=[]
-for i,t in enumerate(ps,1):
-    f=analyse(t)
-    if f: bad.append((i,f))
+res=[analyse(t) for t in ps]
+has_text=sum(1 for a in res if a)
+for i,a in enumerate(res,1):
+    if a is None:
+        if has_text: bad.append((i,['صفحة بدون نص (صورة أو فاضية)']))
+    elif a: bad.append((i,a))
 if not quiet:
     print('== صفحة ١ ==');  [print('  ',l.strip()) for l in [x for x in ps[0].splitlines() if x.strip()][:6]]
     print('== صفحة %d =='%len(ps)); [print('  ',l.strip()) for l in [x for x in ps[-1].splitlines() if x.strip()][:6]]
