@@ -1,0 +1,19 @@
+@page { size:A4; margin:12mm 12mm 14mm 12mm; }
+body { font-family:'Noto Naskh Arabic',serif; direction:rtl; color:#111; margin:0; font-size:16.9pt; line-height:2.0; }
+.mast { border-top:7px solid #14110f; padding-top:3mm; }
+.mast .name { font-family:'Noto Sans Arabic',sans-serif; font-size:21pt; font-weight:800; text-align:center; color:#14110f; margin:0; }
+.mast .tag { text-align:center; font-size:12.5pt; color:#6b6b6b; margin:1.5mm 0 0; }
+.meta { display:flex; justify-content:space-between; border-top:1.6pt solid #14110f; border-bottom:1.6pt solid #14110f;
+        padding:1.6mm 1mm; margin:3mm 0 0; font-size:12.5pt; font-weight:700; }
+.sec { margin:5mm 0 0; }
+.sec h2 { break-after:avoid; font-size:19pt; font-weight:800; color:#8a1c1c; margin:0 0 2mm;
+          border-top:2.4pt solid #14110f; border-bottom:.8pt solid #9a9a9a; padding:1.5mm 0; }
+.item h3 { font-size:17pt; font-weight:800; color:#14314F; margin:2mm 0 2mm; line-height:1.45; }
+.item p { margin:0 0 2.5mm; text-align:justify; }
+.src { font-size:12.5pt; color:#3a3a3a; margin-top:2mm; border-top:.6pt solid #cfcfcf; padding-top:1.5mm; break-inside:avoid; }
+.src a { color:#1a4d8f; text-decoration:none; font-size:12.6pt; }
+.story .item p{font-size:13.1pt;line-height:1.78}
+.story .item h3{font-size:18pt}
+.clogo{text-align:center;margin:0 0 2mm}
+.clogo img{height:11mm;display:block;margin:0 auto}
+.wm{position:fixed;top:52%;left:50%;transform:translate(-50%,-50%);width:150mm;opacity:.05;z-index:-1}

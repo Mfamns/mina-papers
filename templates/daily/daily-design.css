@@ -1,0 +1,31 @@
+@page { size:A4; margin:9mm 9mm 22mm 9mm; }
+body { font-family:'Noto Sans Arabic',sans-serif; direction:rtl; color:#111; margin:0; font-size:15pt; line-height:1.94; }
+.mast { border-top:3pt solid #14110F; padding-top:2mm; }
+.mast .clogo{text-align:center;margin:0 0 1.5mm}
+.mast .clogo img{height:11mm;display:inline-block}
+.mast .name { font-size:44pt; font-weight:800; color:#8a1c1c; text-align:center; line-height:1.05; margin:0; }
+.mast .tag { text-align:center; font-size:12pt; color:#6b6b6b; margin:1mm 0 0; }
+.meta { display:flex; justify-content:space-between; align-items:center; border-top:1pt solid #14110F; border-bottom:1pt solid #14110F;
+        margin:2.5mm 0 0; padding:1.6mm 1mm; font-size:12pt; font-weight:700; color:#8a1c1c; }
+.toc { background:#FAF7F1; border:.8pt solid #14110F; margin:3mm 0 0; padding:2.5mm 3mm; }
+.toc .t { font-size:13pt; font-weight:800; color:#8a1c1c; border-bottom:.8pt solid #14110F; padding-bottom:1.2mm; margin-bottom:1.5mm; }
+.toc .rows { display:flex; gap:6mm; }
+.toc .col { flex:1; }
+.toc .row { display:flex; justify-content:space-between; font-size:12.5pt; color:#8a1c1c; padding:.5mm 0; }
+.lead { margin:5mm 0 0; }
+.lead h1 { font-size:27pt; font-weight:800; color:#8a1c1c; text-align:center; line-height:1.35; margin:2mm 0 3mm; }
+.sec { margin:5mm 0 0; }
+.sec h2 { font-size:16.4pt; font-weight:800; color:#8a1c1c; margin:0 0 2mm;
+          border-top:2.4pt solid #14110F; border-bottom:.8pt solid #9a9a9a; padding:1.4mm 0; break-after:avoid; break-inside:avoid; }
+.item { margin:0 0 3.4mm; }
+.item h3 { font-size:16.4pt; font-weight:800; color:#8a1c1c; margin:1mm 0 1.5mm; line-height:1.5; }
+.item p { margin:0 0 2mm; text-align:justify; }
+.src { font-size:12.5pt; color:#6a6a6a; margin-top:1mm; break-inside:avoid; }
+.src a { color:#1a4d8f; text-decoration:none; font-size:12.6pt; }
+.posts .row { display:flex; gap:3mm; font-size:13.4pt; border-bottom:.6pt solid #dcdcdc; padding:1.2mm 0; }
+.posts .row a { color:#1a4d8f; text-decoration:none; }
+.posts .t { font-size:13pt; color:#6a6a6a; white-space:nowrap; }
+.foot { position:fixed; bottom:-15mm; left:9mm; right:9mm; border-top:.8pt solid #cfcfcf; padding-top:1.4mm;
+        display:flex; justify-content:space-between; align-items:center; font-size:10.5pt; color:#6a6a6a; }
+.foot img { height:6mm; }
+.tk { color:#9C3B4A; }

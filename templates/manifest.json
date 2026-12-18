@@ -1,0 +1,167 @@
+{
+ "generated": "2026-12-18",
+ "note": "بصمات قوالب جرايد مينا. القالب المتفق عليه للكنيسة هو نسخة ١٤ ديسمبر (church/reference-14dec-issue9.pdf).",
+ "papers": {
+  "church": {
+   "title": "أخبار الكنيسة - مينا اليومية",
+   "locked": true,
+   "reference": "church/reference-14dec-issue9.pdf",
+   "page": "A4 595x842pt، هوامش 12mm يمين/شمال، أسفل 46mm",
+   "fonts": {
+    "body": "NotoNaskhArabic-Regular",
+    "head": "NotoNaskhArabic-Bold"
+   },
+   "sizes": {
+    "body_pt": 13.1,
+    "lead_h1_pt": 22.3,
+    "section_h2_pt": 14.6,
+    "masthead_pt": 33,
+    "tagline_pt": 10.7,
+    "toc_row_pt": 8.9,
+    "footer_pt": 12.8,
+    "pagenum_pt": 10.5
+   },
+   "colors": {
+    "maroon": "#6e1b27",
+    "gold": "#c9a227",
+    "cream": "#fbf7ee",
+    "text": "#1c1a17",
+    "masthead": "#14110f",
+    "tagline": "#8a6d2f",
+    "tashkeel": "#6e1b27",
+    "footer_text": "#f0ddb4",
+    "footer_date": "#e3c99a"
+   },
+   "elements": [
+    "شريط علوي نبيتي 4pt",
+    "خطان ذهبيان 2pt",
+    "ترويسة 33pt مع أيقونة مؤطرة ذهب على اليمين",
+    "شريط بيانات 12.4pt",
+    "صندوق «في العدد» كريمي بإطار ذهبي",
+    "شريط تذييل نبيتي ثابت 734–773 مع شعار ورقم صفحة يسار",
+    "علامة مائية بشعار 10%"
+   ],
+   "checks": {
+    "footer_band_top_pt": 734,
+    "footer_band_color": "#6e1b27"
+   }
+  },
+  "daily": {
+   "title": "أخبار مينا اليومية",
+   "locked": false,
+   "reference": "daily/reference-17dec-issue11.pdf",
+   "page": "A4، هوامش 9mm، أسفل 22mm",
+   "fonts": {
+    "body": "NotoSansArabic-Regular",
+    "head": "NotoSansArabic-Bold"
+   },
+   "sizes": {
+    "body_pt": 15.0,
+    "lead_h1_pt": 27.0,
+    "masthead_pt": 44.0,
+    "tagline_pt": 12.0,
+    "meta_pt": 12.0
+   },
+   "colors": {
+    "masthead": "#8a1c1c",
+    "text": "#111111",
+    "toc_bg": "#FAF7F1",
+    "rule": "#14110F",
+    "tagline": "#6b6b6b",
+    "tashkeel": "#6e1b27"
+   },
+   "elements": [
+    "خط علوي 3pt أسود",
+    "شعار وسط الترويسة 11mm",
+    "اسم 44pt",
+    "شريط بيانات بين خطين 1pt",
+    "صندوق فهرس بخلفية #FAF7F1"
+   ]
+  },
+  "culture": {
+   "title": "الثقافية - مينا اليومية",
+   "locked": false,
+   "reference": "culture/reference-17dec-issue10.pdf",
+   "page": "A4، هوامش 12mm، أسفل 14mm",
+   "fonts": {
+    "body": "NotoNaskhArabic-Regular",
+    "head": "NotoNaskhArabic-Bold"
+   },
+   "sizes": {
+    "body_pt": 16.9,
+    "section_h2_pt": 19.0,
+    "masthead_pt": 21.0,
+    "meta_pt": 12.5
+   },
+   "colors": {
+    "masthead": "#14110f",
+    "section": "#8a1c1c",
+    "text": "#111111",
+    "tashkeel": "#6e1b27"
+   },
+   "elements": [
+    "خط علوي 7px أسود",
+    "اسم 21pt سنس",
+    "خطان 1.6pt حول شريط البيانات",
+    "عناوين أقسام 19pt نبيتي"
+   ]
+  },
+  "jobs": {
+   "title": "أخبار وظائف مينا اليومية",
+   "locked": false,
+   "reference": "jobs/reference-17dec-issue8.pdf",
+   "page": "A4، هوامش 10mm، أسفل 20mm",
+   "fonts": {
+    "body": "NotoSansArabic-Regular",
+    "head": "NotoSansArabic-Bold"
+   },
+   "sizes": {
+    "body_pt": 13.2,
+    "masthead_pt": 30.0
+   },
+   "colors": {
+    "masthead": "#14314F",
+    "text": "#3a3a3a",
+    "tashkeel": "#6e1b27"
+   },
+   "elements": [
+    "خط علوي 6pt كحلي",
+    "اسم 30pt كحلي"
+   ]
+  },
+  "hymn": {
+   "title": "نشرة لحن اليوم",
+   "locked": true,
+   "reference": "hymn/reference-17dec-issue9.pdf",
+   "page": "A4، خلفية كريمي #fffdf7",
+   "fonts": {
+    "body": "NotoNaskhArabic-Regular",
+    "head": "NotoNaskhArabic-Bold"
+   },
+   "sizes": {
+    "body_pt": 19.5,
+    "body_small_pt": 13.5,
+    "masthead_pt": 20.0
+   },
+   "colors": {
+    "bg": "#fffdf7",
+    "text": "#b0675a",
+    "tashkeel": "#b0675a",
+    "head_a": "#b0675a",
+    "head_b": "#8a4b1e",
+    "head_c": "#3d1a08",
+    "text_secondary": "#241d14"
+   },
+   "elements": [
+    "خلفية كريمي على كل الصفحات",
+    "التشكيل بلون #b0675a مختلف عن لون الحروف",
+    "عناوين بثلاث درجات من نفس العائلة اللونية"
+   ],
+   "checks": {}
+  }
+ },
+ "missing": [
+  "قالب «مينا الساعة» الساعية: مش عندي."
+ ],
+ "tashkeel_rule": "التشكيل نبيتي #6e1b27 في كل الجرايد، الحروف الأساسية سوداء، العناوين كحلي — والفحص الآلي بيقيس لون التشكيل."
+}
