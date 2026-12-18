@@ -1,0 +1,44 @@
+#!/usr/bin/env python3
+"""فحص طبقة نص الـPDF قبل النشر — يتأكد إن النص المستخرَج بيقرأ بترتيب صح (وضع النص في التطبيق بيقرأ منه).
+الاستخدام: python3 tools/harness/textcheck.py <file.pdf> [--quiet]
+بيرجع 0 لو سليم، 1 لو فيه علامة خطر، وبيطبع أول سطور صفحة ١ وآخر صفحة (المصادر) للمراجعة بالعين.
+
+العلامات:
+  • حروف صورية (U+FB50–FDFF / FE70–FEFF) = طبقة النص مخزّنة حروف مرسومة مش نص منطقي.
+  • لام-ألف مقطوع («األ»، «اإل»، «اآل»، «اًل») = الورقة بترسم حرف حرف، النص بيتقرأ مقلوب.
+  • الكلام مقلوب = «ال» في آخر الكلمة أكتر من أولها.
+  • روابط مقطوعة = «s://» أو «.www» جوه الرابط.
+"""
+import re,subprocess,sys
+PRES=re.compile(r'[\uFB50-\uFDFF\uFE70-\uFEFF]')
+BIDI=re.compile(r'[\u200e\u200f\u202a-\u202e\u2066-\u2069\u061c]')
+LAMALEF=('األ','اإل','اآل','اًل')
+def pages(pdf):
+    n=int([l for l in subprocess.run(['pdfinfo',pdf],capture_output=True,text=True).stdout.splitlines() if l.startswith('Pages')][0].split()[1])
+    out=[]
+    for i in range(1,n+1):
+        out.append(BIDI.sub('',subprocess.run(['pdftotext','-f',str(i),'-l',str(i),'-layout',pdf,'-'],capture_output=True,text=True).stdout))
+    return out
+def analyse(text):
+    toks=[t for t in text.split() if re.search(r'[\u0621-\u06FF]',t)]
+    if not toks: return []
+    start=sum(1 for t in toks if t.startswith('ال')); end=sum(1 for t in toks if t.endswith('ال'))
+    lam=sum(text.count(x) for x in LAMALEF)
+    pres=len(PRES.findall(text))
+    broken=len(re.findall(r'(?<![a-z])s://|[a-z]\.www\.',text))
+    f=[]
+    if pres>0: f.append('حروف صورية %d'%pres)
+    if lam>3: f.append('لام-ألف مقطوع %d'%lam)
+    if len(toks)>=40 and start*2<end: f.append('الكلام مقلوب (ال في الآخر %d مقابل %d)'%(end,start))
+    if broken: f.append('روابط مقطوعة %d'%broken)
+    return f
+pdf=sys.argv[1]; quiet='--quiet' in sys.argv
+ps=pages(pdf); bad=[]
+for i,t in enumerate(ps,1):
+    f=analyse(t)
+    if f: bad.append((i,f))
+if not quiet:
+    print('== صفحة ١ ==');  [print('  ',l.strip()) for l in [x for x in ps[0].splitlines() if x.strip()][:6]]
+    print('== صفحة %d =='%len(ps)); [print('  ',l.strip()) for l in [x for x in ps[-1].splitlines() if x.strip()][:6]]
+print(('فشل: ' if bad else 'سليم: ')+pdf+(' — '+'; '.join('ص%d: %s'%(i,', '.join(f)) for i,f in bad) if bad else ''))
+sys.exit(1 if bad else 0)
