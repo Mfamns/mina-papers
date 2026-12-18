@@ -1210,7 +1210,7 @@
     if (!d0) return Promise.resolve(d0);
     if (!issuePages || (d0.pages && d0.pages.length === issuePages)) return Promise.resolve(d0);
     if (!opt.sync) return Promise.resolve(repageDoc(d0, issuePages));
-    return fetch('sync/' + opt.sync + '.json?v=431')
+    return fetch('sync/' + opt.sync + '.json?v=433')
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (sd) {
         if (sd && sd.pages && sd.pages.length === issuePages) return alignBySync(d0, sd);
@@ -1282,7 +1282,28 @@
      الصفحة تقلب عند توقيت أول كلمة في الصفحة الجديدة، إلا لو الصفحة الحالية
      عليها hold → تفضل ظاهرة hold ثانية بعد آخر كلمة فيها. ولو مفيش hold،
      ما تقلبش قبل آخر كلمة في الصفحة الحالية (الأمتأخر بين الشرطين). */
-  var flipAt = [];
+  var flipAt = [], syncHolds = {};
+  function loadHolds(syncId) {
+    syncHolds = {};
+    if (!syncId) return;
+    fetch('sync/' + syncId + '.json?v=' + Date.now(), { cache: 'no-store' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (sd) {
+        if (!sd || !sd.pages) return;
+        var h = {}, any = false;
+        sd.pages.forEach(function (p, i) { if (p && typeof p.hold === 'number' && p.hold > 0) { h[i + 1] = p.hold; any = true; } });
+        if (!any) return;
+        syncHolds = h;
+        computeFlipTimes();
+        if (pdfTimes()) computePdfPages();
+      })
+      .catch(function () {});
+  }
+  function holdOf(pi) {                     /* pi = فهرس الصفحة من ٠ */
+    if (syncHolds[pi + 1]) return syncHolds[pi + 1];
+    var p = doc && doc.pages && doc.pages[pi];
+    return (p && typeof p.hold === 'number' && p.hold > 0) ? p.hold : 0;
+  }
   function computeFlipTimes() {
     flipAt = [];
     if (!doc || !doc.pages || !doc.pages.length) return;
@@ -1295,7 +1316,7 @@
           if (typeof w.t1 === 'number') l = w.t1;
         });
       });
-      first[pi] = f; last[pi] = l; hold[pi] = (typeof p.hold === 'number' && p.hold > 0) ? p.hold : 0;
+      first[pi] = f; last[pi] = l; hold[pi] = holdOf(pi);
     });
     flipAt.push(0);
     for (var i = 1; i < doc.pages.length; i++) {
@@ -1347,7 +1368,7 @@
     });
     for (var h = 1; h < arr.length; h++) {
       var pl = (lastT[h - 1] !== null) ? lastT[h - 1] : arr[h - 1];
-      var hd = (typeof doc.pages[h - 1].hold === 'number' && doc.pages[h - 1].hold > 0) ? doc.pages[h - 1].hold : 0;
+      var hd = holdOf(h - 1);
       if (arr[h] < pl + hd) arr[h] = pl + hd;
     }
     for (var k = 1; k < arr.length; k++) { if (arr[k] < arr[k - 1]) arr[k] = arr[k - 1]; }
@@ -1642,7 +1663,11 @@
           var want = pageForTime(t);
           if (want && want !== curPage) renderPage(want);
           var el = pageEl.querySelector('[data-i="' + i + '"]');
-          if (!el && w.page !== curPage) { renderPage(w.page); el = pageEl.querySelector('[data-i="' + i + '"]'); }
+          /* مفيش رجوع لصفحة الكلمة: لو قاعدة القلب لسه مخلّية الصفحة الحالية،
+             الكلمة دي مش ظاهرة وخلاص — الرجوع كان بيعمل ترنّح صفحة ١/٢ */
+          /* مفيش قلب لصفحة الكلمة: لو الكلمة مش في الصفحة المعروضة،
+             معناها قاعدة القلب لسه مخلّية الصفحة الحالية (hold) — منقلبش */
+          if (!el && !flipAt.length) { renderPage(w.page); el = pageEl.querySelector('[data-i="' + i + '"]'); }
           if (el) {
             el.classList.add('cur');
             var r = el.getBoundingClientRect(), br = bodyEl.getBoundingClientRect();
@@ -2259,7 +2284,7 @@
   }
   function applySyncSecs(opt) {
     var id = opt.id;
-    fetch('sync/' + opt.sync + '.json?v=431')
+    fetch('sync/' + opt.sync + '.json?v=433')
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (sd) {
         if (!sd || !sd.sections || !sd.sections.length) return;
@@ -2479,6 +2504,8 @@
     ensureUI();
     var wasOpen = opened;
     issue = opt;
+    syncHolds = {};
+    loadHolds(opt.sync || '');
     issuePages = (+opt.pages) || 0;
     /* فتح جديد من غير تحديد صفحة/وقت = نبدأ من الأول */
     if (!(opt.page > 0) && !(opt.t > 0)) {
@@ -2537,7 +2564,7 @@
 
   function openSyncDoc(opt, startAt, startPage) {
     if (modeBtn) modeBtn.hidden = false;
-    fetch('sync/' + opt.sync + '.json?v=431')
+    fetch('sync/' + opt.sync + '.json?v=433')
       .then(function (r) { if (!r.ok) throw new Error('no sync'); return r.json(); })
       .then(function (d) {
         d.pdf = opt.pdf || '';
