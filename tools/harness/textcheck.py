@@ -46,12 +46,14 @@ pdf=sys.argv[1]; quiet='--quiet' in sys.argv
 ps=pages(pdf); bad=[]
 res=[analyse(t) for t in ps]
 STRAY=re.compile(r'[\u0621-\u064A\u064B-\u0655\u0670]{1,2}$')
+HARONLY=re.compile(r'^[\u064B-\u0655\u0670]+$')
+BASE=re.compile(r'[\u064B-\u0655\u0670]')
 alltok=[]; stray=[]
 for t in ps:
     for x in t.split():
         if re.search(r'[\u0621-\u06FF]',x):
             alltok.append(x)
-            if len(x)<=2 and STRAY.fullmatch(x): stray.append(x)
+            if HARONLY.match(x) or len(BASE.sub('',x))==1: stray.append(x)
 if len(alltok)>80 and len(stray)/len(alltok)>0.03:
     bad.append((0,['حروف شاردة %.1f%% (%d من %d)'%(100*len(stray)/len(alltok),len(stray),len(alltok))]))
 has_text=sum(1 for a in res if a)
