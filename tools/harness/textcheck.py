@@ -34,6 +34,7 @@ def analyse(text):
     rev=0
     for d in ARD.findall(text):
         r=d[::-1]
+        if d.startswith('٠'): continue   # ٠٩ مش مقلوبة، دي صفر بادئة
         if re.fullmatch(r'٢٠\d\d',r) or re.fullmatch(r'[١-٩]٠٠',r) or re.fullmatch(r'[١-٩]٠',r): rev+=1
     f=[]
     if pres>0: f.append('حروف صورية %d'%pres)
