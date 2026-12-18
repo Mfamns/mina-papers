@@ -1030,7 +1030,14 @@
     }
     if (!pages.length) return d;
     if (window.__repageLog) console.log('repage', d.pages.length, N, '->', pages.length);
-    return { pages: pages.map(function (b, i) { return { n: i + 1, blocks: b }; }), textOnly: true, pdf: d.pdf || '', id: d.id || '' };
+    /* نمرّر hold من ملف المزامنة للصفحات المبنية، عشان قاعدة القلب تشتغل */
+    var holdOf = {};
+    (sd.pages || []).forEach(function (p, i2) { if (p && typeof p.hold === 'number' && p.hold > 0) holdOf[i2 + 1] = p.hold; });
+    return { pages: pages.map(function (b, i) {
+      var pg2 = { n: i + 1, blocks: b };
+      if (holdOf[i + 1]) pg2.hold = holdOf[i + 1];
+      return pg2;
+    }), textOnly: true, pdf: d.pdf || '', id: d.id || '' };
   }
 
   /* توزيع النص على صفحات الـPDF بنِسَب كلمات كل صفحة من ملف المزامنة،
@@ -1203,7 +1210,7 @@
     if (!d0) return Promise.resolve(d0);
     if (!issuePages || (d0.pages && d0.pages.length === issuePages)) return Promise.resolve(d0);
     if (!opt.sync) return Promise.resolve(repageDoc(d0, issuePages));
-    return fetch('sync/' + opt.sync + '.json?v=427')
+    return fetch('sync/' + opt.sync + '.json?v=428')
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (sd) {
         if (sd && sd.pages && sd.pages.length === issuePages) return alignBySync(d0, sd);
@@ -2248,7 +2255,7 @@
   }
   function applySyncSecs(opt) {
     var id = opt.id;
-    fetch('sync/' + opt.sync + '.json?v=427')
+    fetch('sync/' + opt.sync + '.json?v=428')
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (sd) {
         if (!sd || !sd.sections || !sd.sections.length) return;
@@ -2526,7 +2533,7 @@
 
   function openSyncDoc(opt, startAt, startPage) {
     if (modeBtn) modeBtn.hidden = false;
-    fetch('sync/' + opt.sync + '.json?v=427')
+    fetch('sync/' + opt.sync + '.json?v=428')
       .then(function (r) { if (!r.ok) throw new Error('no sync'); return r.json(); })
       .then(function (d) {
         d.pdf = opt.pdf || '';

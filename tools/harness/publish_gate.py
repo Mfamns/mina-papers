@@ -103,8 +103,12 @@ def gate(pdf=None, audio=None, sync=None, label='', section=None):
         pw = [w for b in (p.get('blocks') or []) for w in (b.get('words') or []) if isinstance(w.get('t0'), (int, float))]
         if not pw:
             empty.append(i)
+    declared = set(s.get('untimedPages') or [])
+    undeclared = [x for x in empty if x not in declared]
     if empty:
-        problems.append('صفحات من غير أي توقيت: %s' % '، '.join(str(x) for x in empty))
+        info['untimed_declared'] = sorted(x for x in empty if x in declared)
+    if undeclared:
+        problems.append('صفحات من غير أي توقيت (وغير معلنة في untimedPages): %s' % '، '.join(str(x) for x in undeclared))
 
     # ٤) الصور
     npages = pages_of(pdf)
