@@ -1210,7 +1210,7 @@
     if (!d0) return Promise.resolve(d0);
     if (!issuePages || (d0.pages && d0.pages.length === issuePages)) return Promise.resolve(d0);
     if (!opt.sync) return Promise.resolve(repageDoc(d0, issuePages));
-    return fetch('sync/' + opt.sync + '.json?v=429')
+    return fetch('sync/' + opt.sync + '.json?v=430')
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (sd) {
         if (sd && sd.pages && sd.pages.length === issuePages) return alignBySync(d0, sd);
@@ -1258,14 +1258,21 @@
 
   function build(d) {
     doc = d;
-    timed = !!(d && !d.textOnly);
     words = [];
-    if (doc.htmlPages) { buildSections(); paintSecs(); return; }
+    if (doc.htmlPages) { timed = !!(d && !d.textOnly); buildSections(); paintSecs(); return; }
     doc.pages.forEach(function (p, pi) {
       p.blocks.forEach(function (b) {
         b.words.forEach(function (w) { w._i = words.length; w.page = pi + 1; words.push(w); });
       });
     });
+    /* timed = فيه توقيتات كلمات فعلية، مش مرتبطة بكون النص PDF أو لأ.
+       الوثيقة اللي بتيجي من مزامنة (textOnly) عندها توقيتات حقيقية،
+       فالقلب والتظليل لازم يشتغلوا عليها. repageDoc بتحط t1 = 0 فمش بتتحسب. */
+    var anyTimed = false;
+    for (var ti = 0; ti < words.length; ti++) {
+      if (typeof words[ti].t1 === 'number' && words[ti].t1 > 0) { anyTimed = true; break; }
+    }
+    timed = !!(d && !d.textOnly) || anyTimed;
     wmap = null; pdfPageFirst = null;
     if (doc.wmap && doc.wmap.length === words.length) {
       wmap = doc.wmap;
@@ -2258,7 +2265,7 @@
   }
   function applySyncSecs(opt) {
     var id = opt.id;
-    fetch('sync/' + opt.sync + '.json?v=429')
+    fetch('sync/' + opt.sync + '.json?v=430')
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (sd) {
         if (!sd || !sd.sections || !sd.sections.length) return;
@@ -2536,7 +2543,7 @@
 
   function openSyncDoc(opt, startAt, startPage) {
     if (modeBtn) modeBtn.hidden = false;
-    fetch('sync/' + opt.sync + '.json?v=429')
+    fetch('sync/' + opt.sync + '.json?v=430')
       .then(function (r) { if (!r.ok) throw new Error('no sync'); return r.json(); })
       .then(function (d) {
         d.pdf = opt.pdf || '';
