@@ -1203,7 +1203,7 @@
     if (!d0) return Promise.resolve(d0);
     if (!issuePages || (d0.pages && d0.pages.length === issuePages)) return Promise.resolve(d0);
     if (!opt.sync) return Promise.resolve(repageDoc(d0, issuePages));
-    return fetch('sync/' + opt.sync + '.json?v=426')
+    return fetch('sync/' + opt.sync + '.json?v=427')
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (sd) {
         if (sd && sd.pages && sd.pages.length === issuePages) return alignBySync(d0, sd);
@@ -1611,7 +1611,7 @@
         var gi = secWords[best2] ? secWords[best2].gi : -1;
         if (gi >= 0 && gi !== curIdx) {
           var oldEl = pageEl.querySelector('.w.cur'); if (oldEl) oldEl.classList.remove('cur');
-          var gpage = (words[gi] && words[gi].page) || curPage;
+          var gpage = pageForTime(st) || (words[gi] && words[gi].page) || curPage;
           if (gpage !== curPage) renderPage(gpage);
           var gel = pageEl.querySelector('[data-i="' + gi + '"]');
           if (gel) {
@@ -2248,7 +2248,7 @@
   }
   function applySyncSecs(opt) {
     var id = opt.id;
-    fetch('sync/' + opt.sync + '.json?v=426')
+    fetch('sync/' + opt.sync + '.json?v=427')
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (sd) {
         if (!sd || !sd.sections || !sd.sections.length) return;
@@ -2526,7 +2526,7 @@
 
   function openSyncDoc(opt, startAt, startPage) {
     if (modeBtn) modeBtn.hidden = false;
-    fetch('sync/' + opt.sync + '.json?v=426')
+    fetch('sync/' + opt.sync + '.json?v=427')
       .then(function (r) { if (!r.ok) throw new Error('no sync'); return r.json(); })
       .then(function (d) {
         d.pdf = opt.pdf || '';
