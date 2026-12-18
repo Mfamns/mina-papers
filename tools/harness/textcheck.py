@@ -8,6 +8,7 @@
   • لام-ألف مقطوع («األ»، «اإل»، «اآل»، «اًل») = الورقة بترسم حرف حرف، النص بيتقرأ مقلوب.
   • الكلام مقلوب = «ال» في آخر الكلمة أكتر من أولها.
   • روابط مقطوعة = «s://» أو «.www» جوه الرابط.
+  • حروف شاردة = كلمات من حرف/حرفين (حركات أو حروف مقطوعة) أكتر من ٣٪ من الكلمات: طبقة النص متفككة.
   • أرقام مقلوبة = رقم متخزّن بالعكس («٦٢٠٢» بدل «٢٠٢٦»، «٪٠٢» بدل «٢٠٪»).
 """
 import os,re,subprocess,sys
@@ -44,6 +45,15 @@ def analyse(text):
 pdf=sys.argv[1]; quiet='--quiet' in sys.argv
 ps=pages(pdf); bad=[]
 res=[analyse(t) for t in ps]
+STRAY=re.compile(r'[\u0621-\u064A\u064B-\u0655\u0670]{1,2}$')
+alltok=[]; stray=[]
+for t in ps:
+    for x in t.split():
+        if re.search(r'[\u0621-\u06FF]',x):
+            alltok.append(x)
+            if len(x)<=2 and STRAY.fullmatch(x): stray.append(x)
+if len(alltok)>80 and len(stray)/len(alltok)>0.03:
+    bad.append((0,['حروف شاردة %.1f%% (%d من %d)'%(100*len(stray)/len(alltok),len(stray),len(alltok))]))
 has_text=sum(1 for a in res if a)
 for i,a in enumerate(res,1):
     if a is None:
