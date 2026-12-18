@@ -1,6 +1,69 @@
 # ملف إعداد النشر: الملفات دي بتفضل في الريبو زي ما هي، بس مش بتتنشر على الموقع
 # (نسخ قديمة مستبدلة، مش مربوطة بأي حاجة في التطبيق) — عشان حجم الموقع يفضل تحت حد جيت هاب ١ جيجا
 exclude:
+  - culture-2026-12-18-v2.pdf
+  - culture-2026-12-18.pdf
+  - daily-2026-12-18-v15.pdf
+  - daily-2026-12-18-v16.pdf
+  - economy-2026-12-10.pdf
+  - economy-2026-12-11-v3.pdf
+  - economy-2026-12-12.pdf
+  - hymn-2026-12-16-v5.pdf
+  - hymn-2026-12-17-v2.pdf
+  - hymn-2026-12-17.pdf
+  - hymn-2026-12-18.pdf
+  - hymn-2026-12-19.pdf
+  - science-2026-12-13-v2.pdf
+  - science-2026-12-14-v2.pdf
+  - science-2026-12-15-v3.pdf
+  - science-2026-12-16-v2.pdf
+  - science-2026-12-17-v2.pdf
+  - sync/archive/science-2026-12-11-v1-dur741.json
+  - sync/archive/spiritual-2026-12-13-v1-dur2656.json
+  - sync/archive/spiritual-2026-12-14-v1-dur1866.json
+  - sync/archive/spiritual-2026-12-14-v2-dur1665.json
+  - sync/culture-2026-12-15.json
+  - sync/culture-2026-12-18-v2.json
+  - sync/daily-2026-12-10.json
+  - sync/daily-2026-12-11.json
+  - sync/daily-2026-12-13.json
+  - sync/economy-2026-12-11.json
+  - sync/economy-2026-12-15.json
+  - sync/hymn-2026-12-09.json
+  - sync/hymn-2026-12-13.json
+  - sync/hymn-2026-12-14.json
+  - sync/jobs-2026-12-15-v2.json
+  - sync/jobs-2026-12-15.json
+  - sync/science-2026-12-08.json
+  - sync/science-2026-12-11.json
+  - sync/science-2026-12-12.json
+  - sync/science-2026-12-15-v6.json
+  - sync/science-2026-12-15-v7.json
+  - sync/science-2026-12-15.json
+  - sync/science-2026-12-16.json
+  - sync/science-2026-12-17.json
+  - sync/spiritual-2026-12-11-v2.json
+  - sync/spiritual-2026-12-11.json
+  - sync/spiritual-2026-12-12-v2.json
+  - sync/spiritual-2026-12-12.json
+  - sync/spiritual-2026-12-13-v2.json
+  - sync/spiritual-2026-12-13.json
+  - sync/spiritual-2026-12-14-v2.json
+  - sync/spiritual-2026-12-14.json
+  - sync/spiritual-2026-12-14/00.json
+  - sync/spiritual-2026-12-14/01.json
+  - sync/spiritual-2026-12-14/02.json
+  - sync/spiritual-2026-12-14/03.json
+  - sync/spiritual-2026-12-14/04.json
+  - sync/spiritual-2026-12-14/05.json
+  - sync/spiritual-2026-12-14/06.json
+  - sync/spiritual-2026-12-14/sections.json
+  - sync/spiritual-2026-12-15-v2.json
+  - sync/spiritual-2026-12-15.json
+  - sync/spiritual-2026-12-16.json
+  - sync/spiritual-2026-12-17.json
+  - sync/spiritual-2026-12-18.json
+  - sync/spiritual-2026-12-19.json
   - spiritual-2026-12-16-v2.mp3
   - science-2026-12-15-v2.mp3
   - economy-2026-12-15.mp3
