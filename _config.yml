@@ -77,6 +77,7 @@ exclude:
   - sync/spiritual-2026-12-19.json
   - spiritual-2026-12-16-v2.mp3
   - science-2026-12-15-v2.mp3
+  - science-2026-12-15-v3.mp3
   - economy-2026-12-15.mp3
   - daily-2026-12-15.mp3
   - church-2026-12-15-v2.mp3
@@ -161,7 +162,6 @@ exclude:
   - videos/spiritual-2026-12-18.mp4
   - assets/library
   - science-2026-12-15.pdf
-  - science-2026-12-15.mp3
   - videos/science-2026-12-15.mp4
   - tools/papers-tools.tar.gz
   - tools/hymn-tools-2026-12-15.tar.gz
