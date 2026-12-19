@@ -46,7 +46,6 @@ exclude:
   - sync/jobs-2026-12-15-v2.json
   - sync/jobs-2026-12-15.json
   - sync/science-2026-12-08.json
-  - sync/science-2026-12-11.json
   - sync/science-2026-12-12.json
   - sync/science-2026-12-15-v6.json
   - sync/science-2026-12-15-v7.json
