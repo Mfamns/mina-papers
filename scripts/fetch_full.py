@@ -15,6 +15,7 @@ import re
 import sys
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -30,6 +31,9 @@ BAD = ('يمكنك الاستمتاع بالفيديوهات', 'Enjoy the videos
 
 
 def get(url, timeout=20):
+    # v454: روابط المواقع العربية فيها حروف غير مُرمّزة — urllib بيرمي
+    # UnicodeEncodeError ('ascii' codec) وبيوقف الدورة كلها. الترميز هنا بيحلها.
+    url = urllib.parse.quote(url, safe=':/?&=#%+,;@!$*()~')
     req = urllib.request.Request(url, headers={'User-Agent': UA, 'Accept-Language': 'ar,en;q=0.8'})
     with urllib.request.urlopen(req, timeout=timeout) as r:
         return r.read().decode('utf-8', 'replace')
