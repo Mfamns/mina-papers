@@ -51,7 +51,9 @@ def page_words(p, tol=8.0, gap_new=1.5):
         words, buf = [], ''
         for i, it in enumerate(its):
             txt = disp(it['s'])
-            seq = txt if (not AR.search(txt)) else txt[::-1]
+            # v456: بنعكس الحرف المفرد بس. بعض الـPDF بتطلّع من pdf.js مقاطع
+            # متعددة الحروف بترتيب منطقي — عكسها بيقلب الكلمة كلها.
+            seq = txt if (not AR.search(txt)) or len(txt) > 1 else txt[::-1]
             buf += ''.join(ch for ch in seq if not ch.isspace())
             nxt = its[i + 1] if i + 1 < len(its) else None
             if nxt is not None:
