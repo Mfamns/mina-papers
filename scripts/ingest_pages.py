@@ -222,7 +222,7 @@ def main():
                 feed['posts'].append({
                     'id': pid, 'channel': ch['id'], 'at': po['at'], 'text': po['text'],
                     'image': img, 'thumb': thumb, 'url': po['url'],
-                    'type': po['type'],
+                    'type': po['type'], 'src': 'page',
                 })
                 known.add(pid)
                 added += 1

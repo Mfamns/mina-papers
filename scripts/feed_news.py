@@ -13,7 +13,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FEED = os.environ.get('FEED_FILE') or os.path.join(ROOT, 'feed.json')
 UA = 'Mozilla/5.0 (compatible; MinaPapersFeed/1.0)'
 TZ = datetime.timezone(datetime.timedelta(hours=2))
-KEEP_POSTS = 250   # حد أقصى لعدد البوستات في feed.json (حجم الملف)
+KEEP_POSTS = 250   # حد أقصى لبوستات RSS في feed.json (حجم الملف)
+PAGE_KEEP = 150    # سقف منفصل لبوستات الصفحات — عشان ما تتقصّش مع كل دورة RSS
 SNIP = 90
 
 # القناة -> (id في feed.json، الاسم، الرابط، مصادر RSS)
@@ -133,6 +134,7 @@ def main():
                     'thumb': None,
                     'url': it['link'],
                     'type': 'text',
+                    'src': 'rss',
                 })
                 have_url.add(it['link'])
                 added += 1
@@ -140,7 +142,14 @@ def main():
                     newest = it['at']
         if newest:
             ch['lastAt'] = newest.isoformat()
-    feed['posts'] = sorted(posts, key=lambda p: p.get('at') or '', reverse=True)[:KEEP_POSTS]
+    # v455: سقف لكل مصدر لوحده. قبل كده كان سقف واحد على القايمة كلها وبيتطبق
+    # قبل ما الصفحات تندمج، فبوستات الصفحات كانت بتقع كل ما RSS يكبر.
+    for p in posts:
+        if 'src' not in p:
+            p['src'] = 'page' if '_' in (p.get('id') or '') else 'rss'
+    _rss = sorted([p for p in posts if p.get('src') != 'page'], key=lambda p: p.get('at') or '', reverse=True)[:KEEP_POSTS]
+    _page = sorted([p for p in posts if p.get('src') == 'page'], key=lambda p: p.get('at') or '', reverse=True)[:PAGE_KEEP]
+    feed['posts'] = sorted(_rss + _page, key=lambda p: p.get('at') or '', reverse=True)
     for p in feed['posts']:
         parts = (p.get('text') or '').split('\n\n')
         if len(parts) >= 3 and len(parts[1]) > 90:
