@@ -74,6 +74,25 @@ def iso_at(v):
     return s
 
 
+def small_variant(url):
+    """لو الصورة من ووردبريس وفيها نسخة أصغر (-300x169) بنستخدمها بدل الأصل.
+    الهدف: الكارت على الموبايل مايسحبش ٧٠٠ كيلو عشان صورة. مفيش تنزيل — بس بنشوف
+    النسخة الأصغر موجودة (200) وبنحط رابطها."""
+    m = re.match(r'^(.*)-\d+x\d+(\.(?:webp|jpg|jpeg|png))$', url or '', re.I)
+    if not m:
+        return url
+    for size in ('300x169', '768x432'):
+        cand = '%s-%s%s' % (m.group(1), size, m.group(2))
+        try:
+            req = urllib.request.Request(cand, headers={'User-Agent': UA}, method='HEAD')
+            with urllib.request.urlopen(req, timeout=10) as r:
+                if r.status == 200 and str(r.headers.get('Content-Type', '')).startswith('image/'):
+                    return cand
+        except Exception:
+            continue
+    return url
+
+
 def download(url, post_id):
     os.makedirs(IMGDIR, exist_ok=True)
     os.makedirs(os.path.join(IMGDIR, 't'), exist_ok=True)
@@ -195,7 +214,7 @@ def main():
                     if str(po['image']).startswith('http'):
                         # v454: hotlink — بنسيب رابط الصورة زي ما هو في الكارت
                         # من غير تنزيل على الريبو (المساحة هي القيد).
-                        img = thumb = str(po['image'])
+                        img = thumb = small_variant(str(po['image']))
                     else:  # مسار محلي جوه الريبو
                         img = str(po['image'])
                         cand = img.replace('docs/feed/img/', 'docs/feed/img/t/')
