@@ -41,7 +41,6 @@ exclude:
   - sync/economy-2026-12-11.json
   - sync/economy-2026-12-15.json
   - sync/hymn-2026-12-09.json
-  - sync/hymn-2026-12-13.json
   - sync/hymn-2026-12-14.json
   - sync/jobs-2026-12-15-v2.json
   - sync/jobs-2026-12-15.json
