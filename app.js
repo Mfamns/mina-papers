@@ -153,9 +153,9 @@
       var it = by[g.id];
       if (it) {
         if (g.pdf && it.pdf !== g.pdf && /-v\d+|-full/.test(g.pdf)) it.pdf = g.pdf;
-        if (g.audio && !it.audio) it.audio = g.audio;
+        if (g.audio && it.audio === undefined) it.audio = g.audio;   /* v454: audio:'' معناه مستبعد بقصد — مانرجّعوش من الريبو */
         if (g.text && !it.text) it.text = g.text;
-        if (g.sync && !it.sync) it.sync = g.sync;
+        if (g.sync && it.sync === undefined) it.sync = g.sync;   /* v454 */
       } else {
         by[g.id] = { id: g.id, section: g.section, date: g.date, label: ghLabel(g.date), title: '',
           pdf: g.pdf, audio: g.audio, text: g.text, sync: g.sync || '', pages: null, fromRepo: true };
@@ -3714,7 +3714,7 @@
       location.reload();
     });
     window.addEventListener('load', function () {
-      navigator.serviceWorker.register('sw.js?v=453').then(function (reg) {
+      navigator.serviceWorker.register('sw.js?v=454').then(function (reg) {
         swReg = reg;
         if (reg.waiting && navigator.serviceWorker.controller) { $('#updateBar').hidden = false; }
         reg.addEventListener('updatefound', function () {
