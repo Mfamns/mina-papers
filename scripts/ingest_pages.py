@@ -193,7 +193,9 @@ def main():
                 img = thumb = None
                 if po['image'] and not dry:
                     if str(po['image']).startswith('http'):
-                        img, thumb = download(po['image'], pid)
+                        # v454: hotlink — بنسيب رابط الصورة زي ما هو في الكارت
+                        # من غير تنزيل على الريبو (المساحة هي القيد).
+                        img = thumb = str(po['image'])
                     else:  # مسار محلي جوه الريبو
                         img = str(po['image'])
                         cand = img.replace('docs/feed/img/', 'docs/feed/img/t/')
