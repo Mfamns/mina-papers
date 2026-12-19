@@ -3045,15 +3045,12 @@
   } catch (e) {}
   function batchFetch(name) {
     var dir = BATCH_IX.replace(/\/[^\/]+$/, '/');
-    var tries = [dir + name, dir + '_processed/' + name], i = 0;
-    var step = function () {
-      if (i >= tries.length) return Promise.resolve(null);
-      var u = tries[i++] + '?v=' + Date.now();
-      return fetch(u, { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; })
-        .catch(function () { return null; })
-        .then(function (d) { return d || step(); });
-    };
-    return step();
+    /* v452: مفيش محاولة على _processed — جيت هاب بيدجس (چيكل) مش بينشر أي مسار بيبدأ بـ_
+       فكل محاولة كانت بترجع 404 وبتضيّع نت على الموبايل. الدفعات المعالَجة بتبقى في feed.json
+       أصلاً، فمفيش داعي نجيبها. */
+    var u = dir + name + '?v=' + Date.now();
+    return fetch(u, { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; })
+      .catch(function () { return null; });
   }
   function batchPosts(d) {
     if (!d) return [];
@@ -3076,7 +3073,7 @@
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (ix) {
         if (!ix) return 0;
-        var names = Array.isArray(ix) ? ix : ((ix.files || []).concat(ix.processed || []));
+        var names = Array.isArray(ix) ? ix : (ix.files || []);   /* v452: processed مابنطلبوهاش */
         names = names.map(function (n) { return typeof n === 'string' ? n : (n && (n.file || n.name)) || ''; }).filter(Boolean);
         if (!names.length) return 0;
         return Promise.all(names.map(batchFetch)).then(function (docs) {
@@ -3711,7 +3708,7 @@
       location.reload();
     });
     window.addEventListener('load', function () {
-      navigator.serviceWorker.register('sw.js?v=451').then(function (reg) {
+      navigator.serviceWorker.register('sw.js?v=452').then(function (reg) {
         swReg = reg;
         if (reg.waiting && navigator.serviceWorker.controller) { $('#updateBar').hidden = false; }
         reg.addEventListener('updatefound', function () {

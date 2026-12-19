@@ -21,14 +21,15 @@ def names(folder):
 
 
 def main():
+    # v452: مفيش processed في الفهرس — التطبيق مش بيقدر يجيب _processed
+    # (جيت هاب بيدجس مش بينشر مسارات بتبدأ بـ_) وكان بياخد 404 على كل ملف.
     ix = {
         'generatedAt': datetime.datetime.now(datetime.timezone.utc).isoformat(timespec='seconds'),
         'files': names(INBOX),
-        'processed': names(DONE),
     }
     with open(OUT, 'w', encoding='utf-8') as fh:
         json.dump(ix, fh, ensure_ascii=False, indent=1)
-    print('index: %d ملف جاري + %d منتهي' % (len(ix['files']), len(ix['processed'])))
+    print('index: %d ملف جاري' % len(ix['files']))
     return 0
 
 
