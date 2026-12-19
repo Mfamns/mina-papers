@@ -2996,7 +2996,7 @@
       latest.forEach(function (it) {
         var s2 = sec(it.section) || {};
         html += '<button class="vgcard" type="button" data-open="' + esc(it.id) + '" style="--c:' + esc(col(s2)) + '">' +
-          '<span class="vgthumb" data-l="' + esc(((s2.short || s2.name || it.section || '?') + '').trim().charAt(0)) + '"><img loading="lazy" src="docs/feed/thumbs/' + esc(it.id) + '.jpg" alt="" onerror="this.style.display=\'none\'"></span>' +
+          '<span class="vgthumb" data-l="' + esc(((s2.short || s2.name || it.section || '?') + '').trim().charAt(0)) + '">' + ((THUMB_SET && THUMB_SET.indexOf(it.id + '.jpg') >= 0) ? '<img loading="lazy" src="docs/feed/thumbs/' + esc(it.id) + '.jpg" alt="" onerror="this.style.display=\'none\'">' : '') + '</span>' +
           '<span class="vgcap"><b>' + esc(s2.short || s2.name || it.section || '') + (it.title ? ' — ' + esc(it.title) : '') + '</b>' +
           '<small>' + esc(it.label || it.date || '') + '</small></span></button>';
       });
@@ -3039,6 +3039,7 @@
 
   /* ---------- دفعات الأخبار من الريبو مباشرة (من غير انتظار الـworkflow) ---------- */
   var BATCH_IX = 'docs/feed/inbox/index.json';
+  var THUMB_SET = null;   /* v453: أسماء الصور المصغّرة اللي موجودة فعلاً — مفيش طلب لصورة مش موجودة */
   try {
     var _ix = new URLSearchParams(location.search).get('ix');
     if (_ix && /^docs\/feed\/[\w\-\/]+\.json$/.test(_ix)) BATCH_IX = _ix;
@@ -3073,6 +3074,11 @@
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (ix) {
         if (!ix) return 0;
+        if (Array.isArray(ix.thumbs)) {
+          THUMB_SET = ix.thumbs;
+          var v3 = $('#vgView');
+          if (v3 && !v3.hidden) { vgRender(); ttStrip(); }
+        }
         var names = Array.isArray(ix) ? ix : (ix.files || []);   /* v452: processed مابنطلبوهاش */
         names = names.map(function (n) { return typeof n === 'string' ? n : (n && (n.file || n.name)) || ''; }).filter(Boolean);
         if (!names.length) return 0;
@@ -3708,7 +3714,7 @@
       location.reload();
     });
     window.addEventListener('load', function () {
-      navigator.serviceWorker.register('sw.js?v=452').then(function (reg) {
+      navigator.serviceWorker.register('sw.js?v=453').then(function (reg) {
         swReg = reg;
         if (reg.waiting && navigator.serviceWorker.controller) { $('#updateBar').hidden = false; }
         reg.addEventListener('updatefound', function () {
