@@ -690,7 +690,8 @@
    "pages": 8,
    "audio": "",
    "sync": "",
-   "updated": "2026-12-19"
+   "updated": "2026-12-19",
+   "text": ""
   },
   {
    "id": "spiritual-2026-12-11",
@@ -713,7 +714,8 @@
    "pages": 12,
    "audio": "",
    "updated": "2026-12-19",
-   "sync": ""
+   "sync": "",
+   "text": ""
   },
   {
    "id": "hymn-2026-12-11",
@@ -726,7 +728,8 @@
    "pages": 14,
    "publishAt": "2026-12-11T18:00:00+02:00",
    "sync": "",
-   "updated": "2026-12-19"
+   "updated": "2026-12-19",
+   "text": ""
   },
   {
    "id": "economy-2026-12-11",
@@ -749,7 +752,8 @@
    "sync": "",
    "pages": 15,
    "tiktok": "https://www.tiktok.com/@mannofarag/video/7717978607792033044",
-   "updated": "2026-12-19"
+   "updated": "2026-12-19",
+   "text": ""
   },
   {
    "id": "church-2026-12-11",
@@ -770,7 +774,8 @@
    "audio": "",
    "pages": 7,
    "updated": "2026-12-19",
-   "sync": ""
+   "sync": "",
+   "text": ""
   },
   {
    "id": "science-2026-12-10",
@@ -783,7 +788,8 @@
    "pages": 12,
    "sync": "",
    "tiktok": "https://www.tiktok.com/@mannofarag/video/7717979060881673492",
-   "updated": "2026-12-19"
+   "updated": "2026-12-19",
+   "text": ""
   },
   {
    "id": "jobs-2026-12-10",
@@ -806,7 +812,8 @@
    "pages": 14,
    "audio": "",
    "sync": "",
-   "updated": "2026-12-19"
+   "updated": "2026-12-19",
+   "text": ""
   },
   {
    "id": "economy-2026-12-10",
@@ -830,7 +837,8 @@
    "audio": "",
    "pages": 15,
    "sync": "",
-   "updated": "2026-12-19"
+   "updated": "2026-12-19",
+   "text": ""
   },
   {
    "id": "culture-2026-12-10",
@@ -854,7 +862,8 @@
    "pages": 7,
    "tiktok": "https://www.tiktok.com/@mannofarag/video/7717978867402689813",
    "updated": "2026-12-19",
-   "sync": ""
+   "sync": "",
+   "text": ""
   },
   {
    "id": "science-2026-12-09",
@@ -866,7 +875,8 @@
    "pages": 18,
    "sync": "",
    "updated": "2026-12-19",
-   "audio": ""
+   "audio": "",
+   "text": ""
   },
   {
    "id": "hymn-2026-12-09",
@@ -898,7 +908,8 @@
    "pages": 5,
    "sync": "",
    "updated": "2026-12-19",
-   "audio": ""
+   "audio": "",
+   "text": ""
   },
   {
    "id": "church-2026-12-16",
