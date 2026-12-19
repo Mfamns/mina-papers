@@ -1536,7 +1536,9 @@
     if (it) { markSeen(it.id); render(); }
     /* أعداد اللحن بتفتح على صفحات الـPDF المرسومة (canvas) عشان التشكيل يبان بلونين زي الأصل */
     if (it && it.section === 'hymn' && it.pdf) { openIssue(it); return; }
-    if (it && window.MinaSync && it.pdf) { openSync(it); return; }
+    /* v455: لو العدد مفيهوش صوت ولا مزامنة ولا نص (صوت مؤرشف) نفتح الـPDF على طول
+       بدل قارئ المزامنة — وإلا بيحاول يجيب نص مش موجود ويضرب ٤٠٤ */
+    if (it && window.MinaSync && it.pdf && (it.sync || it.audio || it.text)) { openSync(it); return; }
     openIssue(it);
   });
 
@@ -3714,7 +3716,7 @@
       location.reload();
     });
     window.addEventListener('load', function () {
-      navigator.serviceWorker.register('sw.js?v=454').then(function (reg) {
+      navigator.serviceWorker.register('sw.js?v=455').then(function (reg) {
         swReg = reg;
         if (reg.waiting && navigator.serviceWorker.controller) { $('#updateBar').hidden = false; }
         reg.addEventListener('updatefound', function () {
