@@ -1715,8 +1715,10 @@
    "label": "الأحد ٢٠ ديسمبر ٢٠٢٦",
    "title": "العدد الثالث عشر",
    "pdf": "spiritual-2026-12-20.pdf",
-   "pages": 23,
-   "updated": "2026-12-19"
+   "pages": 22,
+   "updated": "2026-12-20",
+   "audio": "spiritual-2026-12-20.mp3",
+   "sync": "spiritual-2026-12-20"
   },
   {
    "id": "daily-2026-12-20",
@@ -1748,6 +1750,16 @@
    "pages": 4,
    "audio": "economy-2026-12-20.mp3",
    "sync": "economy-2026-12-20",
+   "updated": "2026-12-20"
+  },
+  {
+   "id": "science-2026-12-20",
+   "section": "science",
+   "date": "2026-12-20",
+   "label": "الأحد ٢٠ ديسمبر ٢٠٢٦",
+   "title": "العدد الثالث عشر",
+   "pdf": "science-2026-12-20.pdf",
+   "pages": 8,
    "updated": "2026-12-20"
   }
  ],
