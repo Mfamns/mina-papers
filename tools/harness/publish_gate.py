@@ -94,8 +94,10 @@ def gate(pdf=None, audio=None, sync=None, label='', section=None):
         problems.append('المزامنة مفيهاش حقل duration')
     elif abs(float(s_dur) - a_dur) >= 1.0:
         problems.append('مدة المزامنة %.2f ث مقابل %.2f ث للصوت (فرق %.2f ث ≥ ١)' % (float(s_dur), a_dur, abs(float(s_dur) - a_dur)))
-    if a_dur and last_t1 < a_dur - 2.0:
-        problems.append('آخر توقيت في المزامنة %.2f ث أقل من مدة الصوت − ٢ (%.2f)' % (last_t1, a_dur - 2.0))
+    # v458: تسامح ٠٫١ ث زيادة — صفحة أخيرة untimed بتقصّر آخر توقيت شوية،
+    # ومش عايزين نرفض ملف صح عشان تقريب.
+    if a_dur and last_t1 < a_dur - 2.0 - 0.1:
+        problems.append('آخر توقيت في المزامنة %.2f ث أقل من مدة الصوت − ٢٫١ (%.2f)' % (last_t1, a_dur - 2.1))
 
     # ٣) كل صفحة ليها توقيت
     empty = []
