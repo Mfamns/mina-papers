@@ -1717,6 +1717,38 @@
    "pdf": "spiritual-2026-12-20.pdf",
    "pages": 23,
    "updated": "2026-12-19"
+  },
+  {
+   "id": "daily-2026-12-20",
+   "section": "daily",
+   "date": "2026-12-20",
+   "label": "الأحد ٢٠ ديسمبر ٢٠٢٦",
+   "title": "العدد الرابع عشر",
+   "pdf": "daily-2026-12-20.pdf",
+   "pages": 8,
+   "updated": "2026-12-20"
+  },
+  {
+   "id": "jobs-2026-12-20",
+   "section": "jobs",
+   "date": "2026-12-20",
+   "label": "الأحد ٢٠ ديسمبر ٢٠٢٦",
+   "title": "العدد الحادي عشر",
+   "pdf": "jobs-2026-12-20.pdf",
+   "pages": 6,
+   "updated": "2026-12-20"
+  },
+  {
+   "id": "economy-2026-12-20",
+   "section": "economy",
+   "date": "2026-12-20",
+   "label": "الأحد ٢٠ ديسمبر ٢٠٢٦",
+   "title": "العدد العاشر",
+   "pdf": "economy-2026-12-20.pdf",
+   "pages": 4,
+   "audio": "economy-2026-12-20.mp3",
+   "sync": "economy-2026-12-20",
+   "updated": "2026-12-20"
   }
  ],
  "tiktok": [
