@@ -195,7 +195,29 @@
     try { return new Date().toLocaleDateString('en-CA', { timeZone: 'Africa/Cairo' }); }
     catch (e) { return new Date().toISOString().slice(0, 10); }
   }
-  function isFutureIssue(i) { var t = cairoToday(); return !!(i && i.date && String(i.date) > t); }
+  function cairoNow() {
+    // الوقت المحلي بالقاهرة: ساعة + تاريخ
+    try {
+      var f = new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Cairo', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', hour12: false });
+      var o = {}; f.formatToParts(new Date()).forEach(function (x) { o[x.type] = x.value; });
+      return { date: o.year + '-' + o.month + '-' + o.day, hour: (parseInt(o.hour, 10) % 24) };
+    } catch (e) {
+      var d = new Date();
+      return { date: d.toISOString().slice(0, 10), hour: d.getHours() };
+    }
+  }
+  function cairoTomorrow(t) {
+    var d = new Date(t + 'T12:00:00Z');
+    d.setUTCDate(d.getUTCDate() + 1);
+    return d.toISOString().slice(0, 10);
+  }
+  // عدد بتاريخ بعد النهاردة يفضل مخفي، إلا عدد بكرة بعد ٥ العصر (قاعدة التسليم)
+  function isFutureIssue(i) {
+    var n = cairoNow(), t = n.date;
+    if (!(i && i.date && String(i.date) > t)) return false;
+    if (String(i.date) === cairoTomorrow(t) && n.hour >= 17) return false;
+    return true;
+  }
   function sortIssues() {
     DATA.issues.sort(function (a, b) {
       var d = String(b.date || '').localeCompare(String(a.date || ''));
@@ -3716,7 +3738,7 @@
       location.reload();
     });
     window.addEventListener('load', function () {
-      navigator.serviceWorker.register('sw.js?v=458').then(function (reg) {
+      navigator.serviceWorker.register('sw.js?v=459').then(function (reg) {
         swReg = reg;
         if (reg.waiting && navigator.serviceWorker.controller) { $('#updateBar').hidden = false; }
         reg.addEventListener('updatefound', function () {
