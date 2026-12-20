@@ -27,9 +27,11 @@ def disp(s):
 def letters(s):
     return ''.join(c for c in norm(s) if OK.match(c))
 
-def fixnum(w):
-    # أرقام مخزّنة حرف حرف: ترتيبها اتعكس مع القراءة من اليمين — نرجّعها
-    if re.fullmatch(r'[0-9\u0660-\u0669.,:/%٪\-]+', w) and len(w) > 1:
+def fixnum(w, rev=False):
+    # الأرقام: بعض الـPDF بتخزّنها حرف حرف فبتيجي معكوسة بعد الترتيب من اليمين،
+    # وبعضها بيطلّعها مقطع واحد بالترتيب المنطقي. نعكس بس اللي اتبنى من حروف
+    # مفردة (rev=True) — العكس الأعمى كان بيقلب «١٣٥» لـ«٥٣١».
+    if rev and re.fullmatch(r'[0-9\u0660-\u0669.,:/%٪\-]+', w) and len(w) > 1:
         return w[::-1]
     return w
 
@@ -48,20 +50,23 @@ def page_words(p, tol=8.0, gap_new=1.5):
     out = []
     for y, its in lines:
         its = sorted(its, key=lambda i: i['x'], reverse=True)
-        words, buf = [], ''
+        words, buf, onechar = [], '', True
         for i, it in enumerate(its):
             txt = disp(it['s'])
             # v456: بنعكس الحرف المفرد بس. بعض الـPDF بتطلّع من pdf.js مقاطع
             # متعددة الحروف بترتيب منطقي — عكسها بيقلب الكلمة كلها.
             seq = txt if (not AR.search(txt)) or len(txt) > 1 else txt[::-1]
-            buf += ''.join(ch for ch in seq if not ch.isspace())
+            piece = ''.join(ch for ch in seq if not ch.isspace())
+            if piece:
+                buf += piece
+                onechar = onechar and (len(piece) == 1)
             nxt = its[i + 1] if i + 1 < len(its) else None
             if nxt is not None:
                 gap = it['x'] - (nxt['x'] + nxt['w'])
                 if gap > gap_new and buf.strip():
-                    words.append(buf.strip()); buf = ''
-        if buf.strip(): words.append(buf.strip())
-        words = [fixnum(w) for w in words if letters(w)]
+                    words.append((buf.strip(), onechar)); buf = ''; onechar = True
+        if buf.strip(): words.append((buf.strip(), onechar))
+        words = [fixnum(w, r) for (w, r) in words if letters(w)]
         if words: out.append({'y': y, 'words': words, 'width': len(words)})
     return out
 
