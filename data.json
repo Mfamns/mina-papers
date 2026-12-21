@@ -3,8 +3,8 @@
     "name": "جرايد مينا",
     "tagline": "كل أعدادك اليومية في مكان واحد"
   },
-  "updated": "2026-12-21T18:24:18",
-  "updatedLabel": "٢١ ديسمبر ٢٠٢٦ · ٦:٢٤ م",
+  "updated": "2026-12-21T18:38:10",
+  "updatedLabel": "٢١ ديسمبر ٢٠٢٦ · ٦:٣٨ م",
   "sections": [
     {
       "id": "daily",
@@ -438,6 +438,40 @@
       "title": "ملحق ١١ م · ٣ بنود (٥٩٢–٥٩٤)",
       "pdf": "hourly-2026-12-20-2300.pdf",
       "pages": 1
+    },
+    {
+      "id": "hymn-2026-12-22",
+      "section": "hymn",
+      "date": "2026-12-22",
+      "label": "الثلاثاء ٢٢ ديسمبر ٢٠٢٦",
+      "title": "العدد الرابع عشر",
+      "pdf": "hymn-2026-12-22.pdf",
+      "pages": 6,
+      "audio": "",
+      "sync": "",
+      "text": "text/hymn-2026-12-22.html",
+      "untimedPages": [
+        1,
+        6
+      ],
+      "updated": "2026-12-20"
+    },
+    {
+      "id": "hymn-2026-12-21",
+      "section": "hymn",
+      "date": "2026-12-21",
+      "label": "الاثنين ٢١ ديسمبر ٢٠٢٦",
+      "title": "العدد الثالث عشر",
+      "pdf": "hymn-2026-12-21.pdf",
+      "pages": 7,
+      "audio": "hymn-2026-12-21.mp3",
+      "sync": "hymn-2026-12-21",
+      "text": "text/hymn-2026-12-21.html",
+      "untimedPages": [
+        1,
+        7
+      ],
+      "updated": "2026-12-21"
     },
     {
       "id": "hymn-2026-12-23",
