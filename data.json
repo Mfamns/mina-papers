@@ -3,8 +3,8 @@
   "name": "جرايد مينا",
   "tagline": "كل أعدادك اليومية في مكان واحد"
  },
- "updated": "2026-12-21 ٦:٢٥ ص",
- "updatedLabel": "٢١ ديسمبر ٢٠٢٦ · ٦:٢٥ ص",
+ "updated": "2026-12-21 ٦:٣٠ ص",
+ "updatedLabel": "٢١ ديسمبر ٢٠٢٦ · ٦:٣٠ ص",
  "sections": [
   {
    "id": "daily",
@@ -1926,7 +1926,8 @@
    "title": "العدد الخامس عشر",
    "pdf": "daily-2026-12-21.pdf",
    "pages": 9,
-   "audio": "daily-2026-12-21.mp3"
+   "audio": "daily-2026-12-21.mp3",
+   "sync": "daily-2026-12-21"
   }
  ],
  "tiktok": [
