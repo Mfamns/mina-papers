@@ -3,8 +3,8 @@
     "name": "جرايد مينا",
     "tagline": "كل أعدادك اليومية في مكان واحد"
   },
-  "updated": "2026-12-21T18:13:11",
-  "updatedLabel": "٢١ ديسمبر ٢٠٢٦ · ٦:١٣ م",
+  "updated": "2026-12-21T18:24:18",
+  "updatedLabel": "٢١ ديسمبر ٢٠٢٦ · ٦:٢٤ م",
   "sections": [
     {
       "id": "daily",
@@ -449,7 +449,7 @@
       "pages": 7,
       "audio": "",
       "sync": "",
-      "text": "",
+      "text": "text/hymn-2026-12-23.html",
       "untimedPages": [
         1,
         7
