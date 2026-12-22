@@ -551,13 +551,10 @@
       "title": "العدد السادس عشر",
       "pdf": "hymn-2026-12-24.pdf",
       "pages": 6,
-      "audio": "",
-      "sync": "",
+      "audio": "hymn-2026-12-24.mp3",
+      "sync": "hymn-2026-12-24",
       "text": "text/hymn-2026-12-24.html",
-      "untimedPages": [
-        1,
-        6
-      ],
+      "untimedPages": [6],
       "updated": "2026-12-22"
     },
     {
