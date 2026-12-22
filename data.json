@@ -3,8 +3,8 @@
     "name": "جرايد مينا",
     "tagline": "كل أعدادك اليومية في مكان واحد"
   },
-  "updated": "2026-12-22 ٦:٠٠ م",
-  "updatedLabel": "٢٢ ديسمبر ٢٠٢٦ · ٦:٠٠ م",
+  "updated": "2026-12-22T18:10:20",
+  "updatedLabel": "٢٢ ديسمبر ٢٠٢٦ · ٦:١٠ م",
   "sections": [
     {
       "id": "daily",
@@ -568,11 +568,10 @@
       "title": "العدد الخامس عشر",
       "pdf": "hymn-2026-12-23.pdf",
       "pages": 7,
-      "audio": "",
-      "sync": "",
+      "audio": "hymn-2026-12-23.mp3",
+      "sync": "hymn-2026-12-23",
       "text": "text/hymn-2026-12-23.html",
       "untimedPages": [
-        1,
         7
       ],
       "updated": "2026-12-21"
