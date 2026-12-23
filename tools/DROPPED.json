@@ -1,0 +1,35 @@
+[
+ {
+  "t": "12:33",
+  "head": "الاستعدادات الأخيرة قبل استقبال الوقود النووي بمفاعل الضبعة",
+  "reason": "no article link yet (comment link hidden); checked site search + ids 168036-168041 — deadline 3:33 PM",
+  "date": "2026-12-21",
+  "fbid": "122397538988242289",
+  "dropped_reason": "no article link after 3 hours (main rule 21 Dec 3:38 PM)"
+ },
+ {
+  "t": "17:53",
+  "head": "وزارة الصناعة: 10 أيام على انتهاء تيسيرات التصرف في الأراضي الصناعية",
+  "date": "2026-12-21",
+  "dropped_reason": "no article link after 3 hours (rule 21 Dec 3:38 PM)",
+  "fbid": "122397607952242289"
+ },
+ {
+  "t": "23:24",
+  "head": "تحركات مكثفة لـ «البترول» لتسريع إنتاج الغاز من اكتشافات البحر المتوسط",
+  "reason": "no article link after 3 hours (dropped per standing rule, no question)",
+  "fbid": "122397662252242289"
+ },
+ {
+  "t": "14:39",
+  "head": "الرئيس السيسي يوجه هيئة قناة السويس بتنويع مصادر دخل وتطوير المجرى الملاحي",
+  "reason": "no article link after 3 hours; searched site twice, no matching article (main confirmed: drop, do not link nearest article)",
+  "fbid": "122397831800242289"
+ },
+ {
+  "t": "16:14",
+  "head": "قانون تبادل المعلومات الضريبية يشعل مواجهة تحت القبة",
+  "reason": "post has no article link; no matching article on site (closest articles had different headlines); dropped after 3 hours per main's rule",
+  "fbid": "122397860510242289"
+ }
+]
