@@ -50,5 +50,18 @@
   "head": "أسعار الألومنيوم اليوم الأربعاء 23 ديسمبر في مصر",
   "fbid": "122398035602242289",
   "reason": "no comment link after 3 hours (checked 12:03/12:50/13:07/14:07/15:07); nearest article 168423 has a different headline"
+ },
+ {
+  "t": "17:00",
+  "head": "قبل تغيير زيت سيارتك.. زيادات تصل إلى 445 جنيهًا",
+  "fbid": "122398120376242289",
+  "article": "168428",
+  "reason": "article already used in issue 700 (re-post) — main rule: never repeat an article"
+ },
+ {
+  "t": "15:05",
+  "head": "ثروت الزيني:2026 الأصعب في تاريخ صناعة الدواجن والأسعار مرشحة للزيادة 10%",
+  "fbid": "122398088768242289",
+  "reason": "no comment link after 3 hours (checked 15:07/15:37/15:50/16:03/16:33/16:50/17:03/17:33/17:50/18:08)"
  }
 ]
