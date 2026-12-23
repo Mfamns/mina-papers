@@ -1,38 +1,56 @@
-# استرجاع حالة «مينا الساعة» لو البيئة اتبنت من جديد
+# استرجاع مولّد «أخبار مينا اليومية»
 
-## آخر رقم اتغطى (عدّاد البنود)
-1. هات data.json من الريبو:
-   `curl -sS https://raw.githubusercontent.com/Mfamns/mina-papers/main/data.json -o data.json`
-2. طلّع أعلى id من نوع hourly:
-   `jq -r '[.issues[]|select(.id|startswith("hourly-"))|.id]|sort|last' data.json`
-   (الصيغة `hourly-YYYY-MM-DD-HHMM`؛ الترتيب النصّي كافي لأن التاريخ بصيغة ISO.)
-3. رقم آخر بند = الرقم المذكور في `title` بتاع الإدخال ده، آخر رقم في القوسين:
-   `jq -r '.issues[]|select(.id=="hourly-YYYY-MM-DD-HHMM")|.title' data.json`
-   مثال: «ملحق ٣ ص · ٦ بنود (٦٨٦–٦٩١)» → آخر رقم ٦٩١ → البند الجاي ٦٩٢.
-   (الأرقام في العنوان عربية-هندية: ٠١٢٣٤٥٦٧٨٩ — حوّلها للأرقام اللاتينية قبل الجمع.)
+المجلد `/workspace/econ` هو المكان الدائم. لو البيئة اتمسحت، الخطوات دي ترجّع كل حاجة.
 
-## الملفات اللي لازم ترجعها من الريبو (tools/)
-- `tools/USED_ARTICLES.txt` — كل أرقام المقالات اللي دخلت ملاحق (منع التكرار).
-- `tools/PENDING.json` — بوستات مستنية لينك (٣ ساعات كحد أقصى).
-- `tools/DROPPED.json` — كل بند اتشال وسببه.
-- `tools/CANDIDATES.json` — بوستات اتشالت لأن مقالها أقدم من ٢٤ ساعة، مرشحة لعدد لاحق.
-- `tools/NOTES.md` — الطريقة والقواعد المتغيّرة (اقرأ آخر قسم فيه قبل أي عدد).
-- `tools/BASELINE_2026-12-21.json` — خط أساس أرقام المقالات.
+## ١) الملفات اللي لازم تكون موجودة
+```
+econ/
+  build/build.py        # HTML → PDF بـChrome headless
+  build/tashkeel.py     # التشكيل (byt5 + مشكال)
+  build/prep.py         # يشكّل ملف العدد كامل (يكمل لو اتقطع)
+  build/n2w.py          # الأرقام بالكلام + الجر بعد حروف الجر
+  build/make_script.py  # سكريبت النشرة (مقاطع مرقّمة)
+  build/tk_script.py    # تشكيل السكريبت مقطع مقطع
+  build/numbers_gate.py # بوابة الأرقام (JSON ↔ سكريبت)
+  build/news.py         # جلب أخبار المصدرين
+  ref/build-sync.py     # مولّد السينك (من الريبو)
+  assets/logo.png       # لوجو الاقتصاد (المربع الأخضر)
+  assets/logo-lockup.png
+  issues/               # ملفات الأعداد (JSON)
+  out/                  # المخرجات
+```
+اللوجو: من الريبو `https://mfamns.github.io/mina-papers/logo-economy.png` و`logo-economy-lockup.png`.
+الأعداد المرجعية للشكل: `economy-2026-12-20.pdf` … `economy-2026-12-23.pdf` على نفس الموقع.
 
-نزّلها في `/downloads/build/` قبل أي بناء:
-`for f in USED_ARTICLES.txt PENDING.json DROPPED.json CANDIDATES.json NOTES.md; do curl -sS "https://raw.githubusercontent.com/Mfamns/mina-papers/main/tools/$f" -o "/downloads/build/$f"; done`
+## ٢) الحزم
+```
+pip install torch --index-url https://download.pytorch.org/whl/cpu
+pip install transformers mishkal num2words faster-whisper
+```
+الخطوط: `Noto Naskh Arabic` (Regular/Bold) — موجودة في الصورة، ولو مش موجودة نزّلها في `/usr/share/fonts`.
 
-## قواعد اللينكات (ثابتة من main، ٢٣ ديسمبر ٢٠٢٦)
-- مقال عمره أقل من ~١٢ ساعة من وقت البوست → لينك المقال `https://www.egyin.com/article/<id>/`.
-- أقدم من ١٢ ساعة → لينك البوست نفسه `https://www.facebook.com/photo/?fbid=<fbid>`.
-- أقدم من ٢٤ ساعة → البند يتشال من العدد ويتسجل في CANDIDATES.json.
-- ممنوع ربط بوست بمقال بعنوان مختلف ولو قريب (قرار main).
-- مفيش بند من غير لينك. البوست من غير لينك بعد ٣ ساعات → يتشال ويسجل في DROPPED.json.
+## ٣) تشغيل عدد جديد
+```
+python3 build/news.py 2026/12/24 2026/12/23       # يجيب المقالات في news/pool.json
+# اكتب issues/2026-12-24.json بنفس شكل 2026-12-23.json
+python3 build/prep.py issues/2026-12-24.json issues/2026-12-24-tk.json   # التشكيل
+python3 build/build.py issues/2026-12-24-tk.json out/economy-2026-12-24  # الـPDF
+python3 build/make_script.py issues/2026-12-24.json out/script-raw.txt
+python3 build/tk_script.py out/script-raw.txt out/economy-2026-12-24-script.txt
+python3 build/numbers_gate.py issues/2026-12-24.json out/economy-2026-12-24-script.txt
+```
 
-## البناء
-- سكربتات البناء في `/downloads/build/` (build8.py, build8L.py, build8L2.py, build8L3.py=build8L2+منتصف الليل, build8L4.py=build8L+منتصف الليل, build8n.py).
-- `cp posts_next.json posts8.json` قبل أي بناء، وبعدها:
-  `COVER_DAY='<اليوم> <التاريخ>' python3 build8L2.py <رقم البداية> '<الساعة>' out.html`
-  ثم chrome headless --no-pdf-header-footer --print-to-pdf، ثم `pdftoppm -png -r 100` + `tools read` للمراجعة البصرية + `/tmp/measure.py`.
-- الرفع: `push.py <pdf-name> <local-path> '<entry-json>' <prev-id>` (بياخد توكين GitHub من الڤولت).
-- بعد الرفع: اتأكد إن الحجم على الدومين = الحجم المحلي، وإن data.json فيه إدخالك وإدخال اللي قبله.
+## ٤) قواعد التشكيل
+- موديل `glonor/byt5-arabic-diacritization` على الجمل القصيرة (أقصى ١١٠ حرف)، والأرقام واللاتيني بتعدّي زي ما هي.
+- الكلمة اللي مش متأكدين منها تفقد علاماتها بدل ما تاخد علامات مخمّنة.
+- مفيش تشكيل على الأرقام والنسب واللاتيني.
+- السقف المقبول ٠٫٤٦ على الحروف (بيوصل ٠٫٧–٠٫٨).
+
+## ٥) قواعد السكريبت الصوتي
+- كل رقم بالكلام؛ العشري بيبدأ بـ«صفر فاصلة …» لو الورق فيه ٠٫٦٦.
+- الأعداد بعد «من/إلى/أول/خلال/حتى/بعد/قبل/نحو» بتتجر (ألفين، مئتين، ثلاثين).
+- مفيش «===» ولا عناوين أقسام في السكريبت.
+
+## ٦) السينك
+`ref/build-sync.py --id economy-YYYY-MM-DD --audio … --script … --out sync/`
+وبعده تدقيق التوقيتات على تفريغ آلي (faster-whisper) — التوقيتات اللي بتطلع من السكتات لوحدها بتزيغ ٥–٧ ثواني في النص الطويل.
