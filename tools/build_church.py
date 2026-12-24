@@ -57,14 +57,14 @@ CH_CSS = """
 .item p { font-size:8.6pt; line-height:1.38; margin-bottom:0.4mm; }
 .item h3 { font-size:10.4pt; line-height:1.35; margin-bottom:0.6mm; }
 .item.lead h3 { font-size:15.5pt; line-height:1.35; }
-.item.lead p { font-size:12.9pt; line-height:2.02; }
+.item.lead p { font-size:13.9pt; line-height:2.16; }
 .toc { padding:1.8mm 2.5mm; margin-bottom:2.2mm; }
 .toc h4 { font-size:10.5pt; margin-bottom:1mm; }
 .toc .row { font-size:8.2pt; line-height:1.35; }
-.item .txt p { font-size:10.7pt; line-height:1.72; }
+.item .txt p { font-size:11.9pt; line-height:1.96; }
 .item.wide { display:block; }
 .item.wide .shot { flex:none; margin:0 0 2mm; }
-.item.wide .shot img { max-height:45mm; }
+.item.wide .shot img { max-height:54mm; }
 .item { margin-bottom:2.6mm; padding-bottom:1.6mm; border-bottom:0.3pt solid #eadfc6; break-inside:auto; page-break-inside:auto; }
 .item.lead { border-bottom:0.6pt solid #d9c9a4; padding-bottom:2.4mm; margin-bottom:3.2mm; }
 .masthead h1 { font-size:26pt; }
@@ -110,8 +110,8 @@ def main():
         CH_CSS = CH_CSS.replace('{FS}','10.4pt').replace('{LH}','1.9').replace('{MB}','3.4mm')
     else:
         CH_CSS = CH_CSS.replace('{FS}','13.2pt').replace('{LH}','2.55').replace('{MB}','6.2mm')
-    CH_CSS += ("\n.srcpage .srow{font-size:14pt;line-height:2.35;margin-bottom:9mm}\n"
-               ".srcpage h2{font-size:14pt}\n.srcpage table.dio{font-size:8.2pt}\n")
+    CH_CSS += ("\n.srcpage .srow{font-size:15.5pt;line-height:2.5;margin-bottom:12mm}\n"
+               ".srcpage h2{font-size:14pt}\n.srcpage table.dio{font-size:9.4pt}\n")
     d = json.load(open(ISSUE, encoding='utf-8'))
     items = d['items']
     no = d['issue_no']
@@ -238,9 +238,10 @@ def main():
                '<h2>صَفْحَة الْمَصَادِر</h2>'
                '<p style="font-size:9.4pt;line-height:1.7;margin:0 0 2.5mm">'
                'هَذَا الْعَدَد بُنِيَ مِنْ %s خَبَرًا مِنْ %s مَصَادِر، كُلّ خَبَرٍ مَنْسُوبٌ إِلَى مَصْدَرِهِ '
-               'وَرَابِطِهِ. التَّغْطِيَة: مِنْ ٢٢ دِيسَمْبِر ٢٠٢٦ إِلَى ٢٣ دِيسَمْبِر ٢٠٢٦.</p>'
+               'وَرَابِطِهِ. التَّغْطِيَة: مِنْ %s إِلَى %s.</p>'
                '%s</div>'
-               % (ar(len(items)), ar(len({i['source'] for i in items})), ''.join(srows)))
+               % (ar(len(items)), ar(len({i['source'] for i in items})),
+                  d.get('cover_from', '٢٢ ديسمبر ٢٠٢٦'), d.get('cover_to', '٢٣ ديسمبر ٢٠٢٦'), ''.join(srows)))
 
     html = ('<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">'
             '<title>أخبار الكنيسة اليومية — العدد %s</title><style>%s%s</style></head><body>'
