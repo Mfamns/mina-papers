@@ -10,6 +10,8 @@ DURATION = float(os.environ.get('JOBS_DURATION', '0') or 0)
 NPAGES = int(os.environ.get('JOBS_PAGES', '1'))
 TITLE = os.environ.get('JOBS_TITLE', 'العدد الخامس عشر')
 SIL = os.environ.get('JOBS_SIL', '/tmp/sil.txt')
+SPLIT = [int(x) for x in os.environ.get('JOBS_SPLIT', '').split(',') if x.strip()]
+SEGS = [float(x) for x in os.environ.get('JOBS_SEGS', '').split(',') if x.strip()]
 HAR = re.compile('[\u064B-\u0652\u0670]')
 
 
@@ -43,37 +45,57 @@ def main():
         cum += sum(weight(w) for w in b.split())
         bounds.append(DURATION * cum / W)
     sil = silences(SIL) if os.path.exists(SIL) else []
-    snapped = []
-    for t in bounds:
-        cand = [s for s in sil if abs(s - t) <= 2.5]
-        s = min(cand, key=lambda x: abs(x - t)) if cand else t
-        if snapped and s <= snapped[-1]:
-            s = snapped[-1] + 0.05
-        snapped.append(s)
-    snapped[-1] = DURATION
-    words_out = []
+    # page grouping: SPLIT gives block counts per page (from the paper's own pagination),
+    # SEGS gives each page's audio duration. Without them everything is one page.
+    if SPLIT and sum(SPLIT) == len(flat) and SEGS and len(SEGS) == len(SPLIT):
+        groups, i = [], 0
+        for n in SPLIT:
+            groups.append(flat[i:i + n])
+            i += n
+        seg = SEGS
+    else:
+        groups, seg = [flat], [DURATION]
+    pages = []
     t = 0.0
-    for (kind, b), end in zip(flat, snapped):
-        words = b.split()
-        bw = sum(weight(w) for w in words)
-        span = max(0.0, end - t)
-        wl, tt = [], t
-        for w in words:
-            d = span * weight(w) / bw
-            wl.append({'w': w, 't0': round(tt, 2), 't1': round(tt + d, 2)})
-            tt += d
-        if wl:
-            wl[-1]['t1'] = round(end, 2)
-        words_out.append({'type': kind, 'words': wl})
-        t = end
-    allw = [w for b in words_out for w in b['words']]
-    back = sum(1 for a, b in zip(allw, allw[1:]) if b['t0'] < a['t0'] - 0.001)
-    pages = [{'n': 1, 'blocks': words_out}]
-    for n in range(2, NPAGES + 1):
+    for pi, grp in enumerate(groups):
+        dur = seg[pi]
+        wsum = sum(weight(w) for _, b in grp for w in b.split()) or 1.0
+        cum, bounds = 0.0, []
+        for _, b in grp:
+            cum += sum(weight(w) for w in b.split())
+            bounds.append(t + dur * cum / wsum)
+        snapped = []
+        for bt in bounds:
+            cand = [s for s in sil if abs(s - bt) <= 2.5]
+            s = min(cand, key=lambda x: abs(x - bt)) if cand else bt
+            if snapped and s <= snapped[-1]:
+                s = snapped[-1] + 0.05
+            snapped.append(s)
+        snapped[-1] = t + dur
+        words_out = []
+        tt = t
+        for (kind, b), end in zip(grp, snapped):
+            words = b.split()
+            bw = sum(weight(w) for w in words) or 1.0
+            span = max(0.0, end - tt)
+            wl, wtt = [], tt
+            for w in words:
+                d = span * weight(w) / bw
+                wl.append({'w': w, 't0': round(wtt, 2), 't1': round(wtt + d, 2)})
+                wtt += d
+            if wl:
+                wl[-1]['t1'] = round(end, 2)
+            words_out.append({'type': kind, 'words': wl})
+            tt = end
+        pages.append({'n': pi + 1, 'blocks': words_out})
+        t += dur
+    for n in range(len(pages) + 1, NPAGES + 1):
         pages.append({'n': n, 'blocks': []})
+    allw = [w for p in pages for b in p['blocks'] for w in b['words']]
+    back = sum(1 for a, b in zip(allw, allw[1:]) if b['t0'] < a['t0'] - 0.001)
     sync = {'id': f'jobs-{DATE}', 'title': TITLE, 'section': 'jobs',
             'audio': f'jobs-{DATE}.mp3', 'duration': DURATION, 'pages': pages,
-            'syncStats': {'words': len(allw), 'pages': NPAGES, 'backwards': back,
+            'syncStats': {'words': len(allw), 'pages': len(pages), 'backwards': back,
                           'endsAt': allw[-1]['t1']}}
     os.makedirs(os.path.join(BASE, 'sync'), exist_ok=True)
     out = os.path.join(BASE, 'sync', f'jobs-{DATE}.json')

@@ -68,6 +68,9 @@ async function layoutPaper(){
   let cur = newPage(true);
   const usable = cur.content.clientHeight;
   for (const n of nodes){
+    if (n.dataset && n.dataset.newpage === '1' && cur.content.children.length > 0){
+      cur = newPage(false);
+    }
     const probe = n.cloneNode(true);
     cur.content.appendChild(probe);
     if (cur.content.scrollHeight > usable && cur.content.children.length > 1){
@@ -111,12 +114,25 @@ layoutPaper().catch(function(e){ document.title='ERR '+e.message; });
 HARAKAT = '\u064B\u064C\u064D\u064E\u064F\u0650\u0651\u0652\u0670'
 
 
-FIXES = [('سَيَرْفُسُ', 'سِيرْفِس'), ('سَيَرْفُس', 'سِيرْفِس'), ('لِيَدُرْ', 'لِيدَر'), ('فَرَوْع', 'فُرُوع'), ('( ', ' ('), (' )', ') '), ('الاِسْتِقْبَال', 'الِاسْتِقْبَال')]
+FIXES = [('سَيَرْفُسُ', 'سِيرْفِس'), ('سَيَرْفُس', 'سِيرْفِس'), ('لِيَدُرْ', 'لِيدَر'), ('فَرَوْع', 'فُرُوع'),
+         ('( ', ' ('), (' )', ') '), ('الاِسْتِقْبَال', 'الِاسْتِقْبَال'),
+         ('G.R. P', 'G.R.P'), ('جَنِّيَّه', 'جِنِيه'), ('شَهْريا', 'شَهْرِيًّا'),
+         ('آلاَف', 'آلَاف'), ('اِثْنَا عَشَّر', 'اِثْنَا عَشَر'), ('سنوَات', 'سَنَوَات')]
+
+
+BASE_FIX = {'جنيه': 'جِنِيه', 'جنيّه': 'جِنِيه', 'جنية': 'جِنِيه', 'عشّر': 'عَشَر', 'عشر': 'عَشَر'}
 
 
 def _fix_words(t):
     for a, b in FIXES:
         t = t.replace(a, b)
+    out = []
+    for w in t.split(' '):
+        base = re.sub(r'[\u064B-\u0652\u0670]', '', w)
+        if base in BASE_FIX:
+            w = BASE_FIX[base]
+        out.append(w)
+    t = ' '.join(out)
     return re.sub(r'\s{2,}', ' ', t)
 
 
@@ -151,17 +167,21 @@ def build_html(sections, jobs):
         return _fix_words(_no_final_haraka(vocal.vocalise(nums.to_words_text(_clean_dash(t)))))
 
     blocks = []
-    for name, group in sections:
+    for si, (name, group) in enumerate(sections):
         if not group:
             continue
-        blocks.append('<div><h2 class="sec">%s</h2></div>' % esc(clean(name)))
+        attr = ' data-newpage="1"' if si > 0 else ''
+        blocks.append('<div%s><h2 class="sec">%s</h2></div>' % (attr, esc(clean(name))))
         for j in group:
             sal = (j.get('salary') or '').strip()
             if not sal or sal.lower().startswith('confidential'):
                 sal = 'غير مذكور'
             exp = (j.get('experience') or '').strip()
             body = '<div class="job"><h3>%s</h3>' % esc(clean(j['title']))
-            body += '<p class="line">%s</p>' % esc(clean('%s · %s' % (j.get('company', ''), j.get('location', ''))))
+            comp = (j.get('company') or '').strip()
+            if comp.lower() == 'confidential':
+                comp = 'شركة لم تُعلن'
+            body += '<p class="line">%s</p>' % esc(clean('%s · %s' % (comp, j.get('location', ''))))
             if exp:
                 body += '<p class="line">%s</p>' % esc(clean(exp))
             body += '<p class="line">%s</p>' % esc(clean('الراتب %s' % sal))
@@ -209,6 +229,8 @@ def main():
         for j in group:
             lines.append(clean(j['title']))
             comp = j.get('company', '')
+            if (comp or '').strip().lower() == 'confidential':
+                comp = 'شركة لم تُعلن'
             loc = j.get('location', '')
             city = loc.split('،')[0].strip()
             if city and city in comp:
