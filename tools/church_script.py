@@ -6,7 +6,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import vocal, nums
 
 BASE = '/workspace/papers-23'
-DATE = '2026-12-23'
+DATE = os.environ.get('CHURCH_DATE','2026-12-23')
 ISSUE = os.path.join(BASE, f'church-issue-{DATE}.json')
 OUT = os.path.join(BASE, f'church-{DATE}-script.txt')
 HAR = '\u064B\u064C\u064D\u064E\u064F\u0650\u0651\u0652\u0670'
@@ -48,6 +48,15 @@ def clean(t):
         out.append(fixsk.get(sk, w))
     t = ' '.join(out)
     t = re.sub('[' + HAR + '](?=[\u060C.,!?;:\-\)]|$)', '', t)
+    H = '[\u064B-\u0652\u0670]*'
+    for word, rep in (('قراءة', 'قِرَاءَة'), ('ونعيش', 'وَنَعِيش'), ('سيكون', 'سَيَكُون'),
+                      ('وفقا', 'وِفْقًا'), ('طوال', 'طُوَال'), ('الانجيل', 'الْإِنْجِيل'),
+                      ('منطقة', 'مَنْطِقَة'), ('تحدث', 'تَحَدَّثَ'), ('وفيها', 'وَفِيهَا'),
+                      ('وعودا', 'وَعُودًا'), ('تنقية', 'تَنْقِيَة'), ('احاد', 'آحَاد')):
+        t = re.sub(''.join(re.escape(c) + H for c in word), rep, t)
+    t = re.sub(r'(\S)«', r'\1 «', t)
+    t = re.sub(r'«\s+', '«', t)
+    t = re.sub(r'\s+»', '»', t)
     return re.sub(r'\s+', ' ', t).strip()
 
 
