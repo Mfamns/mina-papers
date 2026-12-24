@@ -3,8 +3,8 @@
   "name": "جرايد مينا",
   "tagline": "كل أعدادك اليومية في مكان واحد"
  },
- "updated": "2026-12-24T10:25:00",
- "updatedLabel": "٢٤ ديسمبر ٢٠٢٦ · ١٠:٢٥ ص",
+ "updated": "2026-12-24T11:04:00",
+ "updatedLabel": "٢٤ ديسمبر ٢٠٢٦ · ١١:٠٤ ص",
  "sections": [
   {
    "id": "daily",
@@ -2745,6 +2745,18 @@
    "audio": "church-2026-12-24.mp3",
    "sync": "church-2026-12-24",
    "updated": "2026-12-24"
+  },
+  {
+   "id": "church-2026-12-25",
+   "section": "church",
+   "date": "2026-12-25",
+   "label": "الجمعة ٢٥ ديسمبر ٢٠٢٦",
+   "title": "العدد الثامن عشر",
+   "pdf": "church-2026-12-25.pdf",
+   "pages": 4,
+   "audio": "church-2026-12-25.mp3",
+   "sync": "church-2026-12-25",
+   "updated": "2026-12-25"
   }
  ],
  "tiktok": [
