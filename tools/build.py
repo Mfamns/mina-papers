@@ -69,8 +69,8 @@ h2.sec { break-after:avoid; page-break-after:avoid; font-family:'Noto Sans Arabi
 .item { margin-bottom:2.8mm; break-inside:avoid; page-break-inside:avoid; }
 .item h3 { font-family:'Noto Sans Arabic',sans-serif; font-weight:800; font-size:11.8pt; color:#8a1c1c;
            margin:0 0 1mm; line-height:1.55; }
-.item.lead h3 { font-size:19pt; line-height:1.5; text-align:center; margin-bottom:2.5mm; }
-.item.lead p { font-size:12.5pt; line-height:1.9; }
+.item.lead h3 { font-size:20.5pt; line-height:1.55; text-align:center; margin-bottom:2.5mm; }
+.item.lead p { font-size:13.6pt; line-height:2.02; }
 .item p { font-size:10.2pt; line-height:1.6; text-align:justify; margin:0 0 1mm; }
 .item .src { font-size:9.5pt; color:#666; }
 .item .lnk { font-size:9.5pt; color:#1565c0; }
@@ -265,20 +265,20 @@ def main():
         src_count.setdefault(it['src'], []).append(it)
     srows = []
     for name, its in src_count.items():
-        srows.append('<div style="margin-bottom:3mm"><div class="row" style="font-size:15pt"><span class="nm">%s</span>'
+        srows.append('<div style="margin-bottom:3mm"><div class="row" style="font-size:16pt"><span class="nm">%s</span>'
                      '<span>%s خبر</span></div>' % (esc(V(name)), ar_num(len(its))))
         for it in its:
-            srows.append('<div style="font-size:13pt;line-height:1.9;margin-bottom:4.5mm">'
+            srows.append('<div style="font-size:14pt;line-height:2;margin-bottom:6mm">'
                          '• %s <span style="color:#1565c0;direction:ltr;display:inline-block">%s</span></div>'
                          % (esc(ar_num(V(it['title']))[:95], ), esc(it['url'])))
         srows.append('</div>')
     cover_from = esc(V(d.get('cover_from', '٢٢ ديسمبر ٢٠٢٦')))
     cover_to = esc(V(d.get('cover_to', '٢٣ ديسمبر ٢٠٢٦')))
-    src_lead = ('هَذَا الْعَدَد بُنِيَ مِنْ %s خَبَرًا مِنْ %s مَصَادِر، كُلّ خَبَرٍ مَنْسُوبٌ إِلَى '
+    src_lead = ('هَذَا الْعَدَد بُنِيَ مِنْ %s أَخْبَارٍ مِنْ %s مَصَادِر، كُلّ خَبَرٍ مَنْسُوبٌ إِلَى '
                 'مَصْدَرِهِ وَرَابِطِهِ. التَّغْطِيَة: مِنْ %s إِلَى %s.'
                 % (ar_num(len(d['items'])), ar_num(len(src_count)), cover_from, cover_to))
     srcpage = ('<h2 class="sec">صَفْحَة الْمَصَادِر</h2>'
-               '<p class="src" style="font-size:15pt;line-height:2.1">' + src_lead +
+               '<p class="src" style="font-size:15.5pt;line-height:2.15">' + src_lead +
                '</p><div class="toc" style="margin-top:4mm">' + ''.join(srows) + '</div>')
 
     pagespage = ''
