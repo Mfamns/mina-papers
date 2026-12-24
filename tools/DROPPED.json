@@ -81,5 +81,31 @@
   "head": "كم تبلغ تكلفة صهر النحاس وتحويله إلى سبائك؟",
   "fbid": "122398155968242289",
   "reason": "no comment link after 3 hours; article 168482 already used in issue 715"
+ },
+ {
+  "t": "00:53",
+  "head": "«كليو».. سلاح مصر الصناعي لمواجهة استيراد الطلمبات",
+  "fbid": "122398196210242289",
+  "reason": "no comment link after 3 hours; re-post of article 168479 already used in issue 718"
+ },
+ {
+  "t": "01:00",
+  "head": "1.35 تريليون جنيه حصيلة مبيعات العقارات في مصر خلال 9 أشهر",
+  "fbid": "122398200374242289",
+  "reason": "no comment link after 3 hours"
+ },
+ {
+  "t": "06:00",
+  "head": "قبل فتح الحجز.. خطوات التقديم على شقق الإسكان الاجتماعي والأوراق المطلوبة",
+  "fbid": "122398231712242289",
+  "article": "168392",
+  "reason": "article 168392 dated 2026-12-23 00:45 — older than 24h at post time, dropped per link rule"
+ },
+ {
+  "t": "23:43 (23 Dec)",
+  "head": "الطاقة والصناعة.. 5 أسباب تجعل تطوير الكهرباء والوقود والشبكات ضروريا",
+  "fbid": "122398189322242289",
+  "article": "168536",
+  "reason": "missed the 23 Dec 11 PM window; article dated 23 Dec — no previous-date news in today's issue (main rule 21 Dec 11:07 AM)"
  }
 ]
