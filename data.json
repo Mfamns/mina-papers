@@ -3,8 +3,8 @@
   "name": "جرايد مينا",
   "tagline": "كل أعدادك اليومية في مكان واحد"
  },
- "updated": "2026-12-24T08:12:00",
- "updatedLabel": "٢٤ ديسمبر ٢٠٢٦ · ٨:١٢ ص",
+ "updated": "2026-12-24T08:45:00",
+ "updatedLabel": "٢٤ ديسمبر ٢٠٢٦ · ٨:٤٥ ص",
  "sections": [
   {
    "id": "daily",
@@ -2711,6 +2711,18 @@
    "pages": 9,
    "audio": "science-2026-12-24.mp3",
    "sync": "science-2026-12-24",
+   "updated": "2026-12-24"
+  },
+  {
+   "id": "church-2026-12-24",
+   "section": "church",
+   "date": "2026-12-24",
+   "label": "الخميس ٢٤ ديسمبر ٢٠٢٦",
+   "title": "العدد السابع عشر",
+   "pdf": "church-2026-12-24.pdf",
+   "pages": 4,
+   "audio": "church-2026-12-24.mp3",
+   "sync": "church-2026-12-24",
    "updated": "2026-12-24"
   }
  ],
