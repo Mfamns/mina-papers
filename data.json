@@ -3,8 +3,8 @@
   "name": "جرايد مينا",
   "tagline": "كل أعدادك اليومية في مكان واحد"
  },
- "updated": "2026-12-24T08:12:00",
- "updatedLabel": "٢٤ ديسمبر ٢٠٢٦ · ٨:١٢ ص",
+ "updated": "2026-12-24T07:56:00",
+ "updatedLabel": "٢٤ ديسمبر ٢٠٢٦ · ٧:٥٦ ص",
  "sections": [
   {
    "id": "daily",
@@ -119,17 +119,6 @@
   }
  ],
  "issues": [
-  {
-   "id": "economy-2026-12-24",
-   "section": "economy",
-   "date": "2026-12-24",
-   "label": "الخميس ٢٤ ديسمبر ٢٠٢٦",
-   "title": "العدد الرابع عشر",
-   "pdf": "economy-2026-12-24.pdf",
-   "pages": 4,
-   "audio": "economy-2026-12-24.mp3",
-   "sync": "economy-2026-12-24"
-  },
   {
    "id": "spiritual-2026-12-24",
    "section": "spiritual",
@@ -2687,6 +2676,18 @@
    "pages": 4,
    "audio": "daily-2026-12-24.mp3",
    "sync": "daily-2026-12-24",
+   "updated": "2026-12-24"
+  },
+  {
+   "id": "jobs-2026-12-24",
+   "section": "jobs",
+   "date": "2026-12-24",
+   "label": "الخميس ٢٤ ديسمبر ٢٠٢٦",
+   "title": "العدد الخامس عشر",
+   "pdf": "jobs-2026-12-24.pdf",
+   "pages": 1,
+   "audio": "jobs-2026-12-24.mp3",
+   "sync": "jobs-2026-12-24",
    "updated": "2026-12-24"
   }
  ],
