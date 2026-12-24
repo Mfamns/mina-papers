@@ -31,6 +31,12 @@ def ar_num(s):
 
 
 def ar_dt(date, time):
+    if not time:
+        try:
+            y, m, d = date.split('-')
+            return '%s %s %s' % (ar_num(d.lstrip('0') or '0'), MONTHS[m], ar_num(y))
+        except Exception:
+            return date
     try:
         y, m, d = date.split('-')
         hh, mm = time.split(':')
@@ -66,7 +72,7 @@ body { margin:0; direction: rtl; font-family: 'Amiri', 'Noto Naskh Arabic', seri
 .toc .lead { font-size:10.5pt; line-height:1.7; margin-bottom:1.5mm; }
 h2.sec { break-after:avoid; page-break-after:avoid; font-family:'Noto Sans Arabic',sans-serif; font-weight:800; font-size:15pt; color:#8a1c1c;
          border-bottom:2px solid #8a1c1c; margin:0 0 3mm; padding-bottom:1mm; }
-.item { margin-bottom:2.8mm; break-inside:avoid; page-break-inside:avoid; }
+.item { margin-bottom:2.6mm; break-inside:avoid; page-break-inside:avoid; }
 .item h3 { font-family:'Noto Sans Arabic',sans-serif; font-weight:800; font-size:11.8pt; color:#8a1c1c;
            margin:0 0 1mm; line-height:1.55; }
 .item.lead h3 { font-size:20.5pt; line-height:1.55; text-align:center; margin-bottom:2.5mm; }
@@ -189,7 +195,7 @@ async function layoutPaper(){
   }).join(',');
   // pages-followup page (optional, sits before the sources page)
   const pp = document.getElementById('pagespage');
-  if (pp){
+  if (pp && pp.innerHTML.trim() !== ''){
     const pgp = newPage(false);
     pgp.content.innerHTML = pp.innerHTML;
   }
