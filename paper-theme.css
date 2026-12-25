@@ -1,0 +1,134 @@
+/* ===== وضع «جريدة» — ورق كريمي مطبوع، حدود رفيعة، من غير أي توهج ===== */
+body.th-paper{
+  --bg:#EFE6D2; --panel:#FAF5E9; --panel-2:#F3EBDA; --panel-3:#EADFC8;
+  --gold:#7C5F2A; --gold-2:#634A1E; --beige:#221C12; --muted:#5C5140;
+  --line:rgba(34,28,18,.20); --line-2:rgba(34,28,18,.38);
+  --shadow:0 1px 0 rgba(34,28,18,.07);
+  background:
+    repeating-linear-gradient(0deg, rgba(80,60,30,.020) 0 1px, transparent 1px 3px),
+    radial-gradient(1200px 700px at 50% -10%, #F8F1E1, transparent 72%),
+    var(--bg);
+  color:#221C12;
+}
+body.th-paper,body.th-paper button,body.th-paper input,body.th-paper .install,body.th-paper .tab{
+  font-family:"Amiri","Cairo",Georgia,serif;
+}
+/* ماست‌هيد: خط سميك فاصل تحت الهيدر */
+body.th-paper .top{
+  background:transparent;
+  border-bottom:2px solid rgba(34,28,18,.62);
+  box-shadow:none;
+  padding-bottom:8px;
+}
+body.th-paper .brand-txt h1{
+  color:#17120C; font-weight:700; letter-spacing:0; font-size:1.65rem; line-height:1.15;
+}
+body.th-paper .brand-txt p{
+  color:#4E4535; font-size:.82rem; margin-top:3px;
+  border-top:1px solid rgba(34,28,18,.28); padding-top:5px;
+}
+body.th-paper .brand{
+  border-bottom:none;
+}
+/* اللوجو: خلفية غامقة صغيرة عشان يبان على الورق */
+body.th-paper .markwrap .mark,
+body.th-paper .mark{
+  background:#17120C; border-radius:10px; padding:2px;
+  box-shadow:none;
+}
+body.th-paper .mark.mk-back{display:none}
+/* أزرار الهيدر: أزرار ورق مطبوعة */
+body.th-paper .install,
+body.th-paper .thbtn{
+  background:#FBF6EA; color:#221C12;
+  border:1px solid rgba(34,28,18,.38); border-radius:2px;
+  box-shadow:none; text-shadow:none;
+}
+body.th-paper .install:hover,body.th-paper .install:active{background:#F1E7D3}
+/* الأقسام والفلاتر */
+body.th-paper .sec,
+body.th-paper .issfilters .chip,
+body.th-paper .chip{
+  background:#FBF6EA; color:#221C12;
+  border:1px solid rgba(34,28,18,.30); border-radius:2px; box-shadow:none;
+}
+body.th-paper .sec[aria-pressed="true"],
+body.th-paper .chip[aria-pressed="true"],
+body.th-paper .install[aria-pressed="true"]{
+  background:#221C12; color:#F7F0E0; border-color:#221C12;
+}
+/* الكروت: قصاصات ورق مطبوعة */
+body.th-paper .card,
+body.th-paper .aicard,
+body.th-paper .tlcard,
+body.th-paper .vgcard,
+body.th-paper .sitem,
+body.th-paper .tocrow,
+body.th-paper .row{
+  background:#FBF6EA;
+  border:1px solid rgba(34,28,18,.22);
+  border-radius:2px;
+  box-shadow:none;
+  text-shadow:none;
+}
+body.th-paper .card:hover,
+body.th-paper .aicard:hover,
+body.th-paper .tlcard:hover{box-shadow:0 2px 0 rgba(34,28,18,.10); transform:none}
+body.th-paper .card h3,
+body.th-paper .aicard h3,
+body.th-paper .tlcard h3,
+body.th-paper .block-head h2,
+body.th-paper h2,
+body.th-paper h3{
+  color:#17120C; font-family:"Amiri",Georgia,serif; font-weight:700;
+}
+body.th-paper .card p,
+body.th-paper .card span,
+body.th-paper .muted,
+body.th-paper .card-top{color:#4E4535}
+/* شارات «جديد» وأمثالها: أختام حبر مش نيون */
+body.th-paper .badge,
+body.th-paper .pill,
+body.th-paper .new{
+  background:transparent; color:#7C5F2A;
+  border:1px solid rgba(124,95,42,.55); border-radius:2px; box-shadow:none;
+}
+/* أزرار الكارت (اقرأ / اسمع واقرأ) */
+body.th-paper .vbtn,
+body.th-paper .card button,
+body.th-paper .card a.btn{
+  background:#F1E7D3; color:#221C12;
+  border:1px solid rgba(34,28,18,.35); border-radius:2px; box-shadow:none;
+}
+body.th-paper .vbtn.primary,
+body.th-paper .card .primary{
+  background:#221C12; color:#F7F0E0; border-color:#221C12;
+}
+/* الشريط السفلي */
+body.th-paper .tabbar,
+body.th-paper .bottom,
+body.th-paper nav.tabbar{
+  background:#E7DCC6; border-top:2px solid rgba(34,28,18,.55); box-shadow:none;
+}
+body.th-paper .tabbar .tab,
+body.th-paper .tab{
+  color:#3A3125; background:transparent; box-shadow:none;
+}
+body.th-paper .tabbar .tab[aria-current="true"],
+body.th-paper .tab[aria-current="true"]{color:#17120C; font-weight:700}
+/* خطوط الأعمدة الفاصلة بين الأقسام */
+body.th-paper .cards{
+  gap:12px;
+  background-image:linear-gradient(90deg, rgba(34,28,18,.16), rgba(34,28,18,.16));
+  background-size:1px 100%; background-repeat:no-repeat; background-position:center;
+}
+/* القارئ والصفائح */
+body.th-paper .reader,body.th-paper .vidsheet,body.th-paper .sheet{
+  background:#F7F0E0; color:#221C12; border-color:rgba(34,28,18,.25);
+}
+body.th-paper .rbar,body.th-paper .rnav,body.th-paper .tlbar{
+  background:#EFE6D2; border-color:rgba(34,28,18,.25); box-shadow:none;
+}
+/* إلغاء أي توهج باقي */
+body.th-paper *{text-shadow:none !important}
+body.th-paper .card,body.th-paper .install,body.th-paper .mark{filter:none !important}
