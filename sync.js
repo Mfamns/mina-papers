@@ -1231,18 +1231,11 @@
 
   /* صفحة في العدد ملهاش كلمات في السينك (زي صفحة المصادر): بتترسم من ملف الـPDF نفسه */
   var untimedCache = {};
-  function renderUntimed(n) {
-    if (!doc || !doc.pdf || !issuePages || n > issuePages) return;
-    curPage = n; curIdx = -1; bodyEl.scrollTop = 0;
-    pageEl.innerHTML = '<div style="text-align:center;padding:6px 0 2px">' +
-      '<p style="margin:0 0 10px;font-size:13px;opacity:.7">صفحة من ملف العدد — ملهاش صوت</p>' +
-      '<div id="untimedCv"><p style="opacity:.7">بيحضّر الصفحة…</p></div></div>';
-    if (pageEl2) pageEl2.textContent = 'صفحة ' + ar(n) + ' من ' + ar(issuePages);
-    var holder = pageEl.querySelector('#untimedCv');
-    if (untimedCache[n]) { holder.innerHTML = ''; holder.appendChild(untimedCache[n]); return; }
+  function untimedRender(n) {
+    if (untimedCache[n]) return Promise.resolve(untimedCache[n]);
     var pr = loadPdf() || Promise.resolve(pdfDoc);
-    Promise.resolve(pr).then(function (d) {
-      if (!d) { holder.innerHTML = '<p style="opacity:.7">مش قادر أفتح ملف العدد</p>'; return; }
+    return Promise.resolve(pr).then(function (d) {
+      if (!d) throw new Error('nopdf');
       return d.getPage(n).then(function (pg) {
         var base = pg.getViewport({ scale: 1 });
         var w = Math.max(240, Math.floor((bodyEl.clientWidth || 360) - 24));
@@ -1255,30 +1248,36 @@
         cv.style.maxWidth = '100%'; cv.style.borderRadius = '8px';
         return pg.render({ canvasContext: cv.getContext('2d'), viewport: vp }).promise.then(function () {
           untimedCache[n] = cv;
-          if (curPage !== n) return;
-          holder.innerHTML = ''; holder.appendChild(cv);
+          return cv;
         });
       });
-    }).catch(function () { if (holder) holder.innerHTML = '<p style="opacity:.7">الصفحة مش راضية تترسم</p>'; });
+    });
   }
-
-  /* في وضع الأقسام: رقم الصفحة الحقيقي من ملف المزامنة (النص هناك متقسّم لصفحة واحدة) */
-  function secPageTotal() {
-    var t = 0;
-    if (secMan && secMan.sections) for (var i = 0; i < secMan.sections.length; i++) { var p = secMan.sections[i].page || 0; if (p > t) t = p; }
-    if (!t) t = pageCount();
-    return t;
-  }
-  function secPageNo() {
-    if (secMan && curSec >= 0 && secMan.sections[curSec] && secMan.sections[curSec].page) return secMan.sections[curSec].page;
-    return 1;
-  }
-  function paintSecPage() {
-    if (!secMode || !pageEl2) return;
-    /* في وضع الأقسام الرقم يتبع قاعدة القلب (آخر كلمة + hold) مش رقم القسم */
-    var n = secPageNo();
-    if (timed && audio && flipAt.length) n = pageForTime(Math.max(audio.currentTime - (prefs().offset || 0), 0));
-    pageEl2.textContent = pageLabel(n, secPageTotal());
+  function renderUntimed(n) {
+    if (!doc || !doc.pdf || !issuePages || n > issuePages) return;
+    curPage = n; curIdx = -1; bodyEl.scrollTop = 0;
+    pageEl.innerHTML = '<div style="text-align:center;padding:6px 0 2px">' +
+      '<p style="margin:0 0 10px;font-size:13px;opacity:.7">صفحة من ملف العدد — ملهاش صوت</p>' +
+      '<div id="untimedCv"><p style="opacity:.7">بيحضّر الصفحة…</p></div></div>';
+    if (pageEl2) pageEl2.textContent = 'صفحة ' + ar(n) + ' من ' + ar(issuePages);
+    var holder = pageEl.querySelector('#untimedCv');
+    function attempt(tries) {
+      if (!holder || curPage !== n) return;
+      if (untimedCache[n]) { holder.innerHTML = ''; holder.appendChild(untimedCache[n]); return; }
+      holder.innerHTML = '<p style="opacity:.7">بيحضّر الصفحة…</p>';
+      untimedRender(n).then(function (cv) {
+        if (curPage !== n || !holder) return;
+        holder.innerHTML = ''; holder.appendChild(cv);
+      }).catch(function () {
+        if (curPage !== n || !holder) return;
+        if (tries < 1) { setTimeout(function () { attempt(tries + 1); }, 1000); return; }
+        holder.innerHTML = '<p style="opacity:.8;margin:0 0 10px">الصفحة بتترسم… استنى ثانية أو دوس تاني</p>' +
+          '<button type="button" id="untimedRetry" style="border:0;border-radius:12px;padding:12px 20px;font:700 16px system-ui;background:#8a0f16;color:#fff">حاول تاني</button>';
+        var rb = holder.querySelector('#untimedRetry');
+        if (rb) rb.addEventListener('click', function () { attempt(0); });
+      });
+    }
+    attempt(0);
   }
 
   /* رقم الصفحة المعروض: من عدد صفحات العدد الحقيقي (الـPDF)، مش من تقسيم النص */
@@ -2663,6 +2662,10 @@
         pdfEl.hidden = true; pageEl.hidden = false;
         if (raf) cancelAnimationFrame(raf);
         raf = requestAnimationFrame(tick);
+        /* العدد فيه صفحات ملهاش صوت؟ نبدأ تحميل الـPDF بدري عشان أول ما يقفز لها تكون جاهزة */
+        if (issuePages && doc && doc.pages && issuePages > doc.pages.length && doc.pdf) {
+          try { loadPdf(); } catch (e) {}
+        }
         if (startAt) { audio.currentTime = startAt; }
         if ((localStorage.getItem('mina-read-mode') || '') === 'pdf' && opt.pdf) setMode('pdf');
         else if (startPage) { /* صفحة محددة */ }
