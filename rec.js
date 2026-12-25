@@ -86,10 +86,13 @@
       document.body.appendChild(b);
     }
     b.hidden = false;
+    var totalSec = ((t1 - t0) * 1000 + INTRO_MS) / 1000;
     var upd = function () {
       if (!started) { b.hidden = true; return; }
-      var el2 = audioEl ? Math.max(0, audioEl.currentTime - t0) : 0;
-      b.textContent = '\u25A0 إيقاف التسجيل — ' + tstr(el2) + ' / ' + tstr(Math.max(0, t1 - t0));
+      var doneSec = (Date.now() - startedAt) / 1000;
+      var pct = Math.max(0, Math.min(100, Math.round(doneSec / totalSec * 100)));
+      var left = Math.max(0, Math.round(totalSec - doneSec));
+      b.textContent = '\u25A0 إيقاف التسجيل — ' + pct + '% · فاضل ' + tstr(left);
     };
     upd();
     var iv = setInterval(function () { if (!started) { clearInterval(iv); b.hidden = true; } else upd(); }, 500);
@@ -124,8 +127,10 @@
   var W = 720, H = 1280;
   var INTRO_MS = 3200;                 /* مقدمة المكعب المتحرك */
   var introVid = null, introUntil = 0;
+  var stoppedAt = 0;
   var logoVid = null;                      /* المكعب المتحرك — شعار القناة في الركن */
   var logoImg = null;
+  var lastStats = null;
   try { logoImg = new Image(); logoImg.src = 'cube-poster.jpg'; } catch (e) { logoImg = null; }
   function rr(x, y, w, h, r) {
     cx.beginPath();
@@ -300,6 +305,7 @@
   function stop() {
     if (!started || !rec) return false;
     started = false;
+    stoppedAt = Date.now();
     try { if (logoVid) logoVid.pause(); } catch (e) {}
     try { if (introVid) introVid.pause(); } catch (e) {}
     try { audioEl.pause(); } catch (e) {}
@@ -373,16 +379,31 @@
     var base = (mime || 'video/webm').split(';')[0];
     var blob = new Blob(chunks, { type: base });
     var elapsed = Math.max(0, Date.now() - startedAt);
+    lastStats = {
+      lenSec: Math.round((t1 - t0) + INTRO_MS / 1000),
+      recMs: elapsed,
+      stopToNowMs: stoppedAt ? Date.now() - stoppedAt : 0,
+      chunks: chunks.length,
+      bytes: blob.size
+    };
     var done = /webm/i.test(base) ? fixWebmDuration(blob, elapsed) : Promise.resolve(blob);
     done.then(function (fixed) { saveItem(fixed, base); });
   }
 
   function saveItem(blob, base) {
     var id = 'vid-' + Date.now();
+    var st = lastStats || {};
     var item = {
       id: id, issueId: issueInfo.id || '', title: (issueInfo.title || 'فيديو'), section: issueInfo.sectionName || '',
-      created: Date.now(), size: blob.size, mime: blob.type, blob: blob
+      created: Date.now(), size: blob.size, mime: blob.type, blob: blob,
+      stats: { lenSec: st.lenSec || 0, recMs: st.recMs || 0, prepMs: st.stopToNowMs || 0, bytes: blob.size }
     };
+    try {
+      var log = JSON.parse(localStorage.getItem('minavid-metrics') || '[]');
+      log.push({ at: Date.now(), lenSec: item.stats.lenSec, recMs: item.stats.recMs, prepMs: item.stats.prepMs, bytes: blob.size });
+      if (log.length > 50) log = log.slice(-50);
+      localStorage.setItem('minavid-metrics', JSON.stringify(log));
+    } catch (e) {}
     dbPut(item).then(function () {
       toast('الفيديو جاهز في «فيديوهات» (' + (blob.size / 1048576).toFixed(1) + ' ميجا)');
       var lib = document.getElementById('vidLib');
@@ -634,6 +655,7 @@
 
   window.MinaVid = {
     start: start, stop: stop, openLib: openLib, supported: supported,
+    metrics: function () { try { return JSON.parse(localStorage.getItem('minavid-metrics') || '[]'); } catch (e) { return []; } },
     list: dbAll, del: dbDel, _state: function () { return { started: started, curP: curP, pagesN: pagesN, t0: t0, t1: t1 }; }
   };
 })();
