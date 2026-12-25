@@ -142,28 +142,54 @@
     cx.arcTo(x, y, x + w, y, r);
     cx.closePath();
   }
+  /* تقفيل فريمات الشعار من الأصل بالـseek — مش معتمد على التشغيل التلقائي،
+     فالشعار بيلف مضمون حتى لو المتصفح رفض autoplay أو وقّف الفيديو. */
   function startLogoCapture() {
     logoFrames = [];
     if (logoCapTimer) { clearInterval(logoCapTimer); logoCapTimer = null; }
-    logoCapTimer = setInterval(function () {
-      if (!introVid || introVid.readyState < 2 || introVid.paused) return;
-      try {
-        var c = document.createElement('canvas'); c.width = 104; c.height = 104;
-        c.getContext('2d').drawImage(introVid, 0, 0, 104, 104);
-        logoFrames.push(c);
-        if (logoFrames.length > 200) logoFrames.shift();
-      } catch (e) {}
-    }, 1000 / logoFps);
+    var v = introVid;
+    if (!v) return;
+    var dur = 0, N = 0, i = 0;
+    function step() {
+      if (i >= N) return;
+      var t = Math.min(Math.max(0, dur - 0.04), i / N * dur);
+      v.currentTime = t;
+      var done = function () {
+        try {
+          var cc = document.createElement('canvas'); cc.width = 104; cc.height = 104;
+          cc.getContext('2d').drawImage(v, 0, 0, 104, 104);
+          logoFrames.push(cc);
+        } catch (e) {}
+        i++;
+        step();
+      };
+      v.addEventListener('seeked', done, { once: true });
+      setTimeout(function () { /* لو مفيش seeked لأي سبب نكمّل */ }, 400);
+    }
+    function begin() {
+      dur = v.duration || 7;
+      N = Math.max(16, Math.min(80, Math.round(dur * 8)));
+      step();
+    }
+    if (v.readyState >= 1 && v.duration) begin();
+    else v.addEventListener('loadedmetadata', begin, { once: true });
   }
   function stopLogoCapture() {
     if (logoCapTimer) { clearInterval(logoCapTimer); logoCapTimer = null; }
   }
   function drawIntro() {
     cx.fillStyle = '#140309'; cx.fillRect(0, 0, W, H);
-    var vw = introVid.videoWidth || 600, vh = introVid.videoHeight || 600;
+    var src = null;
+    if (introVid && introVid.readyState >= 2 && !introVid.paused) src = introVid;
+    else if (logoFrames.length) {
+      var el2 = (Date.now() - startedAt) / 1000;
+      src = logoFrames[Math.min(logoFrames.length - 1, Math.floor(el2 / 7 * logoFrames.length))];
+    } else if (introVid && introVid.readyState >= 2) src = introVid;
+    if (!src) return;
+    var vw = src.videoWidth || src.width || 600, vh = src.videoHeight || src.height || 600;
     var k = Math.min((W - 60) / vw, (H - 260) / vh);
     var w = vw * k, h = vh * k;
-    cx.drawImage(introVid, (W - w) / 2, (H - h) / 2 - 40, w, h);
+    cx.drawImage(src, (W - w) / 2, (H - h) / 2 - 40, w, h);
     cx.textAlign = 'center'; cx.direction = 'rtl';
     cx.fillStyle = '#E6C57E'; cx.font = 'bold 46px Cairo, sans-serif';
     cx.fillText('جرايد مينا', W / 2, H - 150);
