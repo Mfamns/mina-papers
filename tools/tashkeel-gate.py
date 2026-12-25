@@ -1,49 +1,47 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Refuse a news paper whose body text is not vocalised enough.
+"""Refuse a paper whose printed words are not vocalised enough.
 
-Measures the built PDF's own text layer two ways and fails when either falls under
-the minimum (default 30%):
-  ratio    harakat per Arabic letter
-  coverage letters that carry a following haraka (the stricter one)
+Measured on the built HTML — what is actually printed — as the share of Arabic words
+that carry at least one haraka. The PDF text layer splits harakat into separate glyph
+runs and always under-reports, so it is not used (that is why this gate moved off PDFs).
 
-Usage:  python3 tools/tashkeel-gate.py <pdf> [--min 30]
+Out of the denominator, same as preflight.py:
+  printed URLs · single-letter markers (م/ص) · «ال»+digit markers · the words the owner
+  ruled out on 25 Dec 2026 (آل, and words the source article itself cut).
+
+Usage:  python3 tools/tashkeel-gate.py <built>.html [--min 95]
 Exit code 0 = pass, 1 = fail.
 """
-import os, re, subprocess, sys
+import importlib.util
+import os
+import sys
 
-HAR = '[\u064B-\u0652\u0670]'
-LETTER = '[\u0621-\u064A]'
-
-
-def measure(pdf):
-    txt = subprocess.run(['pdftotext', pdf, '-'], capture_output=True, text=True).stdout
-    letters = re.findall(LETTER, txt)
-    harakat = re.findall(HAR, txt)
-    if not letters:
-        return 0.0, 0.0, 0, 0
-    ratio = 100.0 * len(harakat) / len(letters)
-    marked = 0
-    for m in re.finditer(LETTER, txt):
-        nxt = txt[m.end():m.end() + 1]
-        if nxt and re.fullmatch(HAR, nxt):
-            marked += 1
-    return ratio, 100.0 * marked / len(letters), len(letters), len(harakat)
+HERE = os.path.dirname(os.path.abspath(__file__))
+_spec = importlib.util.spec_from_file_location('preflight', os.path.join(HERE, 'preflight.py'))
+pf = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(pf)
 
 
 def main():
-    args = [a for a in sys.argv[1:]]
-    pdf = args[0] if args else ''
-    mn = 30.0
+    args = sys.argv[1:]
+    if not args:
+        raise SystemExit('usage: tashkeel-gate.py <built>.html [--min 95]')
+    path = args[0]
+    mn = 95.0
     if '--min' in args:
         mn = float(args[args.index('--min') + 1])
-    if not pdf or not os.path.exists(pdf):
-        raise SystemExit('usage: tashkeel-gate.py <pdf> [--min 30]')
-    ratio, cov, nl, nh = measure(pdf)
-    print('%s | letters %d | harakat %d' % (os.path.basename(pdf), nl, nh))
-    print('  ratio %.1f%% | coverage %.1f%% | minimum %.1f%%' % (ratio, cov, mn))
-    ok = ratio >= mn
-    print('TASHKEEL-GATE: %s' % ('PASS' if ok else 'FAIL — body is under-vocalised'))
+    if not os.path.exists(path):
+        raise SystemExit('no such file: ' + path)
+    if path.lower().endswith('.pdf'):
+        raise SystemExit('pass the built HTML, not the PDF — the PDF text layer '
+                         'splits harakat into fake words and under-reports')
+    _raw, text = pf.html_text(path)
+    n, m, pct, skipped = pf.tashkeel(text)
+    print('%s | words %d | marked %d | excluded %d' % (os.path.basename(path), n, m, skipped))
+    print('  word tashkeel %.1f%% | minimum %.1f%%' % (pct, mn))
+    ok = pct >= mn
+    print('TASHKEEL-GATE: %s' % ('PASS' if ok else 'FAIL — the printed words are under-vocalised'))
     sys.exit(0 if ok else 1)
 
 

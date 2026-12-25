@@ -30,14 +30,26 @@ def html_text(path):
     return h, re.sub(r'<[^>]+>', ' ', h)
 
 
+# Words the owner ruled out of the denominator (25 Dec 2026): «آل» cannot carry a haraka
+# without breaking the no-haraka-on-the-last-letter rule, and the rest are words the
+# source article itself cut («سنو», «الإسك», «الكواد») plus «ال»+digit markers.
+ALLOW = {'آل', 'ال١', 'ال٥', 'ال٢٢', 'سنو', 'الإسك', 'الكواد'}
+
+
+def _bare(w):
+    return re.sub(r'[^\u0621-\u064A\u0660-\u0669]', '', w)
+
+
 def tashkeel(html):
     # count real Arabic words: skip printed URLs and single-letter markers (م/ص)
     words = [w for w in re.split(r'\s+', html)
              if AR.search(w) and '://' not in w
              and len(re.sub(r'[^\u0621-\u064A]', '', w)) > 1]
-    marked = [w for w in words if HAR.search(w)]
-    pct = 100.0 * len(marked) / len(words) if words else 0.0
-    return len(words), len(marked), pct
+    kept = [w for w in words if _bare(w) not in ALLOW]
+    skipped = len(words) - len(kept)
+    marked = [w for w in kept if HAR.search(w)]
+    pct = 100.0 * len(marked) / len(kept) if kept else 0.0
+    return len(kept), len(marked), pct, skipped
 
 
 def audio_spec(path):
@@ -79,9 +91,9 @@ def main():
     problems, notes = [], []
     raw, text = html_text(a.html)
 
-    n, m, pct = tashkeel(text)
+    n, m, pct, skipped = tashkeel(text)
     notes.append('tashkeel %d/%d words = %.1f%% (min %.0f%%) · %d مستثناة'
-                 % (m, n, pct, a.min, n - m))
+                 % (m, n, pct, a.min, skipped))
     if pct < a.min:
         problems.append('tashkeel %.1f%% < %.0f%%' % (pct, a.min))
 
@@ -94,6 +106,11 @@ def main():
                        ('page number', "صفحة")):
         if not re.search(pat, file_text):
             problems.append('template element missing: ' + label)
+
+    urls = re.findall(r'https?://[^\s"<]+', file_text) + re.findall(r'href="([^"]+)"', file_text)
+    bad_urls = [u for u in urls if HAR.search(u)]
+    if bad_urls:
+        problems.append('%d link(s) carry harakat — broken URLs' % len(bad_urls))
 
     if a.images_required:
         items = len(re.findall(r'data-kind="item"', raw))
