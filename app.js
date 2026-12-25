@@ -1983,11 +1983,12 @@
     if (isNaN(t) || !t) t = new Date(p && p.scrapedAt).getTime() || 0;
     return t;
   }
+  function tlFresh(p) { var t = tlAt(p); return !!t && t >= Date.now() - TL_MAX_AGE_MS; }
   function tlNorm(d) {
     if (!d) return d;
     d.channels = d.channels || [];
     var posts = d.posts || [], cut = Date.now() - TL_MAX_AGE_MS, out = [];
-    for (var i = 0; i < posts.length; i++) { var t = tlAt(posts[i]); if (t && t >= cut) out.push(posts[i]); }
+    for (var i = 0; i < posts.length; i++) { if (tlFresh(posts[i])) out.push(posts[i]); }
     out.sort(function (a, b) { return tlAt(b) - tlAt(a); });
     d.posts = out;
     return d;
@@ -2297,7 +2298,7 @@
         '<button class="ddadd" type="button" data-src="1">+ المضاف — إدارة المصادر</button></div>';
     var su = $('#tlSrcUpd');
     if (su) { su.innerHTML = srcUpdLine(tlFilter); su.hidden = !su.innerHTML; }
-    var now = new Date(), cutoff = now.getTime() - 30 * 864e5, buckets = { 0: [], 1: [], 2: [], 3: [] };
+    var now = new Date(), cutoff = now.getTime() - TL_MAX_AGE_MS, buckets = { 0: [], 1: [], 2: [], 3: [] };
     var gsel = tlFilter.indexOf('g:') === 0 ? grpOf(tlFilter.slice(2)) : null;
     var posts = FEED.posts.filter(function (p) {
       if (gsel) { if (gsel.chans.indexOf(p.channel) < 0) return false; }
@@ -2420,7 +2421,7 @@
     var have = {};
     (FEED.posts || []).forEach(function (p) { have[p.id] = 1; });
     var added = 0;
-    extra.posts.forEach(function (p) { if (!have[p.id]) { FEED.posts.push(p); added++; } });
+    extra.posts.forEach(function (p) { if (!have[p.id] && tlFresh(p)) { FEED.posts.push(p); added++; } });
     extra.channels.forEach(function (c) {
       if (!FEED.channels.some(function (x) { return x.id === c.id; })) FEED.channels.push(c);
     });
