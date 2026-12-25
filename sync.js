@@ -582,7 +582,7 @@
       if (hf) flipGo(hf);
       return;
     }
-    if (!doc.pages[n - 1]) return;
+    if (!doc.pages[n - 1]) { renderUntimed(n); return; }
     var fdir = (curPage > 0 && Math.abs(n - curPage) === 1 && mode !== 'pdf') ? n - curPage : 0;
     var ff = fdir ? flipBegin(fdir) : null;
     curPage = n;
@@ -1222,7 +1222,44 @@
   function pageCount() {
     if (!doc) return 1;
     if (doc.frame) return frameTotal;
-    return doc.htmlPages ? doc.htmlPages.length : (doc.pages ? doc.pages.length : 1);
+    if (doc.htmlPages) return doc.htmlPages.length;
+    var n = doc.pages ? doc.pages.length : 1;
+    /* صفحات العدد اللي ملهاش صوت (المصادر) بتتحسب وتتعرض من ملف الـPDF */
+    if (issuePages && issuePages > n) n = issuePages;
+    return n;
+  }
+
+  /* صفحة في العدد ملهاش كلمات في السينك (زي صفحة المصادر): بتترسم من ملف الـPDF نفسه */
+  var untimedCache = {};
+  function renderUntimed(n) {
+    if (!doc || !doc.pdf || !issuePages || n > issuePages) return;
+    curPage = n; curIdx = -1; bodyEl.scrollTop = 0;
+    pageEl.innerHTML = '<div style="text-align:center;padding:6px 0 2px">' +
+      '<p style="margin:0 0 10px;font-size:13px;opacity:.7">صفحة من ملف العدد — ملهاش صوت</p>' +
+      '<div id="untimedCv"><p style="opacity:.7">بيحضّر الصفحة…</p></div></div>';
+    if (pageEl2) pageEl2.textContent = 'صفحة ' + ar(n) + ' من ' + ar(issuePages);
+    var holder = pageEl.querySelector('#untimedCv');
+    if (untimedCache[n]) { holder.innerHTML = ''; holder.appendChild(untimedCache[n]); return; }
+    var pr = loadPdf() || Promise.resolve(pdfDoc);
+    Promise.resolve(pr).then(function (d) {
+      if (!d) { holder.innerHTML = '<p style="opacity:.7">مش قادر أفتح ملف العدد</p>'; return; }
+      return d.getPage(n).then(function (pg) {
+        var base = pg.getViewport({ scale: 1 });
+        var w = Math.max(240, Math.floor((bodyEl.clientWidth || 360) - 24));
+        var dpr = Math.min(window.devicePixelRatio || 1, 2);
+        var vp = pg.getViewport({ scale: (w / base.width) * dpr });
+        var cv = document.createElement('canvas');
+        cv.width = Math.round(vp.width); cv.height = Math.round(vp.height);
+        cv.style.width = Math.round(vp.width / dpr) + 'px';
+        cv.style.height = Math.round(vp.height / dpr) + 'px';
+        cv.style.maxWidth = '100%'; cv.style.borderRadius = '8px';
+        return pg.render({ canvasContext: cv.getContext('2d'), viewport: vp }).promise.then(function () {
+          untimedCache[n] = cv;
+          if (curPage !== n) return;
+          holder.innerHTML = ''; holder.appendChild(cv);
+        });
+      });
+    }).catch(function () { if (holder) holder.innerHTML = '<p style="opacity:.7">الصفحة مش راضية تترسم</p>'; });
   }
 
   /* في وضع الأقسام: رقم الصفحة الحقيقي من ملف المزامنة (النص هناك متقسّم لصفحة واحدة) */
