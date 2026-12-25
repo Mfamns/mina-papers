@@ -68,6 +68,7 @@ def main():
     ap.add_argument('--min', type=float, default=95.0)
     ap.add_argument('--images-required', action='store_true')
     ap.add_argument('--min-fill', type=float, default=60.0)
+    ap.add_argument('--wm-min', type=int, default=600)
     ap.add_argument('--watermark', action='store_true',
                     help='require at least one image (the page watermark) on every page')
     a = ap.parse_args()
@@ -122,9 +123,14 @@ def main():
                 pymupdf = None
             if pymupdf:
                 doc = pymupdf.open(a.pdf)
-                bare = [i + 1 for i, pg in enumerate(doc) if not pg.get_images(full=True)]
-                notes.append('watermark images per page: %d pages, %d without'
-                             % (len(doc), len(bare)))
+                bare = []
+                for i, pg in enumerate(doc):
+                    big = [(im[2], im[3]) for im in pg.get_images(full=True)
+                           if im[2] >= a.wm_min and im[3] >= a.wm_min]
+                    if not big:
+                        bare.append(i + 1)
+                notes.append('watermark (%dx%d or larger) on %d/%d pages'
+                             % (a.wm_min, a.wm_min, len(doc) - len(bare), len(doc)))
                 if bare:
                     problems.append('no watermark image on page(s): '
                                     + ', '.join(str(b) for b in bare))
