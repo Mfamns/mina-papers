@@ -1812,7 +1812,7 @@
     if (qs.length) {
       html += '<h4 class="ash">في انتظار الجمع</h4>' + qs.map(function (q) {
         return '<div class="asrow sr"><span class="srn"><b>' + esc(q.name || q.handle) + '</b><small>' +
-          (q.state === 'sent' ? 'اتبعتت ✓' : q.state === 'failed' ? 'مبعتتش — ابعت واتساب' : 'في الطريق') +
+          (q.state === 'sent' ? 'اتبعتت ✓' : q.state === 'failed' ? 'مبعتتش — ابعت واتساب' : 'اتحفظ على الموبايل') +
           ' · ' + esc(String(q.url).slice(0, 42)) + '</small></span>' +
           '<a class="tlcp wa" href="' + esc(waLink(q.url)) + '" target="_blank" rel="noopener">واتساب</a>' +
           '<button class="tlcp" type="button" data-cpl="' + esc(q.url) + '">انسخ</button></div>';
@@ -2006,7 +2006,9 @@
   /* ---------- نقطة تسليم اللينكات ----------
      سيبها فاضية = اللينك بيتحفظ على الموبايل ويظهر «في انتظار الجمع» + زرار واتساب.
      حطّ عنوان endpoint صغير (POST JSON) هنا وهو اللي هيستقبل اللينكات أوتوماتيك. */
-  var LINKS_ENDPOINT = 'https://ntfy.sh/mina-pages-8h3vq2xk7mz4tn1r';
+  /* فاضي = اللينك بيتحفظ على الموبايل ويظهر «في انتظار الجمع» + زرار واتساب.
+     (كان فيه endpoint لـntfy محدش بيقراه، فكان بيقول «اتبعتت» وهو مش باصع لحاجة) */
+  var LINKS_ENDPOINT = '';
   var LINKQ = 'mina-link-q';
   function linkQ() { try { return JSON.parse(localStorage.getItem(LINKQ) || '[]'); } catch (e) { return []; } }
   function linkQSave(l) { try { localStorage.setItem(LINKQ, JSON.stringify(l)); } catch (e) {} }
@@ -2296,7 +2298,7 @@
       var sub = c.id === 'all' ? 'كل المصادر'
         : c.group ? 'مجموعة · ' + ar((grpOf(c.gid) || { chans: [] }).chans.length) + ' مصدر' + (last ? ' · آخر تحديث ' + tlWhen(last) : '')
         : last ? 'آخر تحديث ' + tlWhen(last)
-        : (qq ? (qq.state === 'sent' ? 'اتبعتت ✓ — في انتظار الجمع' : qq.state === 'failed' ? 'مبعتتش — ابعت واتساب' : 'بيتبعت…')
+        : (qq ? (qq.state === 'sent' ? 'اتبعتت ✓ — في انتظار الجمع' : qq.state === 'failed' ? 'مبعتتش — ابعت واتساب' : 'بيتحفظ…')
           : (c.soon ? 'لسه بيتجمّع' : 'في انتظار الجمع'));
       return '<div class="ddi' + (tlFilter === c.id ? ' on' : '') + '" data-ch="' + esc(c.id) + '"><span class="ddn">' + esc(c.name) + '</span>' + bd(plat(c)) +
         '<span class="tlnum">' + ar(n) + '</span>' + (un ? '<span class="tlun">' + ar(un) + '</span>' : '') +
