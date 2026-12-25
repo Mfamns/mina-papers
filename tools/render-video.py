@@ -102,7 +102,8 @@ def main():
             prog = j / max(1, n_body)
             d.rectangle([48, H - 96, W - 48, H - 88], fill=(0x3a, 0x1a, 0x24))
             d.rectangle([48, H - 96, 48 + int((W - 96) * prog), H - 88], fill=(0xE6, 0xC5, 0x7E))
-            ar(d, (W // 2, H - 44), 'صفحة %d من %d' % (pi + 1, total_pages), fr(24), (0xF3, 0xE6, 0xD0))
+            mm = int(t0 + j / float(a.fps)) // 60; ss = int(t0 + j / float(a.fps)) % 60
+            ar(d, (W // 2, H - 44), 'صفحة %d من %d   ·   %d:%02d' % (pi + 1, total_pages, mm, ss), fr(24), (0xF3, 0xE6, 0xD0))
             im.paste(logo[int(j / a.fps * 8) % len(logo)], (W - 126, 18))
             d.rectangle([W - 126, 18, W - 22, 122], outline=(0xE6, 0xC5, 0x7E), width=3)
         im.save(os.path.join(tmp, 'fr', 'f%05d.jpg' % i), quality=88)
