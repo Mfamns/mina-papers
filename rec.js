@@ -126,6 +126,10 @@
   /* ---------- الرسم ---------- */
   var W = 720, H = 1280;
   var INTRO_MS = 7000;                 /* مقدمة اللوجو المتحرك — الأصل كامل (٧ ثواني، لفة كاملة) */
+  try {                                /* طول المقدمة قابل للتغيير: 0 = بدون مقدمة، 2، 7 */
+    var _im = localStorage.getItem('mina-video-intro');
+    if (_im !== null && _im !== '') INTRO_MS = Math.max(0, Math.min(7000, parseInt(_im, 10) || 0));
+  } catch (e) {}
   var introVid = null, introUntil = 0;
   var stoppedAt = 0;
   var logoVid = null;                      /* المكعب المتحرك — شعار القناة في الركن */
@@ -343,11 +347,15 @@
         } catch (e) {}
       }, 700);
       try { introVid.currentTime = 0; var ip = introVid.play(); if (ip && ip.catch) ip.catch(function () {}); } catch (e) {}
-      introUntil = Date.now() + INTRO_MS;
-      setTimeout(function () {
-        if (!started) return;
+      introUntil = INTRO_MS > 0 ? Date.now() + INTRO_MS : 0;
+      if (INTRO_MS > 0) {
+        setTimeout(function () {
+          if (!started) return;
+          try { audioEl.currentTime = t0; audioEl.play().catch(function () {}); } catch (e) {}
+        }, INTRO_MS);
+      } else {
         try { audioEl.currentTime = t0; audioEl.play().catch(function () {}); } catch (e) {}
-      }, INTRO_MS);
+      }
       started = true; startedAt = Date.now();
       rec.start(1000);
       showStop();

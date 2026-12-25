@@ -39,6 +39,7 @@ def main():
     ap.add_argument('--fps', type=int, default=FPS)
     ap.add_argument('--crf', default='26')
     ap.add_argument('--abr', default='64k')
+    ap.add_argument('--intro', type=float, default=INTRO, help='طول المقدمة بالثواني (0 = بدون مقدمة)')
     ap.add_argument('--scale', default='')   # مثال 540:960 — بيصغّر الفريم النهائي بس
     a = ap.parse_args()
     tmp = tempfile.mkdtemp()
@@ -68,9 +69,11 @@ def main():
         d.text(xy, t, font=f, fill=c, anchor='mm', direction='rtl', language='ar')
 
     bg = grad()
-    n_intro = int(INTRO * a.fps)
+    n_intro = int(max(0.0, a.intro) * a.fps)
     n_body = int((t1 - t0) * a.fps)
     total_pages = len(page_imgs)
+    if n_intro == 0:
+        logo_cycle = logo
     os.makedirs(os.path.join(tmp, 'fr'), exist_ok=True)
     for i in range(n_intro + n_body):
         if i < n_intro:
