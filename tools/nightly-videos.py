@@ -26,7 +26,7 @@ def main():
     ap.add_argument('--date', default=datetime.date.today().isoformat())
     ap.add_argument('--limit', type=int, default=0)
     ap.add_argument('--dry', action='store_true')
-    ap.add_argument('--intro', default='0', help='طول المقدمة الافتراضي (0 = بدون). ممكن لكل عدد على حدة بحقل videoIntro في data.json')
+    ap.add_argument('--intro', default='3', help='طول المقدمة الافتراضي بالثواني (قرار مينا: ٣). ممكن لكل عدد على حدة بحقل videoIntro في data.json')
     a = ap.parse_args()
 
     d = json.load(open('data.json', encoding='utf-8'))

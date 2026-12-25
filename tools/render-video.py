@@ -84,7 +84,8 @@ def main():
             im.paste(c, ((W - c.width) // 2, (H - c.height) // 2 - 40))
             d = ImageDraw.Draw(im)
             ar(d, (W // 2, H - 150), 'جرايد مينا', fb(46), (0xE6, 0xC5, 0x7E))
-            ar(d, (W // 2, H - 104), it.get('title') or '', fr(26), (0xD9, 0xBE, 0x9F))
+            secname = next((x.get('name', '') for x in data.get('sections', []) if x.get('id') == it.get('section')), '')
+            ar(d, (W // 2, H - 104), secname, fr(26), (0xD9, 0xBE, 0x9F))
         else:
             j = i - n_intro
             im = bg.copy(); d = ImageDraw.Draw(im)
