@@ -674,6 +674,22 @@
       "updated": "2026-12-21"
     },
     {
+      "id": "hymn-2026-12-26",
+      "section": "hymn",
+      "date": "2026-12-26",
+      "label": "السبت ٢٦ ديسمبر ٢٠٢٦",
+      "title": "العدد الثامن عشر",
+      "pdf": "hymn-2026-12-26.pdf",
+      "pages": 6,
+      "audio": "hymn-2026-12-26.mp3",
+      "sync": "hymn-2026-12-26",
+      "text": "text/hymn-2026-12-26.html",
+      "untimedPages": [
+        6
+      ],
+      "updated": "2026-12-25"
+    },
+    {
       "id": "hymn-2026-12-25",
       "section": "hymn",
       "date": "2026-12-25",
