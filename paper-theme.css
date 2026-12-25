@@ -132,3 +132,39 @@ body.th-paper .rbar,body.th-paper .rnav,body.th-paper .tlbar{
 /* إلغاء أي توهج باقي */
 body.th-paper *{text-shadow:none !important}
 body.th-paper .card,body.th-paper .install,body.th-paper .mark{filter:none !important}
+
+/* ===== التابات الكاملة (التايم لاين / الموجز / ذكاء) — نفس لون الورق ===== */
+body.th-paper .tlview,
+body.th-paper .vgview,
+body.th-paper .aiview,
+body.th-paper #tlView,
+body.th-paper #vgView,
+body.th-paper #aiView{
+  background:#EFE6D2 !important;
+  color:#221C12 !important;
+}
+body.th-paper .tlview p,body.th-paper .tlview span,body.th-paper .tlview h2,
+body.th-paper .tlview h3,body.th-paper .tlview label,body.th-paper .tlview small,
+body.th-paper .vgview p,body.th-paper .vgview span,body.th-paper .vgview h2,
+body.th-paper .vgview h3,body.th-paper .vgview label,
+body.th-paper .aiview p,body.th-paper .aiview span,body.th-paper .aiview h2,
+body.th-paper .aiview h3,body.th-paper .aiview label{color:#221C12 !important}
+body.th-paper .tlview input,body.th-paper .tlview select,body.th-paper .tlview textarea,
+body.th-paper .tlview .ddbtn,body.th-paper .tlview .tlchip,body.th-paper .tlview .chip,
+body.th-paper .vgview input,body.th-paper .vgview select,body.th-paper .vgview .ddbtn,
+body.th-paper .vgview .chip,
+body.th-paper .aiview input,body.th-paper .aiview textarea,body.th-paper .aiview .ddbtn{
+  background:#FBF6EA !important; color:#221C12 !important;
+  border:1px solid rgba(34,28,18,.30) !important; box-shadow:none !important;
+}
+body.th-paper .tlview .tlchips,
+body.th-paper .tlview .tlbar,
+body.th-paper .vgview .vgrow{background:transparent !important; box-shadow:none !important}
+body.th-paper .tlview .tlcard,
+body.th-paper .vgview .vgcard,
+body.th-paper .vgview .tlcard,
+body.th-paper .aiview .aicard{
+  background:#FBF6EA !important; border:1px solid rgba(34,28,18,.22) !important; box-shadow:none !important;
+}
+body.th-paper .tlview [style*="background"],
+body.th-paper .vgview [style*="background"]{box-shadow:none !important}
