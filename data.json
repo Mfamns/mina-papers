@@ -3067,7 +3067,10 @@
    "pages": 10,
    "audio": "daily-2026-12-25.mp3",
    "sync": "daily-2026-12-25",
-   "updated": "2026-12-25"
+   "updated": "2026-12-25",
+   "video": "videos/daily-2026-12-25.mp4",
+   "videoExpires": "2026-12-28",
+   "videoMB": 15.4
   },
   {
    "id": "science-2026-12-25",
