@@ -1977,17 +1977,27 @@
   /* ---------- تنظيم التايم لاين ----------
      ترتيب من الأحدث للأقدم على وقت النشر الحقيقي (at)، ومسح أي بند عدّى عليه
      ٥ أيام. المسح على التايم لاين بس — مش بيمس الجرايد ولا المكتبة. */
-  var TL_MAX_AGE_MS = 5 * 24 * 3600 * 1000;
+  var TL_MAX_AGE_MS = 5 * 24 * 3600 * 1000, TL_CUT = 0, TL_RESET_NOTE = false;
   function tlAt(p) {
     var t = new Date(p && p.at).getTime();
     if (isNaN(t) || !t) t = new Date(p && p.scrapedAt).getTime() || 0;
     return t;
   }
-  function tlFresh(p) { var t = tlAt(p); return !!t && t >= Date.now() - TL_MAX_AGE_MS; }
+  /* القطع بيتحسب من الأحدث في الفيد أو من ساعة الجهاز — الأقدم بينهم.
+     كده لو ساعة الموبايل مقدّمة أو متأخرة التايم لاين مايفضاش. */
+  function tlReCut(posts) {
+    var newest = 0;
+    for (var i = 0; i < (posts || []).length; i++) { var t = tlAt(posts[i]); if (t > newest) newest = t; }
+    var ref = newest ? Math.min(Date.now(), newest) : Date.now();
+    TL_CUT = ref - TL_MAX_AGE_MS;
+    return TL_CUT;
+  }
+  function tlFresh(p) { var t = tlAt(p); return !TL_CUT || (!!t && t >= TL_CUT); }
   function tlNorm(d) {
     if (!d) return d;
     d.channels = d.channels || [];
-    var posts = d.posts || [], cut = Date.now() - TL_MAX_AGE_MS, out = [];
+    var posts = d.posts || [], out = [];
+    tlReCut(posts);
     for (var i = 0; i < posts.length; i++) { if (tlFresh(posts[i])) out.push(posts[i]); }
     out.sort(function (a, b) { return tlAt(b) - tlAt(a); });
     d.posts = out;
@@ -2298,7 +2308,8 @@
         '<button class="ddadd" type="button" data-src="1">+ المضاف — إدارة المصادر</button></div>';
     var su = $('#tlSrcUpd');
     if (su) { su.innerHTML = srcUpdLine(tlFilter); su.hidden = !su.innerHTML; }
-    var now = new Date(), cutoff = now.getTime() - TL_MAX_AGE_MS, buckets = { 0: [], 1: [], 2: [], 3: [] };
+    tlReCut(FEED.posts);
+    var now = new Date(), cutoff = TL_CUT, buckets = { 0: [], 1: [], 2: [], 3: [] };
     var gsel = tlFilter.indexOf('g:') === 0 ? grpOf(tlFilter.slice(2)) : null;
     var posts = FEED.posts.filter(function (p) {
       if (gsel) { if (gsel.chans.indexOf(p.channel) < 0) return false; }
@@ -2309,6 +2320,12 @@
       if (pgQuery.trim() && !postHit(p, pgQuery.trim())) return false;
       return true;
     }).sort(function (x, y) { return String(y.at).localeCompare(String(x.at)); });
+    /* فلتر محفوظ بيطلّع صفر نتايج والفيد فيه بوستات؟ رجّع «الكل» وقول للمستخدم */
+    if (!posts.length && (tlFilter !== 'all' || tlDate) && FEED.posts.some(function (p) { return tlFresh(p); })) {
+      tlFilter = 'all'; tlDate = ''; TL_RESET_NOTE = true;
+      var dEl = document.getElementById('tlDate'); if (dEl) dEl.value = '';
+      tlPaint(); return;
+    }
     var mid = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
     posts.forEach(function (p) {
       var d = new Date(p.at);
@@ -2334,6 +2351,7 @@
       }).join('');
     }
     var listEl = $('#tlList');
+    if (TL_RESET_NOTE) { html = '<p class="empty">مفيش نتايج للفلتر ده — رجّعنا للكل</p>' + html; TL_RESET_NOTE = false; }
     listEl.innerHTML = html || ('<p class="empty">' + (pgQuery.trim() ? 'مفيش بوستات مطابقة للبحث'
       : tlDate ? 'مفيش بوستات في اليوم ده'
       : (tlFilter !== 'all' ? tlEmptyMsg(tlFilter) : 'مفيش بوستات')) + '</p>');
