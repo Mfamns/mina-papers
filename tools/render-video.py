@@ -37,6 +37,9 @@ def main():
     ap.add_argument('--to', dest='t1', type=float, default=0.0)
     ap.add_argument('--out', default='')
     ap.add_argument('--fps', type=int, default=FPS)
+    ap.add_argument('--crf', default='26')
+    ap.add_argument('--abr', default='64k')
+    ap.add_argument('--scale', default='')   # مثال 540:960 — بيصغّر الفريم النهائي بس
     a = ap.parse_args()
     tmp = tempfile.mkdtemp()
     data = json.loads(urllib.request.urlopen(BASE + 'data.json', timeout=60).read().decode('utf-8'))
@@ -101,10 +104,14 @@ def main():
         im.save(os.path.join(tmp, 'fr', 'f%05d.jpg' % i), quality=88)
 
     out = a.out or ('video-%s-%d-%d.mp4' % (a.issue, int(t0), int(t1)))
-    subprocess.run(['ffmpeg', '-y', '-v', 'error', '-framerate', str(a.fps), '-i', os.path.join(tmp, 'fr', 'f%05d.jpg'),
-                    '-ss', str(t0), '-t', str(t1 - t0), '-i', mp3,
-                    '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '26', '-pix_fmt', 'yuv420p',
-                    '-c:a', 'aac', '-b:a', '64k', '-shortest', '-movflags', '+faststart', out], check=True)
+    cmd = ['ffmpeg', '-y', '-v', 'error',
+           '-framerate', str(a.fps), '-i', os.path.join(tmp, 'fr', 'f%05d.jpg'),
+           '-ss', str(t0), '-t', str(t1 - t0), '-i', mp3]
+    if a.scale:
+        cmd += ['-vf', 'scale=' + a.scale]
+    cmd += ['-c:v', 'libx264', '-preset', 'veryfast', '-crf', a.crf, '-pix_fmt', 'yuv420p',
+            '-c:a', 'aac', '-b:a', a.abr, '-shortest', '-movflags', '+faststart', out]
+    subprocess.run(cmd, check=True)
     print('OK', out, os.path.getsize(out), 'bytes')
 
 
