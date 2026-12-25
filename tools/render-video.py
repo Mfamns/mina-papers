@@ -39,7 +39,7 @@ def main():
     ap.add_argument('--fps', type=int, default=FPS)
     ap.add_argument('--crf', default='26')
     ap.add_argument('--abr', default='64k')
-    ap.add_argument('--intro', type=float, default=INTRO, help='طول المقدمة بالثواني (0 = بدون مقدمة)')
+    ap.add_argument('--intro', type=float, default=7.0, help='طول المقدمة بالثواني (0 = بدون مقدمة)')
     ap.add_argument('--scale', default='')   # مثال 540:960 — بيصغّر الفريم النهائي بس
     a = ap.parse_args()
     tmp = tempfile.mkdtemp()
@@ -84,7 +84,8 @@ def main():
             im.paste(c, ((W - c.width) // 2, (H - c.height) // 2 - 40))
             d = ImageDraw.Draw(im)
             ar(d, (W // 2, H - 150), 'جرايد مينا', fb(46), (0xE6, 0xC5, 0x7E))
-            secname = next((x.get('name', '') for x in data.get('sections', []) if x.get('id') == it.get('section')), '')
+            _sec = next((x for x in data.get('sections', []) if x.get('id') == it.get('section')), {})
+            secname = _sec.get('videoName') or _sec.get('name', '')
             ar(d, (W // 2, H - 104), secname, fr(26), (0xD9, 0xBE, 0x9F))
         else:
             j = i - n_intro
