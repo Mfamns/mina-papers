@@ -55,6 +55,45 @@
     var m = Math.floor(s / 60), ss = s % 60;
     return ar(m) + ':' + (ss < 10 ? '٠' : '') + ar(ss);
   }
+  function wstr(s) {
+    s = Math.max(0, Math.floor(s || 0));
+    var m = Math.floor(s / 60), ss = s % 60;
+    return m + ':' + (ss < 10 ? '0' : '') + ss;
+  }
+  function parseT(v) {
+    v = String(v == null ? '' : v).trim().replace(/[\u0660-\u0669]/g, function (c) { return '\u0660\u0661\u0662\u0663\u0664\u0665\u0666\u0667\u0668\u0669'.indexOf(c); });
+    if (!v) return null;
+    var p = v.split(':'); if (p.length > 3) return null;
+    var n = [], i;
+    for (i = 0; i < p.length; i++) { p[i] = p[i].trim(); if (!/^\d+$/.test(p[i])) return null; n.push(parseInt(p[i], 10)); }
+    if (n.length === 1) return n[0];
+    if (n.length === 2) return n[0] * 60 + n[1];
+    return n[0] * 3600 + n[1] * 60 + n[2];
+  }
+  function ensureCSS() {
+    if (document.getElementById('vidCss2')) return;
+    var st = document.createElement('style'); st.id = 'vidCss2';
+    st.textContent = '.vidstopbig{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom));z-index:99999;background:#8a0f16;color:#fff;border:0;border-radius:18px;padding:18px 20px;font:700 20px/1.2 system-ui,"Segoe UI",Tahoma,sans-serif;box-shadow:0 10px 28px rgba(0,0,0,.5);width:calc(100% - 32px);max-width:440px}' +
+      '.tinput{font:700 20px/1 system-ui,"Segoe UI",Tahoma,sans-serif;padding:14px 12px;border-radius:12px;border:2px solid #8a0f16;width:120px;text-align:center;background:#fff;color:#111;box-sizing:border-box}';
+    document.head.appendChild(st);
+  }
+  function showStop() {
+    ensureCSS();
+    var b = document.getElementById('vidStopBig');
+    if (!b) {
+      b = el('button', 'vidstopbig'); b.id = 'vidStopBig'; b.type = 'button';
+      b.addEventListener('click', function () { stop(); toast('بيوقف التسجيل…'); });
+      document.body.appendChild(b);
+    }
+    b.hidden = false;
+    var upd = function () {
+      if (!started) { b.hidden = true; return; }
+      var el2 = audioEl ? Math.max(0, audioEl.currentTime - t0) : 0;
+      b.textContent = '\u25A0 إيقاف التسجيل — ' + tstr(el2) + ' / ' + tstr(Math.max(0, t1 - t0));
+    };
+    upd();
+    var iv = setInterval(function () { if (!started) { clearInterval(iv); b.hidden = true; } else upd(); }, 500);
+  }
   function el(tag, cls, html) {
     var e = document.createElement(tag);
     if (cls) e.className = cls;
@@ -186,6 +225,7 @@
       audioEl.play().catch(function () {});
       started = true; startedAt = Date.now();
       rec.start(1000);
+      showStop();
       loop();
       /* قلب الصفحات مع الصوت */
       var tick = setInterval(function () {
@@ -316,16 +356,21 @@
     var d = window.MinaSync.debug();
     var ct = Math.round(d.ct || 0);
     var dur = Math.round((window.MinaSync.getAudio() || {}).duration || 0);
-    body.innerHTML = '<p class="vidhint">بيسجّل الصفحات مع الصوت زي ما بتتقرأ دلوقتي. المدة = من اللحظة الحالية لآخر العدد (' +
-      tstr(Math.max(0, dur - ct)) + ').</p>' +
-      '<div class="asrow"><span>من</span><b id="vidFrom">' + tstr(ct) + '</b></div>' +
-      '<div class="asrow"><span>لـ</span><b>' + tstr(dur) + '</b></div>' +
+    body.innerHTML = '<p class="vidhint">بيسجّل الصفحات مع الصوت. حدّد الوقت بنفسك — د:ث أو س:د:ث. طول العدد ' + tstr(dur) + '.</p>' +
+      '<div class="asrow"><span>من</span><input id="vidFrom" class="tinput" type="text" inputmode="numeric" autocomplete="off" value="' + wstr(ct) + '"></div>' +
+      '<div class="asrow"><span>لـ</span><input id="vidTo" class="tinput" type="text" inputmode="numeric" autocomplete="off" value="' + wstr(dur || ct + 60) + '"></div>' +
       '<button class="vidgo" id="vidStart">ابدأ التسجيل</button>' +
-      '<p class="vidhint">سيب الشاشة مفتوحة والصوت شغال لحد ما تخلص. الفيديو بيتحفظ في التطبيق وممكن تشاركه.</p>';
+      '<p class="vidhint">تقدر توقف التسجيل في أي وقت بالزرار الأحمر الكبير اللي بيظهر تحت. الفيديو بيتحفظ في التطبيق وممكن تشاركه.</p>';
     body.querySelector('#vidStart').addEventListener('click', function () {
+      var a = parseT(body.querySelector('#vidFrom').value);
+      var b2 = parseT(body.querySelector('#vidTo').value);
+      if (a == null || b2 == null) { toast('اكتب الوقت زي 3:20 أو 200'); return; }
+      if (b2 <= a) { toast('النهاية لازم تكون بعد البداية'); return; }
+      if (dur && a >= dur) { toast('البداية بعد آخر العدد (' + tstr(dur) + ')'); return; }
+      if (dur && b2 > dur + 0.5) { toast('النهاية أطول من العدد — أقصى مدة ' + tstr(dur)); return; }
       s.hidden = true;
       toast('جاري التسجيل…');
-      start({ from: ct, to: dur || ct + 60 }).then(function (r) {
+      start({ from: a, to: b2 }).then(function (r) {
         if (r !== true) toast(r === 'nosupport' ? 'المتصفح ده مش بيدعم التسجيل' : 'مقدرتش أبدأ: ' + r);
       });
     });

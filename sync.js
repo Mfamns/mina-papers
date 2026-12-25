@@ -416,7 +416,7 @@
       var c = b.getAttribute('data-c'), act = b.getAttribute('data-act');
       if (c) { applyMark(+c); return; }
       if (act === 'note') { askNote(); return; }
-      if (act === 'clip') { shareClip(); return; }
+      if (act === 'clip') { clipSheet(); return; }
       if (act === 'share') { shareSelection(); return; }
       if (act === 'clear') { clearMarksInSelection(); return; }
     });
@@ -1955,9 +1955,54 @@
     return b.slice(from, to);
   }
 
-  function shareClip() {
-    var t0 = sel ? words[sel.a].t0 : audio.currentTime;
-    var t1 = sel ? words[sel.b].t1 : Math.min(audio.currentTime + 20, audio.duration || 0);
+  function parseT(v) {
+    v = String(v == null ? '' : v).trim().replace(/[\u0660-\u0669]/g, function (c) { return '\u0660\u0661\u0662\u0663\u0664\u0665\u0666\u0667\u0668\u0669'.indexOf(c); });
+    if (!v) return null;
+    var p = v.split(':'); if (p.length > 3) return null;
+    var n = [], i;
+    for (i = 0; i < p.length; i++) { p[i] = p[i].trim(); if (!/^\d+$/.test(p[i])) return null; n.push(parseInt(p[i], 10)); }
+    if (n.length === 1) return n[0];
+    if (n.length === 2) return n[0] * 60 + n[1];
+    return n[0] * 3600 + n[1] * 60 + n[2];
+  }
+  function mmss(v) {
+    v = Math.max(0, Math.round(v || 0));
+    var m = Math.floor(v / 60), x = v % 60;
+    return m + ':' + (x < 10 ? '0' : '') + x;
+  }
+  function clipSheet() {
+    var dur = (audio && audio.duration) || 0;
+    var a0 = sel ? words[sel.a].t0 : (audio ? audio.currentTime : 0);
+    var a1 = sel ? words[sel.b].t1 : Math.min(a0 + 20, dur || a0 + 20);
+    var old = document.getElementById('clipSheet'); if (old) old.remove();
+    var w = document.createElement('div'); w.id = 'clipSheet';
+    w.setAttribute('style', 'position:fixed;inset:0;z-index:99998;background:rgba(0,0,0,.55);display:flex;align-items:flex-end');
+    var box = document.createElement('div');
+    box.setAttribute('style', 'background:#fff;color:#111;width:100%;border-radius:18px 18px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));font:16px/1.45 system-ui,"Segoe UI",Tahoma,sans-serif');
+    box.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><b style="font-size:19px">قص مقطع من الصوت</b><button id="clipX" type="button" style="border:0;background:none;font-size:22px;line-height:1">\u2715</button></div>' +
+      '<p style="margin:0 0 12px;color:#555;font-size:14px">اكتب الوقت يدوي — د:ث أو س:د:ث. طول العدد ' + mmss(dur) + '.</p>' +
+      '<div style="display:flex;gap:12px;margin-bottom:14px">' +
+      '<label style="flex:1"><span style="display:block;font-size:14px;color:#555;margin-bottom:6px">من</span>' +
+      '<input id="clipFrom" type="text" inputmode="numeric" autocomplete="off" value="' + mmss(a0) + '" style="width:100%;box-sizing:border-box;font:700 22px system-ui;padding:14px;border-radius:12px;border:2px solid #8a0f16;text-align:center;background:#fff;color:#111"></label>' +
+      '<label style="flex:1"><span style="display:block;font-size:14px;color:#555;margin-bottom:6px">لـ</span>' +
+      '<input id="clipTo" type="text" inputmode="numeric" autocomplete="off" value="' + mmss(a1) + '" style="width:100%;box-sizing:border-box;font:700 22px system-ui;padding:14px;border-radius:12px;border:2px solid #8a0f16;text-align:center;background:#fff;color:#111"></label>' +
+      '</div>' +
+      '<button id="clipGo" type="button" style="width:100%;border:0;border-radius:14px;padding:18px;font:700 20px system-ui;background:#8a0f16;color:#fff">شير المقطع</button>';
+    w.appendChild(box); document.body.appendChild(w);
+    box.querySelector('#clipX').onclick = function () { w.remove(); };
+    box.querySelector('#clipGo').onclick = function () {
+      var t0 = parseT(box.querySelector('#clipFrom').value), t1 = parseT(box.querySelector('#clipTo').value);
+      if (t0 == null || t1 == null) { toast('اكتب الوقت زي 3:20 أو 200'); return; }
+      if (t1 <= t0) { toast('النهاية لازم تكون بعد البداية'); return; }
+      if (dur && t0 >= dur) { toast('البداية بعد آخر العدد (' + mmss(dur) + ')'); return; }
+      if (dur && t1 > dur + 0.5) { toast('النهاية أطول من العدد — أقصى مدة ' + mmss(dur)); return; }
+      w.remove();
+      shareClip(t0, t1);
+    };
+  }
+  function shareClip(mt0, mt1) {
+    var t0 = (mt0 != null) ? mt0 : (sel ? words[sel.a].t0 : audio.currentTime);
+    var t1 = (mt1 != null) ? mt1 : (sel ? words[sel.b].t1 : Math.min(audio.currentTime + 20, audio.duration || 0));
     toast('بجهّز المقطع…');
     getAudioBytes().then(function (buf) {
       var part = sliceMp3(buf, t0, t1);
