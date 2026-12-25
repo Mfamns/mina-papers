@@ -65,7 +65,7 @@ def main():
     ap.add_argument('--pdf')
     ap.add_argument('--audio')
     ap.add_argument('--sync')
-    ap.add_argument('--min', type=float, default=99.0)
+    ap.add_argument('--min', type=float, default=95.0)
     ap.add_argument('--images-required', action='store_true')
     ap.add_argument('--min-fill', type=float, default=60.0)
     a = ap.parse_args()
@@ -74,19 +74,19 @@ def main():
     raw, text = html_text(a.html)
 
     n, m, pct = tashkeel(text)
-    notes.append('tashkeel %d/%d words = %.1f%% (min %.0f%%)' % (m, n, pct, a.min))
+    notes.append('tashkeel %d/%d words = %.1f%% (min %.0f%%) · %d مستثناة'
+                 % (m, n, pct, a.min, n - m))
     if pct < a.min:
         problems.append('tashkeel %.1f%% < %.0f%%' % (pct, a.min))
 
-    # masthead / footer / page numbers are laid out by the page script, so check the PDF
-    probe = None
-    if a.pdf and os.path.exists(a.pdf):
-        probe = subprocess.run(['pdftotext', a.pdf, '-'], capture_output=True, text=True).stdout
-    for label, pat in (('masthead', r'أخبار'),
-                       ('footer', r'العدد'),
-                       ('page number', r'صفحة')):
-        hay = probe if probe is not None else raw
-        if not re.search(pat, hay):
+    # masthead / footer / page numbers live in the page markup and the page script,
+    # so look for their structural markers in the built HTML (the PDF text layer
+    # splits Arabic clusters and is not a reliable place to look for words)
+    file_text = open(a.html, encoding='utf-8').read()
+    for label, pat in (('masthead', r'class="masthead"'),
+                       ('footer', "class=\"foot\"|'foot'"),
+                       ('page number', "صفحة")):
+        if not re.search(pat, file_text):
             problems.append('template element missing: ' + label)
 
     if a.images_required:

@@ -6,6 +6,16 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import vocal
 import build as daily
 
+
+
+NAME_FIX = {"الأنبا": "الْأَنْبَا", "إيبارشية": "إِيْبَارِشِيَّة", "الإيبارشيات": "الْإِيْبَارِشِيَّات", "الإيبارشية": "الْإِيْبَارِشِيَّة", "رابط الخبر": "رَابِط الْخَبَر", "ديسمبر": "دِيسَمْبِر", "مكاريوس": "مَكَارْيُوس", "دوماديوس": "دُومَادْيُوس", "بضابا": "بَضَابَا", "مارجرجس": "مَارْجِرْجِس", "ميخائيل": "مِيخَائِيل", "تواضروس": "تَوَاضْرُوس", "بيشوي": "بِيشَوِي", "صموئيل": "صَمُوئِيل", "مكسيموس": "مَكْسِيمُوس", "نيقولاوس": "نِيقُولَاوُس", "سرابيون": "سَرَابْيُون", "دميانة": "دَمْيَانَة", "أنجيلوس": "أَنْجِيلُوس", "انجلوس": "أَنْجِلُوس", "أنجلوس": "أَنْجِلُوس", "سيداروس": "سِيدَارُوس", "أجنيس": "أَجْنِيس", "مارتيروس": "مَارْتِيرُوس", "إبصالتس": "إِبْصَالْتِس", "مريوط": "مَرْيُوط", "الوفد": "الْوَفْد", "بكينج": "بِكِينْج", "باريس": "بَارِيس", "الألماني": "الْأَلْمَانِيّ", "أخبار": "أَخْبَار", "الكنيسة": "الْكَنِيسَة", "اليومية": "الْيَوْمِيَّة", "العدد": "الْعَدَد", "مينا": "مِينَا", "وأوسيم": "وَأُوسِيم"}
+
+
+def fix_names(html):
+    for bare, voc in sorted(NAME_FIX.items(), key=lambda kv: -len(kv[0])):
+        html = re.sub(r'(?<![\u0621-\u064A])' + re.escape(bare) + r'(?![\u0621-\u064A])', voc, html)
+    return html
+
 BASE = '/workspace/papers-23'
 DATE = os.environ.get('CHURCH_DATE','2026-12-23')
 ISSUE = os.path.join(BASE, f'church-issue-{DATE}.json')
@@ -254,7 +264,7 @@ def main():
             '<div id="flow">%s</div>'
             '<script>%s</script></body></html>'
             % (ar(no), daily.CSS, CH_CSS, p1head, tabpage, srcpage, ''.join(blocks), js))
-    open(HTML, 'w', encoding='utf-8').write(html)
+    open(HTML, 'w', encoding='utf-8').write(fix_names(html))
 
     cmd = ['google-chrome', '--headless=new', '--no-sandbox', '--disable-gpu',
            '--no-pdf-header-footer', '--font-render-hinting=none',
