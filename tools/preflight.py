@@ -14,6 +14,9 @@ Checks
   4 fill        every page is at least 60% full except the sources page (needs --pdf)
   5 audio       24000 Hz, mono, 64 kbps (needs --audio)
   6 sync        sync duration matches the audio duration within 0.2 s (needs --sync + --audio)
+  7 pages       every page in data.json's "pages" is either in the sync file or declared in
+                "untimedPages" (needs --pages + --sync). Stops the reader promising a page it
+                cannot show. `--data data.json` audits every issue in the file.
 
 Exit 0 = PASS, 1 = FAIL.
 """
@@ -74,12 +77,51 @@ def page_fills(pdf):
     return fills, r.stdout
 
 
+def audit_data(path):
+    """يتأكد إن كل عدد في data.json: عدد صفحاته = صفحات السينك (أو مغطاة بـ untimedPages)."""
+    d = json.load(open(path, encoding='utf-8'))
+    bad, miss = [], []
+    for it in d.get('issues') or []:
+        sid = it.get('sync')
+        if not sid:
+            continue          # العدد ده بيتقرأ نص/PDF مش سينك — صفحاته مش من السينك
+        fp = os.path.join('sync', sid + '.json')
+        if not os.path.exists(fp):
+            miss.append(it.get('id'))
+            continue
+        try:
+            s = json.load(open(fp, encoding='utf-8'))
+        except Exception:
+            miss.append(it.get('id'))
+            continue
+        have = set()
+        for i, pg in enumerate(s.get('pages') or []):
+            have.add(int(pg.get('n') or (i + 1)))
+        declared = set(int(x) for x in (it.get('untimedPages') or []))
+        n = it.get('pages') or 0
+        gaps = [p for p in range(1, n + 1) if p not in have and p not in declared]
+        if gaps:
+            bad.append((it.get('id'), n, len(have), gaps[:5]))
+    print('issues %d · sync pages mismatch %d · sync file missing %d'
+          % (len(d.get('issues') or []), len(bad), len(miss)))
+    for b in bad:
+        print('  %-26s pages %-3s sync %-3s gaps %s' % b)
+    if miss:
+        print('  missing sync files: %s' % ', '.join(str(x) for x in miss[:20]))
+    return 0 if not bad else 1
+
+
 def main():
+    if len(sys.argv) > 2 and sys.argv[1] == '--data':
+        sys.exit(audit_data(sys.argv[2]))
     ap = argparse.ArgumentParser()
     ap.add_argument('html')
     ap.add_argument('--pdf')
     ap.add_argument('--audio')
     ap.add_argument('--sync')
+    ap.add_argument('--pages', type=int, help='عدد صفحات العدد من data.json')
+    ap.add_argument('--untimed', default='', help='صفحات معلنة كغير موقوتة، مثال "20,21"')
+    ap.add_argument('--data', help='audit every issue in data.json against its sync file')
     ap.add_argument('--min', type=float, default=95.0)
     ap.add_argument('--images-required', action='store_true')
     ap.add_argument('--min-fill', type=float, default=60.0)
@@ -151,6 +193,7 @@ def main():
         if sr != 24000 or ch != 1 or abs(br - 64000) > 8000:
             problems.append('audio spec off: %d Hz / %d ch / %d kbps' % (sr, ch, br))
 
+    sync_pages = None
     if a.sync:
         s = json.load(open(a.sync, encoding='utf-8'))
         dur = float(s.get('duration') or 0)
@@ -158,6 +201,21 @@ def main():
         if audio_dur and abs(dur - audio_dur) > 0.2:
             problems.append('sync %.2f s vs audio %.2f s (diff %.2f > 0.2)'
                             % (dur, audio_dur, abs(dur - audio_dur)))
+        sync_pages = set()
+        for i, pg in enumerate(s.get('pages') or []):
+            try:
+                sync_pages.add(int(pg.get('n') or (i + 1)))
+            except Exception:
+                sync_pages.add(i + 1)
+        notes.append('sync pages %d' % len(sync_pages))
+
+    if a.pages and sync_pages is not None:
+        declared = set(int(x) for x in re.findall(r'\d+', a.untimed or ''))
+        gaps = [p for p in range(1, a.pages + 1) if p not in sync_pages and p not in declared]
+        notes.append('data.json pages %d · untimed %s' % (a.pages, sorted(declared) or '—'))
+        if gaps:
+            problems.append('pages %d but sync has %d page(s) — الصفحات دي مش في السينك ومش معلنة untimed: %s'
+                            % (a.pages, len(sync_pages), gaps))
 
     for note in notes:
         print('  ' + note)
