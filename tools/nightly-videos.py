@@ -26,7 +26,7 @@ def main():
     ap.add_argument('--date', default=datetime.date.today().isoformat())
     ap.add_argument('--limit', type=int, default=0)
     ap.add_argument('--dry', action='store_true')
-    ap.add_argument('--intro', default='7', help='طول المقدمة بالثواني (0 = بدون)')
+    ap.add_argument('--intro', default='0', help='طول المقدمة الافتراضي (0 = بدون). ممكن لكل عدد على حدة بحقل videoIntro في data.json')
     a = ap.parse_args()
 
     d = json.load(open('data.json', encoding='utf-8'))
@@ -46,11 +46,12 @@ def main():
     made = []
     for secs, it, out in todo:
         opts = SHORT if secs <= SHORT_MIN * 60 else LONG
+        intro = str(it.get('videoIntro', a.intro))
         cmd = [sys.executable, 'tools/render-video.py', '--issue', it['id'], '--out', out,
-               '--fps', opts['fps'], '--crf', opts['crf'], '--intro', str(a.intro)]
+               '--fps', opts['fps'], '--crf', opts['crf'], '--intro', intro]
         if opts.get('scale'):
             cmd += ['--scale', opts['scale']]
-        print('  رندر %-26s %.1f دقيقة → %s' % (it['id'], secs / 60, out))
+        print('  رندر %-26s %.1f دقيقة · مقدمة %sث → %s' % (it['id'], secs / 60, intro, out))
         if a.dry:
             continue
         r = subprocess.run(cmd)

@@ -125,10 +125,10 @@
 
   /* ---------- الرسم ---------- */
   var W = 720, H = 1280;
-  var INTRO_MS = 7000;                 /* مقدمة اللوجو المتحرك — الأصل كامل (٧ ثواني، لفة كاملة) */
+  var INTRO_MS = 0;                    /* ٠ = بدون مقدمة (قرار مينا ٢٥ ديسمبر: الشعار في الركن بس) */
   try {                                /* طول المقدمة قابل للتغيير: 0 = بدون مقدمة، 2، 7 */
     var _im = localStorage.getItem('mina-video-intro');
-    if (_im !== null && _im !== '') INTRO_MS = Math.max(0, Math.min(7000, parseInt(_im, 10) || 0));
+    if (_im !== null && _im !== '') INTRO_MS = Math.max(0, Math.min(7000, parseInt(_im, 10) || 0));  /* 0/2/7 */
   } catch (e) {}
   var introVid = null, introUntil = 0;
   var stoppedAt = 0;
