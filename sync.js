@@ -582,7 +582,12 @@
       if (hf) flipGo(hf);
       return;
     }
-    if (!doc.pages[n - 1]) { renderUntimed(n); return; }
+    var pgX = doc.pages[n - 1];
+    /* صفحة مش موجودة في السينك، أو موجودة فاضية (صفحة المصادر): بتترسم من ملف الـPDF */
+    if (!pgX || !pgX.blocks || !pgX.blocks.length) {
+      if (doc.pdf && issuePages && n <= issuePages) { renderUntimed(n); return; }
+      if (!pgX) return;
+    }
     var fdir = (curPage > 0 && Math.abs(n - curPage) === 1 && mode !== 'pdf') ? n - curPage : 0;
     var ff = fdir ? flipBegin(fdir) : null;
     curPage = n;
@@ -2663,7 +2668,12 @@
         if (raf) cancelAnimationFrame(raf);
         raf = requestAnimationFrame(tick);
         /* العدد فيه صفحات ملهاش صوت؟ نبدأ تحميل الـPDF بدري عشان أول ما يقفز لها تكون جاهزة */
-        if (issuePages && doc && doc.pages && issuePages > doc.pages.length && doc.pdf) {
+        var _hasUntimed = false;
+        if (doc && doc.pages) {
+          if (issuePages && issuePages > doc.pages.length) _hasUntimed = true;
+          else for (var _i = 0; _i < doc.pages.length; _i++) { if (!doc.pages[_i].blocks || !doc.pages[_i].blocks.length) { _hasUntimed = true; break; } }
+        }
+        if (_hasUntimed && doc.pdf) {
           try { loadPdf(); } catch (e) {}
         }
         if (startAt) { audio.currentTime = startAt; }
