@@ -123,7 +123,7 @@ def main():
                        % (esc(_trim(vocal.vocalise(it['title']))), k + 1) for k, it in enumerate(items))
     toc_rows += ('<div class="row"><span class="nm">%s</span><span><b>%s</b> ص</span></div>'
                  '<div class="row"><span class="nm">%s</span><span><b>%s</b> ص</span></div>'
-                 % (esc(vocal.vocalise('جدول الإيبارشيات — آخر خبر متحقق اليوم')), ar(3),
+                 % (esc(vocal.vocalise('جدول الإيبارشيات')), ar(3),
                     esc(vocal.vocalise('صفحة المصادر')), ar(4)))
     p1head = (
         '<div class="masthead"><img class="logo" src="church-img/logo.png">'
@@ -145,8 +145,8 @@ def main():
             blocks.append('<div data-kind="sec" data-name="%s"><h2 class="sec">%s</h2></div>'
                           % (esc(sec), esc(vocal.vocalise(sec))))
         title = ar(vocal.vocalise(it['title']))
-        # bodies stay plain (church template): harakat on titles/heads only
-        paras = ''.join('<p>%s</p>' % esc(ar(p)) for p in it['body'])
+        # full vocalisation in the body too (template rule): every paragraph
+        paras = ''.join('<p>%s</p>' % esc(ar(vocal.vocalise(p))) for p in it['body'])
         note = '<div class="note">%s</div>' % esc(ar(vocal.vocalise(it['note']))) if it.get('note') else ''
         src = 'الْمَصْدَر: %s — %s' % (it['source'], it['src_date'])
         cls = 'item lead' if it.get('lead') else ('item wide' if it.get('wide') else 'item')
@@ -237,7 +237,7 @@ def main():
     srcpage = ('<div class="srcpage">'
                '<h2>صَفْحَة الْمَصَادِر</h2>'
                '<p style="font-size:9.4pt;line-height:1.7;margin:0 0 2.5mm">'
-               'هَذَا الْعَدَد بُنِيَ مِنْ %s خَبَرًا مِنْ %s مَصَادِر، كُلّ خَبَرٍ مَنْسُوبٌ إِلَى مَصْدَرِهِ '
+               'هَذَا الْعَدَد بُنِيَ مِنْ %s أَخْبَار مِنْ %s مَصَادِر، كُلّ خَبَرٍ مَنْسُوبٌ إِلَى مَصْدَرِهِ '
                'وَرَابِطِهِ. التَّغْطِيَة: مِنْ %s إِلَى %s.</p>'
                '%s</div>'
                % (ar(len(items)), ar(len({i['source'] for i in items})),
