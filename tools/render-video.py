@@ -65,6 +65,12 @@ def main():
     t1 = min(t1, dur) if dur else t1
     fb = lambda s: ImageFont.truetype('fonts/NotoSansArabic-Bold.ttf', s)
     fr = lambda s: ImageFont.truetype('fonts/NotoSansArabic-Regular.ttf', s)
+    def art_frame(t):
+        """نفس لوب المقدمة بالظبط: ٨ فريم/ثانية على الأصل الكامل (٧ ثواني)"""
+        if not logo:
+            return None
+        return logo[int(max(0.0, t) * 8) % len(logo)]
+
     def ar(d, xy, t, f, c):
         d.text(xy, t, font=f, fill=c, anchor='mm', direction='rtl', language='ar')
 
@@ -78,7 +84,7 @@ def main():
     for i in range(n_intro + n_body):
         if i < n_intro:
             im = Image.new('RGB', (W, H), (0x14, 0x03, 0x09))
-            src = logo[int(i / n_intro * len(logo)) % len(logo)]
+            src = art_frame(i / float(a.fps))
             k = min((W - 60) / src.width, (H - 260) / src.height)
             c = src.resize((int(src.width * k), int(src.height * k)))
             im.paste(c, ((W - c.width) // 2, (H - c.height) // 2 - 40))
@@ -105,7 +111,7 @@ def main():
             d.rectangle([48, H - 96, 48 + int((W - 96) * prog), H - 88], fill=(0xE6, 0xC5, 0x7E))
             mm = int(t0 + j / float(a.fps)) // 60; ss = int(t0 + j / float(a.fps)) % 60
             ar(d, (W // 2, H - 44), 'صفحة %d من %d   ·   %d:%02d' % (pi + 1, total_pages, mm, ss), fr(24), (0xF3, 0xE6, 0xD0))
-            im.paste(logo[int(j / a.fps * 8) % len(logo)], (W - 126, 18))
+            im.paste(art_frame(j / float(a.fps)), (W - 126, 18))
             d.rectangle([W - 126, 18, W - 22, 122], outline=(0xE6, 0xC5, 0x7E), width=3)
         im.save(os.path.join(tmp, 'fr', 'f%05d.jpg' % i), quality=88)
 
