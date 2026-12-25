@@ -2575,8 +2575,25 @@
   function custSave(l) { try { localStorage.setItem(CUST, JSON.stringify(l)); } catch (e) {} }
   /* ---------- جلب قناة تيليجرام من المتصفح ---------- */
   var TG_POSTS = 'mina-tg-posts', TG_AT = 'mina-tg-at';
-  function tgPosts() { try { return JSON.parse(localStorage.getItem(TG_POSTS) || '[]'); } catch (e) { return []; } }
-  function tgSave(l) { try { localStorage.setItem(TG_POSTS, JSON.stringify(l)); } catch (e) {} }
+  var TG_MAX_DAYS = 5;   /* نفس قاعدة الـfeed: أي بوست أقدم من ٥ أيام يتمسح */
+  function tgFresh(l) {
+    var cut = Date.now() - TG_MAX_DAYS * 864e5;
+    return (l || []).filter(function (p) {
+      if (!p || !p.at) return false;
+      var t = new Date(p.at).getTime();
+      if (isNaN(t)) return false;
+      return t >= cut;
+    });
+  }
+  function tgPosts() {
+    var raw;
+    try { raw = JSON.parse(localStorage.getItem(TG_POSTS) || '[]'); } catch (e) { return []; }
+    if (!raw || raw.length === undefined) return [];
+    var fresh = tgFresh(raw);
+    if (fresh.length !== raw.length) { try { localStorage.setItem(TG_POSTS, JSON.stringify(fresh)); } catch (e) {} }
+    return fresh;
+  }
+  function tgSave(l) { try { localStorage.setItem(TG_POSTS, JSON.stringify(tgFresh(l))); } catch (e) {} }
   function tgAt() { try { return JSON.parse(localStorage.getItem(TG_AT) || '{}'); } catch (e) { return {}; } }
   function tgSetAt(name, ts) { var m = tgAt(); m[name] = ts; try { localStorage.setItem(TG_AT, JSON.stringify(m)); } catch (e) {} }
 
