@@ -30,6 +30,10 @@ body { margin:0; direction: rtl; font-family: 'Amiri','Noto Naskh Arabic',serif;
 .page { width:210mm; height:296mm; padding:12mm 15mm 11mm; position:relative; overflow:hidden;
         background:#fff; page-break-after:always; break-after:page; }
 .page.last { page-break-after:auto; break-after:auto; }
+.page::before { content:''; position:absolute; left:36.8mm; top:76.8mm; width:136.3mm; height:136.3mm;
+                background:url('church-img/wm.png') no-repeat center/contain; opacity:0.055; pointer-events:none; }
+.page .content { position:relative; z-index:1; }
+.page .foot { z-index:1; }
 .content { height:273mm; overflow:hidden; }
 .masthead { text-align:center; border-top:3px solid %(navy)s; padding-top:3mm; }
 .masthead h1 { font-family:'Noto Sans Arabic',sans-serif; font-weight:800; font-size:30pt; color:%(navy)s; margin:0; line-height:1.3; }

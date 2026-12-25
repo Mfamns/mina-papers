@@ -68,6 +68,8 @@ def main():
     ap.add_argument('--min', type=float, default=95.0)
     ap.add_argument('--images-required', action='store_true')
     ap.add_argument('--min-fill', type=float, default=60.0)
+    ap.add_argument('--watermark', action='store_true',
+                    help='require at least one image (the page watermark) on every page')
     a = ap.parse_args()
 
     problems, notes = [], []
@@ -108,6 +110,24 @@ def main():
             for line in out.splitlines():
                 if line.strip().startswith('- '):
                     problems.append('layout-gate: ' + line.strip()[2:])
+
+    if a.watermark:
+        if not a.pdf:
+            problems.append('--watermark needs --pdf')
+        else:
+            try:
+                import pymupdf
+            except ImportError:
+                problems.append('--watermark needs pymupdf in this python')
+                pymupdf = None
+            if pymupdf:
+                doc = pymupdf.open(a.pdf)
+                bare = [i + 1 for i, pg in enumerate(doc) if not pg.get_images(full=True)]
+                notes.append('watermark images per page: %d pages, %d without'
+                             % (len(doc), len(bare)))
+                if bare:
+                    problems.append('no watermark image on page(s): '
+                                    + ', '.join(str(b) for b in bare))
 
     audio_dur = None
     if a.audio:
