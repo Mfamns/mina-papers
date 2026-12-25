@@ -2963,6 +2963,12 @@
       .then(function (d) {
         var list = Array.isArray(d) ? d : (d && Array.isArray(d.posts) ? d.posts : []);
         list = list.filter(function (p) { return p && (p.image || p.text || p.caption); });
+        /* نفس قاعدة التايم لاين: أي بوست أقدم من ٥ أيام يتشال */
+        var _cut = Date.now() - 5 * 864e5;
+        list = list.filter(function (p) {
+          var t = new Date(p.ts || '').getTime();
+          return !isNaN(t) && t >= _cut;
+        });
         list.sort(function (a, b) { return String(b.ts || '').localeCompare(String(a.ts || '')); });
         PG_CACHE = list.slice(0, 50); PG_AT = Date.now();
         return PG_CACHE;
