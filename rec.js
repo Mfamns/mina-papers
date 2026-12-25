@@ -131,6 +131,7 @@
     if (_im !== null && _im !== '') INTRO_MS = Math.max(0, Math.min(7000, parseInt(_im, 10) || 0));  /* 0/2/7 */
   } catch (e) {}
   var introVid = null, introUntil = 0;
+  var contentBegin = null, recStartAt = 0, audioStartAt = 0, skewMs = 0;   /* ساعة واحدة للصورة والصوت */
   var stoppedAt = 0;
   var logoVid = null;                      /* المكعب المتحرك — شعار القناة في الركن */
   var logoImg = null;
@@ -217,6 +218,8 @@
   }
   function drawFrame() {
     if (!cx) return;
+    /* لحظة واحدة: الصفحة الأولى والصوت يبدأوا مع بعض */
+    if (contentBegin && introUntil && Date.now() >= introUntil) { var cb = contentBegin; contentBegin = null; cb(); }
     if (introUntil && Date.now() < introUntil && introVid && introVid.readyState >= 2) { drawIntro(); return; }
     var ct = audioEl ? audioEl.currentTime : 0;
     var p = 1;
@@ -304,7 +307,7 @@
           srcNode.connect(ctxA.destination);          /* يسمع الصوت */
         }
         destNode = ctxA.createMediaStreamDestination();
-        srcNode.connect(destNode);
+        /* الصوت مايدخلش مسار التسجيل غير في لحظة ظهور الصفحة الأولى */
       } catch (e) { /* لو الصوت متوصل قبل كده */ }
       var vs = canvas.captureStream(25);
       stream = new MediaStream();
@@ -335,6 +338,7 @@
         document.body.appendChild(logoVid);
       }
       contentStart = Date.now() + INTRO_MS;
+      try { audioEl.pause(); audioEl.currentTime = t0; } catch (e) {}   /* الصوت واقف على أول الكلام قبل التسجيل */
       startLogoCapture();
       try { var lp = logoVid.play(); if (lp && lp.catch) lp.catch(function () {}); } catch (e) {}
       /* حارس: لو المتصفح وقّف الفيديو، نرجّعه يشتغل */
@@ -348,16 +352,19 @@
       }, 700);
       try { introVid.currentTime = 0; var ip = introVid.play(); if (ip && ip.catch) ip.catch(function () {}); } catch (e) {}
       introUntil = INTRO_MS > 0 ? Date.now() + INTRO_MS : 0;
-      if (INTRO_MS > 0) {
-        setTimeout(function () {
-          if (!started) return;
-          try { audioEl.currentTime = t0; audioEl.play().catch(function () {}); } catch (e) {}
-        }, INTRO_MS);
-      } else {
-        try { audioEl.currentTime = t0; audioEl.play().catch(function () {}); } catch (e) {}
-      }
+      contentBegin = function () {
+        if (!started) return;
+        contentStart = Date.now();
+        audioStartAt = contentStart;
+        try { audioEl.currentTime = t0; } catch (e) {}
+        try { if (destNode && srcNode) srcNode.connect(destNode); } catch (e) {}
+        try { var pp = audioEl.play(); if (pp && pp.catch) pp.catch(function () {}); } catch (e) {}
+        skewMs = audioStartAt - (recStartAt + INTRO_MS);
+      };
       started = true; startedAt = Date.now();
       rec.start(1000);
+      recStartAt = Date.now();
+      if (INTRO_MS <= 0) { var cb0 = contentBegin; contentBegin = null; cb0(); }
       showStop();
       loop();
       /* قلب الصفحات مع الصوت */
@@ -368,7 +375,7 @@
         try { pg = (window.MinaSync.probe(ct) || {}).pdfPage; } catch (e) {}
         if (pg && pg !== curP) renderPage(pg);
         if (ct >= t1 - 0.15) stop();
-      }, 400);
+      }, 100);
       return true;
     });
   }
@@ -376,6 +383,7 @@
   function stop() {
     if (!started || !rec) return false;
     started = false;
+    contentBegin = null;
     stoppedAt = Date.now();
     stopLogoCapture();
     if (logoWatch) { clearInterval(logoWatch); logoWatch = null; }
@@ -473,7 +481,7 @@
     };
     try {
       var log = JSON.parse(localStorage.getItem('minavid-metrics') || '[]');
-      log.push({ at: Date.now(), lenSec: item.stats.lenSec, recMs: item.stats.recMs, prepMs: item.stats.prepMs, bytes: blob.size });
+      log.push({ at: Date.now(), lenSec: item.stats.lenSec, recMs: item.stats.recMs, prepMs: item.stats.prepMs, bytes: blob.size, introMs: INTRO_MS, audioDelayMs: (audioStartAt && recStartAt) ? (audioStartAt - recStartAt) : null, skewMs: skewMs });
       if (log.length > 50) log = log.slice(-50);
       localStorage.setItem('minavid-metrics', JSON.stringify(log));
     } catch (e) {}
