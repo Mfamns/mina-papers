@@ -13,7 +13,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FEED = os.environ.get('FEED_FILE') or os.path.join(ROOT, 'feed.json')
 UA = 'Mozilla/5.0 (compatible; MinaPapersFeed/1.0)'
 TZ = datetime.timezone(datetime.timedelta(hours=2))
-KEEP_POSTS = 5000  # مفيش قصّ عملي: ممنوع نمسح بوستات موجودة (كان 250 وده اللي قصّ بوستات الصفحات)
+KEEP_POSTS = 5000  # سقف أمان عالي
+KEEP_DAYS = 5  # الأخبار الأقدم من ٥ أيام بتتشال من الفيد (قاعدة مينا)
 SNIP = 90
 
 # القناة -> (id في feed.json، الاسم، الرابط، مصادر RSS)
@@ -70,6 +71,15 @@ def parse_date(s):
             return datetime.datetime(y, mon, d, hh, mm, tzinfo=TZ)
     return None
 
+
+
+def at_dt(s):
+    """تاريخ البوست كـdatetime — None لو مش مقروء."""
+    try:
+        d = datetime.datetime.fromisoformat(s or '')
+    except Exception:
+        return None
+    return d if d.tzinfo else d.replace(tzinfo=TZ)
 
 def rss_items(url):
     raw = get(url).decode('utf-8', 'replace')
@@ -141,7 +151,20 @@ def main():
                     newest = it['at']
         if newest:
             ch['lastAt'] = newest.isoformat()
-    feed['posts'] = sorted(posts, key=lambda p: p.get('at') or '', reverse=True)[:KEEP_POSTS]
+    now = datetime.datetime.now(TZ)
+    cut = now - datetime.timedelta(days=KEEP_DAYS)
+    kept, dropped, undated = [], [], 0
+    for p in posts:
+        d = at_dt(p.get('at'))
+        if d is None:
+            undated += 1
+            kept.append(p)
+            continue
+        if d < cut:
+            dropped.append(p)
+        else:
+            kept.append(p)
+    feed['posts'] = sorted(kept, key=lambda p: p.get('at') or '', reverse=True)[:KEEP_POSTS]
     for p in feed['posts']:
         parts = (p.get('text') or '').split('\n\n')
         if len(parts) >= 3 and len(parts[1]) > 90:
@@ -152,10 +175,16 @@ def main():
     feed['generatedAt'] = now.isoformat()
     feed['fullUpdatedAt'] = now.astimezone(datetime.timezone.utc).isoformat()
     print('اتضاف', added, 'بوست — الاجمالي', len(feed['posts']))
+    # حارس: ممنوع يقلّ عدد أي بوست جوّه نافذة الـ٥ أيام (المسموح بس خروج الأقدم من كده)
+    before_window = sum(1 for p in posts if (at_dt(p.get('at')) is None or at_dt(p.get('at')) >= cut))
+    after_window = sum(1 for p in feed['posts'] if (at_dt(p.get('at')) is None or at_dt(p.get('at')) >= cut))
+    print('اتشال', len(dropped), 'بوست أقدم من', KEEP_DAYS, 'أيام — جوّه النافذة', after_window, '(قبل', before_window, ')')
+    if after_window < before_window:
+        print('! توقف: بوستات جوّه نافذة الـ', KEEP_DAYS, 'أيام كانت هتضيع (', before_window, '->', after_window, ') — مفيش كتابة')
+        return 2
+    if undated:
+        print('! بوستات من غير تاريخ اتسابت زي ما هي:', undated)
     if not dry:
-        if len(feed['posts']) < before:
-            print('! توقف: العدد هيقل من', before, 'إلى', len(feed['posts']), '— مفيش كتابة')
-            return 2
         json.dump(feed, open(FEED, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
     return 0
 
