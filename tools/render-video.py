@@ -12,6 +12,7 @@ from PIL import Image, ImageDraw, ImageFont
 BASE = 'https://mfamns.github.io/mina-papers/'
 W, H = 720, 1280
 INTRO = 7.0          # مقدمة اللوجو المتحرك — الأصل كامل
+TAIL = 4.0           # ثواني زيادة بعد نهاية الصوت: آخر صفحة معروضة وسكوت
 FPS = 15
 
 
@@ -42,6 +43,7 @@ def main():
     ap.add_argument('--intro', type=float, default=7.0, help='طول المقدمة بالثواني (0 = بدون مقدمة)')
     ap.add_argument('--scale', default='')   # مثال 540:960 — بيصغّر الفريم النهائي بس
     ap.add_argument('--sync', default='', help='اسم ملف التزامن بدل اللي في data.json')
+    ap.add_argument('--tail', type=float, default=TAIL, help='ثواني زيادة بعد نهاية الصوت (آخر صفحة)')
     a = ap.parse_args()
     tmp = tempfile.mkdtemp()
     data = json.loads(urllib.request.urlopen(BASE + 'data.json', timeout=60).read().decode('utf-8'))
@@ -55,26 +57,37 @@ def main():
     page_starts = None
     if a.sync:
         it['sync'] = a.sync
+
+    untimed = []
+
+    def starts_from_sync(sy):
+        """بداية كل صفحة من ملف الالتزامن — الصفحات اللي مفيهاش كلمات بتاخد بدايتها من آخر كلمة في اللي قبلها"""
+        pgs = sy.get('pages', [])
+        st = []
+        for i, pg in enumerate(pgs):
+            ts = [w['t0'] for b in pg.get('blocks', []) for w in b.get('words', [])]
+            if ts:
+                st.append(min(ts))
+            else:
+                untimed.append(i)
+                if i == 0:
+                    st.append(0.0)
+                else:
+                    ends = [w['t1'] for b in pgs[i-1].get('blocks', []) for w in b.get('words', []) if 't1' in w]
+                    st.append(max(ends) if ends else (st[-1] if st else 0.0))
+        return st
+
     if it.get('sync'):
+        sy = None
         try:
-            sy = json.loads(get(BASE + it['sync'] + '.json', os.path.join(tmp, 'sync.json')).read().decode('utf-8') if False else urllib.request.urlopen(BASE + 'sync/' + it['sync'] + '.json', timeout=60).read().decode('utf-8'))
-            st = []
-            for pg in sy.get('pages', []):
-                ts = [w['t0'] for b in pg.get('blocks', []) for w in b.get('words', [])]
-                st.append(min(ts) if ts else None)
-            if st and all(v is not None for v in st):
-                page_starts = st
+            sy = json.loads(urllib.request.urlopen(BASE + 'sync/' + it['sync'] + '.json', timeout=60).read().decode('utf-8'))
         except Exception:
             try:   # لو الملف لسه مش مرفوع، نقراه من الريبو المحلي
                 sy = json.load(open('sync/%s.json' % it['sync'], encoding='utf-8'))
-                st = []
-                for pg in sy.get('pages', []):
-                    ts = [w['t0'] for b in pg.get('blocks', []) for w in b.get('words', [])]
-                    st.append(min(ts) if ts else None)
-                if st and all(v is not None for v in st):
-                    page_starts = st
             except Exception:
-                page_starts = None
+                sy = None
+        if sy:
+            page_starts = starts_from_sync(sy)
 
     subprocess.run(['pdftoppm', '-r', '110', '-png', pdf, os.path.join(tmp, 'pg')], check=True)
     pages = sorted(p for p in os.listdir(tmp) if p.startswith('pg-') and p.endswith('.png'))
@@ -140,13 +153,31 @@ def main():
     bg = grad()
     n_intro = int(max(0.0, a.intro) * a.fps)
     n_body = int((t1 - t0) * a.fps)
+    # الذيل: ٢ ثانية لكل صفحة من غير كلام (بحد أدنى ٤) — بتتقسم عليهم بالتساوي
+    tail_sec = max(float(a.tail or 0), 2.0 * len(untimed)) if untimed else float(a.tail or 0)
+    if untimed:
+        slot = tail_sec / len(untimed)
+        for k, idx in enumerate(untimed):
+            if page_starts and idx < len(page_starts):
+                page_starts[idx] = t1 + k * slot
+        print('  ذيل %.1f ث موزّع على %d صفحة غير متوقتة' % (tail_sec, len(untimed)), file=sys.stderr)
+    n_tail = int(max(0.0, tail_sec) * a.fps)
     total_pages = len(page_imgs)
-    if not page_starts or len(page_starts) != total_pages:
+    if page_starts:
+        if len(page_starts) < total_pages:
+            print('  تنبيه: الـsync فيه %d صفحة والـPDF %d — كمّلت من الآخر' % (len(page_starts), total_pages), file=sys.stderr)
+            while len(page_starts) < total_pages:
+                page_starts.append(page_starts[-1])
+        elif len(page_starts) > total_pages:
+            print('  تنبيه: الـsync فيه %d صفحة والـPDF %d — قصيت الزيادة' % (len(page_starts), total_pages), file=sys.stderr)
+            page_starts = page_starts[:total_pages]
+    else:
+        print('  تنبيه: مفيش sync — تقسيم متساوي', file=sys.stderr)
         page_starts = [t0 + (i / float(max(1, total_pages))) * (t1 - t0) for i in range(total_pages)]
     if n_intro == 0:
         logo_cycle = logo
     os.makedirs(os.path.join(tmp, 'fr'), exist_ok=True)
-    for i in range(n_intro + n_body):
+    for i in range(n_intro + n_body + n_tail):
         if i < n_intro:
             im = Image.new('RGB', (W, H), (0x14, 0x03, 0x09))
             src = art_frame(i / float(a.fps))
@@ -163,7 +194,8 @@ def main():
             d.rectangle([W // 2 - 26, 52, W // 2 + 26, 64], fill=(0xE6, 0xC5, 0x7E))
             rich(d, (W // 2, 132), it.get('title') or '', fb(34), (0xFB, 0xF1, 0xDF))
             ar(d, (W // 2, 170), secfull, fr(24), (0xD9, 0xBE, 0x9F))
-            ct = t0 + j / float(a.fps)
+            in_tail = j >= n_body
+            ct = (t1 + (j - n_body) / float(a.fps)) if in_tail else (t0 + j / float(a.fps))
             pi = 0
             for _k, _st in enumerate(page_starts):
                 if ct >= _st:
@@ -179,10 +211,11 @@ def main():
             im = Image.alpha_composite(im.convert('RGBA'), ov).convert('RGB')
             d = ImageDraw.Draw(im)
             im.paste(p.resize((pw, ph), Image.LANCZOS), (px, top))
-            prog = j / max(1, n_body)
+            prog = 1.0 if in_tail else j / max(1, n_body)
             d.rectangle([48, H - 96, W - 48, H - 88], fill=(0x3a, 0x1a, 0x24))
             d.rectangle([48, H - 96, 48 + int((W - 96) * prog), H - 88], fill=(0xE6, 0xC5, 0x7E))
-            mm = int(t0 + j / float(a.fps)) // 60; ss = int(t0 + j / float(a.fps)) % 60
+            _ct = ct
+            mm = int(_ct) // 60; ss = int(_ct) % 60
             rich(d, (W // 2, H - 44), 'صفحة %d من %d   ·   %d:%02d' % (pi + 1, total_pages, mm, ss), fr(24), (0xF3, 0xE6, 0xD0))
             lg = art_frame(j / float(a.fps))
             if lg is not None:
@@ -197,8 +230,13 @@ def main():
            '-framerate', str(a.fps), '-i', os.path.join(tmp, 'fr', 'f%05d.jpg'),
            '-ss', str(t0), '-t', str(t1 - t0), '-i', mp3]
     # الصوت يتأخر بمقدار المقدمة: الكلام يبدأ عند اللحظة اللي الصفحة الأولى بتظهر فيها
+    af = []
     if a.intro > 0:
-        cmd += ['-af', 'adelay=%d:all=1' % int(round(a.intro * 1000))]
+        af.append('adelay=%d:all=1' % int(round(a.intro * 1000)))
+    if a.tail and a.tail > 0:
+        af.append('apad=pad_dur=%.2f' % tail_sec)
+    if af:
+        cmd += ['-af', ','.join(af)]
     if a.scale:
         cmd += ['-vf', 'scale=' + a.scale]
     cmd += ['-c:v', 'libx264', '-preset', 'veryfast', '-crf', a.crf, '-pix_fmt', 'yuv420p',
