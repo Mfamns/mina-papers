@@ -164,6 +164,9 @@ def main():
     cmd = ['ffmpeg', '-y', '-v', 'error',
            '-framerate', str(a.fps), '-i', os.path.join(tmp, 'fr', 'f%05d.jpg'),
            '-ss', str(t0), '-t', str(t1 - t0), '-i', mp3]
+    # الصوت يتأخر بمقدار المقدمة: الكلام يبدأ عند اللحظة اللي الصفحة الأولى بتظهر فيها
+    if a.intro > 0:
+        cmd += ['-af', 'adelay=%d:all=1' % int(round(a.intro * 1000))]
     if a.scale:
         cmd += ['-vf', 'scale=' + a.scale]
     cmd += ['-c:v', 'libx264', '-preset', 'veryfast', '-crf', a.crf, '-pix_fmt', 'yuv420p',

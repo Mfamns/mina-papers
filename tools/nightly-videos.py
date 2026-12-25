@@ -63,7 +63,7 @@ def main():
         it['videoExpires'] = (datetime.date.today() + datetime.timedelta(days=RETENTION_DAYS)).isoformat()
         it['videoMB'] = round(mb, 1)
         made.append((it['id'], mb))
-        json.dump(d, open('data.json', 'w', encoding='utf-8'), ensure_ascii=False, indent=2)
+        json.dump(d, open('data.json', 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
 
     # مسح اللي فاتت مدته
     today = datetime.date.today().isoformat()
@@ -77,7 +77,7 @@ def main():
             it.pop('video', None); it.pop('videoExpires', None); it.pop('videoMB', None)
             removed.append(p)
     if not a.dry and (made or removed):
-        json.dump(d, open('data.json', 'w', encoding='utf-8'), ensure_ascii=False, indent=2)
+        json.dump(d, open('data.json', 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
     print('اتعمل: %d · اتمسح: %d' % (len(made), len(removed)))
     for i, mb in made:
         print('  %-26s %.1f ميجا' % (i, mb))
