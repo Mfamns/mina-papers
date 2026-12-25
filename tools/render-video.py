@@ -1,0 +1,112 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""يرندر فيديو عدد من الموقع (PDF + MP3 + sync) بنفس شكل التطبيق.
+
+    python3 tools/render-video.py --issue spiritual-2026-12-26 [--from 0] [--to 300] [--out out.mp4]
+
+مش محتاج أي مفتاح: بيحمّل الملفات من الموقع العام.
+"""
+import argparse, json, os, subprocess, sys, tempfile, urllib.request
+from PIL import Image, ImageDraw, ImageFont
+
+BASE = 'https://mfamns.github.io/mina-papers/'
+W, H = 720, 1280
+INTRO = 7.0          # مقدمة اللوجو المتحرك — الأصل كامل
+FPS = 15
+
+
+def get(url, path):
+    req = urllib.request.Request(url, headers={'User-Agent': 'mina-render'})
+    with urllib.request.urlopen(req, timeout=120) as r, open(path, 'wb') as f:
+        f.write(r.read())
+    return path
+
+
+def grad():
+    im = Image.new('RGB', (W, H)); d = ImageDraw.Draw(im)
+    for y in range(H):
+        t = y / H
+        d.line([(0, y), (W, y)], fill=(int(0x2A + (0x1B - 0x2A) * t), int(0x07 + (0x04 - 0x07) * t), int(0x11 + (0x0B - 0x11) * t)))
+    return im
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument('--issue', required=True)
+    ap.add_argument('--from', dest='t0', type=float, default=0.0)
+    ap.add_argument('--to', dest='t1', type=float, default=0.0)
+    ap.add_argument('--out', default='')
+    ap.add_argument('--fps', type=int, default=FPS)
+    a = ap.parse_args()
+    tmp = tempfile.mkdtemp()
+    data = json.loads(urllib.request.urlopen(BASE + 'data.json', timeout=60).read().decode('utf-8'))
+    it = next((x for x in data['issues'] if x['id'] == a.issue), None)
+    if not it:
+        sys.exit('issue not found: ' + a.issue)
+    pdf = get(BASE + it['pdf'], os.path.join(tmp, 'i.pdf'))
+    mp3 = get(BASE + it['audio'], os.path.join(tmp, 'a.mp3'))
+    art = get(BASE + 'cube-splash.mp4', os.path.join(tmp, 'art.mp4'))
+
+    subprocess.run(['pdftoppm', '-r', '110', '-png', pdf, os.path.join(tmp, 'pg')], check=True)
+    pages = sorted(p for p in os.listdir(tmp) if p.startswith('pg-') and p.endswith('.png'))
+    page_imgs = [Image.open(os.path.join(tmp, p)).convert('RGB') for p in pages]
+
+    subprocess.run(['ffmpeg', '-y', '-v', 'error', '-i', art, '-vf', 'fps=8,scale=240:240', os.path.join(tmp, 'art_%03d.png')], check=True)
+    artf = sorted(f for f in os.listdir(tmp) if f.startswith('art_') and f.endswith('.png'))
+    logo = [Image.open(os.path.join(tmp, f)).convert('RGB').resize((104, 104)) for f in artf]
+
+    dur = float(subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', mp3],
+                               capture_output=True, text=True).stdout.strip() or 0)
+    t0 = max(0.0, a.t0); t1 = a.t1 if a.t1 and a.t1 > t0 else dur
+    t1 = min(t1, dur) if dur else t1
+    fb = lambda s: ImageFont.truetype('fonts/NotoSansArabic-Bold.ttf', s)
+    fr = lambda s: ImageFont.truetype('fonts/NotoSansArabic-Regular.ttf', s)
+    def ar(d, xy, t, f, c):
+        d.text(xy, t, font=f, fill=c, anchor='mm', direction='rtl', language='ar')
+
+    bg = grad()
+    n_intro = int(INTRO * a.fps)
+    n_body = int((t1 - t0) * a.fps)
+    total_pages = len(page_imgs)
+    os.makedirs(os.path.join(tmp, 'fr'), exist_ok=True)
+    for i in range(n_intro + n_body):
+        if i < n_intro:
+            im = Image.new('RGB', (W, H), (0x14, 0x03, 0x09))
+            src = logo[int(i / n_intro * len(logo)) % len(logo)]
+            k = min((W - 60) / src.width, (H - 260) / src.height)
+            c = src.resize((int(src.width * k), int(src.height * k)))
+            im.paste(c, ((W - c.width) // 2, (H - c.height) // 2 - 40))
+            d = ImageDraw.Draw(im)
+            ar(d, (W // 2, H - 150), 'جرايد مينا', fb(46), (0xE6, 0xC5, 0x7E))
+            ar(d, (W // 2, H - 104), it.get('title') or '', fr(26), (0xD9, 0xBE, 0x9F))
+        else:
+            j = i - n_intro
+            im = bg.copy(); d = ImageDraw.Draw(im)
+            d.rectangle([W // 2 - 8, 34, W // 2 + 8, 80], fill=(0xE6, 0xC5, 0x7E))
+            d.rectangle([W // 2 - 26, 52, W // 2 + 26, 64], fill=(0xE6, 0xC5, 0x7E))
+            ar(d, (W // 2, 132), it.get('title') or '', fb(34), (0xFB, 0xF1, 0xDF))
+            ar(d, (W // 2, 170), it.get('label') or '', fr(24), (0xD9, 0xBE, 0x9F))
+            pi = min(total_pages - 1, int(j / max(1, n_body) * total_pages))
+            p = page_imgs[pi]
+            top, bottom = 200, H - 130
+            k = min((W - 48) / p.width, (bottom - top) / p.height)
+            pw, ph = int(p.width * k), int(p.height * k)
+            im.paste(p, ((W - pw) // 2, top))
+            prog = j / max(1, n_body)
+            d.rectangle([48, H - 96, W - 48, H - 88], fill=(0x3a, 0x1a, 0x24))
+            d.rectangle([48, H - 96, 48 + int((W - 96) * prog), H - 88], fill=(0xE6, 0xC5, 0x7E))
+            ar(d, (W // 2, H - 44), 'صفحة %d من %d' % (pi + 1, total_pages), fr(24), (0xF3, 0xE6, 0xD0))
+            im.paste(logo[int(j / a.fps * 8) % len(logo)], (W - 126, 18))
+            d.rectangle([W - 126, 18, W - 22, 122], outline=(0xE6, 0xC5, 0x7E), width=3)
+        im.save(os.path.join(tmp, 'fr', 'f%05d.jpg' % i), quality=88)
+
+    out = a.out or ('video-%s-%d-%d.mp4' % (a.issue, int(t0), int(t1)))
+    subprocess.run(['ffmpeg', '-y', '-v', 'error', '-framerate', str(a.fps), '-i', os.path.join(tmp, 'fr', 'f%05d.jpg'),
+                    '-ss', str(t0), '-t', str(t1 - t0), '-i', mp3,
+                    '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '26', '-pix_fmt', 'yuv420p',
+                    '-c:a', 'aac', '-b:a', '64k', '-shortest', '-movflags', '+faststart', out], check=True)
+    print('OK', out, os.path.getsize(out), 'bytes')
+
+
+if __name__ == '__main__':
+    main()
