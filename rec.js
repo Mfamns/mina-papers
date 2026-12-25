@@ -82,7 +82,7 @@
     var b = document.getElementById('vidStopBig');
     if (!b) {
       b = el('button', 'vidstopbig'); b.id = 'vidStopBig'; b.type = 'button';
-      b.addEventListener('click', function () { stop(); toast('بيوقف التسجيل…'); });
+      b.addEventListener('click', function () { stop(); toast('بيوقف التسجيل — الفيديو بيتجهز في الخلفية'); });
       document.body.appendChild(b);
     }
     b.hidden = false;
@@ -122,8 +122,42 @@
 
   /* ---------- الرسم ---------- */
   var W = 720, H = 1280;
+  var INTRO_MS = 3200;                 /* مقدمة المكعب المتحرك */
+  var introVid = null, introUntil = 0;
+  var logoImg = null;
+  try { logoImg = new Image(); logoImg.src = 'cube-poster.jpg'; } catch (e) { logoImg = null; }
+  function rr(x, y, w, h, r) {
+    cx.beginPath();
+    cx.moveTo(x + r, y);
+    cx.arcTo(x + w, y, x + w, y + h, r);
+    cx.arcTo(x + w, y + h, x, y + h, r);
+    cx.arcTo(x, y + h, x, y, r);
+    cx.arcTo(x, y, x + w, y, r);
+    cx.closePath();
+  }
+  function drawIntro() {
+    cx.fillStyle = '#140309'; cx.fillRect(0, 0, W, H);
+    var vw = introVid.videoWidth || 600, vh = introVid.videoHeight || 600;
+    var k = Math.min((W - 60) / vw, (H - 260) / vh);
+    var w = vw * k, h = vh * k;
+    cx.drawImage(introVid, (W - w) / 2, (H - h) / 2 - 40, w, h);
+    cx.textAlign = 'center'; cx.direction = 'rtl';
+    cx.fillStyle = '#E6C57E'; cx.font = 'bold 46px Cairo, sans-serif';
+    cx.fillText('جرايد مينا', W / 2, H - 150);
+    cx.fillStyle = '#D9BE9F'; cx.font = '26px Cairo, sans-serif';
+    cx.fillText(issueInfo ? (issueInfo.sectionName || '') : '', W / 2, H - 104);
+  }
+  function drawLogo() {
+    if (!logoImg || !logoImg.complete || !logoImg.naturalWidth) return;
+    var lw = 104, lh = 104, lx = W - lw - 22, ly = 18;
+    cx.save(); rr(lx, ly, lw, lh, 20); cx.clip();
+    cx.drawImage(logoImg, lx, ly, lw, lh); cx.restore();
+    cx.strokeStyle = 'rgba(230,197,126,.75)'; cx.lineWidth = 3;
+    rr(lx, ly, lw, lh, 20); cx.stroke();
+  }
   function drawFrame() {
     if (!cx) return;
+    if (introUntil && Date.now() < introUntil && introVid && introVid.readyState >= 2) { drawIntro(); return; }
     var ct = audioEl ? audioEl.currentTime : 0;
     var p = 1;
     if (t1 > t0) p = Math.min(1, Math.max(0, (ct - t0) / (t1 - t0)));
@@ -154,6 +188,7 @@
     cx.fillStyle = '#E6C57E'; cx.fillRect(48, H - 96, (W - 96) * p, 8);
     cx.fillStyle = '#F3E6D0'; cx.font = '26px Cairo, sans-serif'; cx.textAlign = 'center';
     cx.fillText('صفحة ' + ar(curP || 1) + ' من ' + ar(pagesN || 1) + '   ·   ' + tstr(ct), W / 2, H - 44);
+    drawLogo();
   }
   function loop() {
     drawFrame();
@@ -221,8 +256,19 @@
       chunks = [];
       rec.ondataavailable = function (e) { if (e.data && e.data.size) chunks.push(e.data); };
       rec.onstop = function () { finish(mime); };
-      audioEl.currentTime = t0;
-      audioEl.play().catch(function () {});
+      /* مقدمة المكعب المتحرك: التسجيل يبدأ بيها، والصوت يبدأ بعدها */
+      if (!introVid) {
+        introVid = document.createElement('video');
+        introVid.src = 'cube-splash.mp4';
+        introVid.muted = true; introVid.loop = false; introVid.preload = 'auto';
+        introVid.setAttribute('playsinline', ''); introVid.setAttribute('muted', '');
+      }
+      try { introVid.currentTime = 0; var ip = introVid.play(); if (ip && ip.catch) ip.catch(function () {}); } catch (e) {}
+      introUntil = Date.now() + INTRO_MS;
+      setTimeout(function () {
+        if (!started) return;
+        try { audioEl.currentTime = t0; audioEl.play().catch(function () {}); } catch (e) {}
+      }, INTRO_MS);
       started = true; startedAt = Date.now();
       rec.start(1000);
       showStop();
@@ -325,8 +371,9 @@
       created: Date.now(), size: blob.size, mime: blob.type, blob: blob
     };
     dbPut(item).then(function () {
-      toast('الفيديو اتحفظ في «فيديوهات» (' + (blob.size / 1048576).toFixed(1) + ' ميجا)');
-      openLib();
+      toast('الفيديو جاهز في «فيديوهات» (' + (blob.size / 1048576).toFixed(1) + ' ميجا)');
+      var lib = document.getElementById('vidLib');
+      if (lib && !lib.hidden) openLib();          /* لو القسم مفتوح نحدّثه، من غير ما نقفل اللي بيعمله */
     }).catch(function () { toast('مقدرتش أحفظ الفيديو'); });
     try { if (destNode && srcNode) srcNode.disconnect(destNode); } catch (e) {}
     stream = null; rec = null;
@@ -359,6 +406,12 @@
     body.innerHTML = '<p class="vidhint">بيسجّل الصفحات مع الصوت. حدّد الوقت بنفسك — د:ث أو س:د:ث. طول العدد ' + tstr(dur) + '.</p>' +
       '<div class="asrow"><span>من</span><input id="vidFrom" class="tinput" type="text" inputmode="numeric" autocomplete="off" value="' + wstr(ct) + '"></div>' +
       '<div class="asrow"><span>لـ</span><input id="vidTo" class="tinput" type="text" inputmode="numeric" autocomplete="off" value="' + wstr(dur || ct + 60) + '"></div>' +
+      '<div class="asrow"><span>المدة</span><span id="vidChips" style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end">' +
+      '<button type="button" class="tinput" data-min="1" style="width:auto;padding:10px 14px;font-size:16px">1 د</button>' +
+      '<button type="button" class="tinput" data-min="3" style="width:auto;padding:10px 14px;font-size:16px">3 د</button>' +
+      '<button type="button" class="tinput" data-min="5" style="width:auto;padding:10px 14px;font-size:16px">5 د</button>' +
+      '<button type="button" class="tinput" data-min="10" style="width:auto;padding:10px 14px;font-size:16px">10 د</button>' +
+      '</span></div>' +
       '<button class="vidgo" id="vidStart">ابدأ التسجيل</button>' +
       '<p class="vidhint">تقدر توقف التسجيل في أي وقت بالزرار الأحمر الكبير اللي بيظهر تحت. الفيديو بيتحفظ في التطبيق وممكن تشاركه.</p>';
     body.querySelector('#vidStart').addEventListener('click', function () {
@@ -372,6 +425,16 @@
       toast('جاري التسجيل…');
       start({ from: a, to: b2 }).then(function (r) {
         if (r !== true) toast(r === 'nosupport' ? 'المتصفح ده مش بيدعم التسجيل' : 'مقدرتش أبدأ: ' + r);
+      });
+    });
+    Array.prototype.forEach.call(body.querySelectorAll('[data-min]'), function (b3) {
+      b3.addEventListener('click', function () {
+        var mins = parseInt(b3.getAttribute('data-min'), 10) || 1;
+        var a = parseT(body.querySelector('#vidFrom').value);
+        if (a == null) { toast('اكتب وقت البداية الأول'); return; }
+        var to = a + mins * 60;
+        if (dur && to > dur + 0.5) { to = Math.floor(dur); toast('العدد أقصر من كده — أقصى مدة ' + tstr(dur)); }
+        body.querySelector('#vidTo').value = wstr(to);
       });
     });
     s.hidden = false;
