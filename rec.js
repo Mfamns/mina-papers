@@ -131,6 +131,7 @@
   var logoVid = null;                      /* المكعب المتحرك — شعار القناة في الركن */
   var logoImg = null;
   var lastStats = null;
+  var logoFrames = [], logoFps = 8, logoCapTimer = null, contentStart = 0, logoWatch = null;
   try { logoImg = new Image(); logoImg.src = 'cube-poster.jpg'; } catch (e) { logoImg = null; }
   function rr(x, y, w, h, r) {
     cx.beginPath();
@@ -140,6 +141,22 @@
     cx.arcTo(x, y + h, x, y, r);
     cx.arcTo(x, y, x + w, y, r);
     cx.closePath();
+  }
+  function startLogoCapture() {
+    logoFrames = [];
+    if (logoCapTimer) { clearInterval(logoCapTimer); logoCapTimer = null; }
+    logoCapTimer = setInterval(function () {
+      if (!introVid || introVid.readyState < 2 || introVid.paused) return;
+      try {
+        var c = document.createElement('canvas'); c.width = 104; c.height = 104;
+        c.getContext('2d').drawImage(introVid, 0, 0, 104, 104);
+        logoFrames.push(c);
+        if (logoFrames.length > 200) logoFrames.shift();
+      } catch (e) {}
+    }, 1000 / logoFps);
+  }
+  function stopLogoCapture() {
+    if (logoCapTimer) { clearInterval(logoCapTimer); logoCapTimer = null; }
   }
   function drawIntro() {
     cx.fillStyle = '#140309'; cx.fillRect(0, 0, W, H);
@@ -154,11 +171,15 @@
     cx.fillText(issueInfo ? (issueInfo.sectionName || '') : '', W / 2, H - 104);
   }
   function drawLogo() {
+    var lw = 104, lh = 104, lx = W - lw - 22, ly = 18;
     var src = null;
-    if (logoVid && logoVid.readyState >= 2) src = logoVid;
+    /* الأولوية للفريمات اللي اتقفلت من الأصل وهو شغال — مضمونة الحركة على الموبايل */
+    if (logoFrames.length) {
+      var t = Math.max(0, (Date.now() - contentStart) / 1000);
+      src = logoFrames[Math.floor(t * logoFps) % logoFrames.length];
+    } else if (logoVid && logoVid.readyState >= 2) src = logoVid;
     else if (logoImg && logoImg.complete && logoImg.naturalWidth) src = logoImg;
     if (!src) return;
-    var lw = 104, lh = 104, lx = W - lw - 22, ly = 18;
     cx.save(); rr(lx, ly, lw, lh, 20); cx.clip();
     cx.drawImage(src, lx, ly, lw, lh); cx.restore();
     cx.strokeStyle = 'rgba(230,197,126,.75)'; cx.lineWidth = 3;
@@ -271,14 +292,30 @@
         introVid.src = 'cube-splash.mp4';   /* الأصل المعتمد كامل — مفيش قص */
         introVid.muted = true; introVid.loop = true; introVid.preload = 'auto';
         introVid.setAttribute('playsinline', ''); introVid.setAttribute('muted', '');
+        /* لازم يكون في الصفحة، وإلا كروم بيوقف decoding الفيديو المخفي */
+        introVid.style.cssText = 'position:fixed;left:0;bottom:0;width:2px;height:2px;opacity:.01;pointer-events:none;z-index:-1';
+        document.body.appendChild(introVid);
       }
       if (!logoVid) {
         logoVid = document.createElement('video');
         logoVid.src = 'cube-splash.mp4';    /* نفس الأصل المعتمد في الركن، بحجم عرض أصغر */
         logoVid.muted = true; logoVid.loop = true; logoVid.preload = 'auto';
         logoVid.setAttribute('playsinline', ''); logoVid.setAttribute('muted', '');
+        logoVid.style.cssText = 'position:fixed;right:0;bottom:0;width:2px;height:2px;opacity:.01;pointer-events:none;z-index:-1';
+        document.body.appendChild(logoVid);
       }
+      contentStart = Date.now() + INTRO_MS;
+      startLogoCapture();
       try { var lp = logoVid.play(); if (lp && lp.catch) lp.catch(function () {}); } catch (e) {}
+      /* حارس: لو المتصفح وقّف الفيديو، نرجّعه يشتغل */
+      if (logoWatch) clearInterval(logoWatch);
+      logoWatch = setInterval(function () {
+        if (!started) { clearInterval(logoWatch); logoWatch = null; return; }
+        try {
+          if (logoVid && logoVid.paused) { var p2 = logoVid.play(); if (p2 && p2.catch) p2.catch(function () {}); }
+          if (introUntil && Date.now() < introUntil && introVid && introVid.paused) { var p3 = introVid.play(); if (p3 && p3.catch) p3.catch(function () {}); }
+        } catch (e) {}
+      }, 700);
       try { introVid.currentTime = 0; var ip = introVid.play(); if (ip && ip.catch) ip.catch(function () {}); } catch (e) {}
       introUntil = Date.now() + INTRO_MS;
       setTimeout(function () {
@@ -306,6 +343,8 @@
     if (!started || !rec) return false;
     started = false;
     stoppedAt = Date.now();
+    stopLogoCapture();
+    if (logoWatch) { clearInterval(logoWatch); logoWatch = null; }
     try { if (logoVid) logoVid.pause(); } catch (e) {}
     try { if (introVid) introVid.pause(); } catch (e) {}
     try { audioEl.pause(); } catch (e) {}
