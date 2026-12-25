@@ -1,6 +1,6 @@
-const CACHE = 'mina-papers-v461';
+const CACHE = 'mina-papers-v462';
 const FEED_CACHE = 'mina-feed-v1';
-const SHELL = ['./', './index.html', './styles.css?v=173', './app.js?v=461', './sync.js?v=173', './manifest.webmanifest?v=173',
+const SHELL = ['./', './index.html', './styles.css?v=173', './app.js?v=462', './sync.js?v=173', './manifest.webmanifest?v=173',
   './pdf.min.js?v=173', './pdf.worker.min.js?v=173',
   './icon-192.png', './mark-96.png', './mark-512.png', './icon-512.png', './favicon.svg', './apple-touch-icon.png',
   './logo-daily.png', './logo-church.png', './logo-science.png', './logo-economy.png', './logo-spiritual.png', './logo-hymn.png'];
@@ -8,7 +8,8 @@ const SHELL = ['./', './index.html', './styles.css?v=173', './app.js?v=461', './
 self.addEventListener('install', (e) => {
   /* تحديث تلقائي: النسخة الجديدة بتاخد مكان القديمة على طول من غير ما نستنى دوسة من مينا */
   self.skipWaiting();
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)));
+  /* كل ملف لوحده: لو واحد فشل التحديث بيكمل — النسخة القديمة ما تفضلش متثبتة */
+  e.waitUntil(caches.open(CACHE).then((c) => Promise.all(SHELL.map((u) => c.add(u).catch(() => null)))));
 });
 
 self.addEventListener('activate', (e) => {
