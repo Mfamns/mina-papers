@@ -113,27 +113,15 @@ def main():
                     problems.append('layout-gate: ' + line.strip()[2:])
 
     if a.watermark:
-        if not a.pdf:
-            problems.append('--watermark needs --pdf')
-        else:
-            try:
-                import pymupdf
-            except ImportError:
-                problems.append('--watermark needs pymupdf in this python')
-                pymupdf = None
-            if pymupdf:
-                doc = pymupdf.open(a.pdf)
-                bare = []
-                for i, pg in enumerate(doc):
-                    big = [(im[2], im[3]) for im in pg.get_images(full=True)
-                           if im[2] >= a.wm_min and im[3] >= a.wm_min]
-                    if not big:
-                        bare.append(i + 1)
-                notes.append('watermark (%dx%d or larger) on %d/%d pages'
-                             % (a.wm_min, a.wm_min, len(doc) - len(bare), len(doc)))
-                if bare:
-                    problems.append('no watermark image on page(s): '
-                                    + ', '.join(str(b) for b in bare))
+        # the watermark is CSS/vector art, so it is checked by rendering the page twice
+        # (with and without the watermark layer) and diffing the central band
+        wm_tool = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'wm-audit.py')
+        r = subprocess.run(['python3', wm_tool, a.html], capture_output=True, text=True)
+        out = (r.stdout or '') + (r.stderr or '')
+        for line in out.strip().splitlines()[:2]:
+            notes.append(line.strip())
+        if r.returncode != 0:
+            problems.append('watermark missing on at least one page (see delta above)')
 
     audio_dur = None
     if a.audio:
