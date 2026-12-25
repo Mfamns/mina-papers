@@ -31,7 +31,10 @@ def html_text(path):
 
 
 def tashkeel(html):
-    words = [w for w in re.split(r'\s+', html) if AR.search(w)]
+    # count real Arabic words: skip printed URLs and single-letter markers (م/ص)
+    words = [w for w in re.split(r'\s+', html)
+             if AR.search(w) and '://' not in w
+             and len(re.sub(r'[^\u0621-\u064A]', '', w)) > 1]
     marked = [w for w in words if HAR.search(w)]
     pct = 100.0 * len(marked) / len(words) if words else 0.0
     return len(words), len(marked), pct
