@@ -168,3 +168,8 @@ body.th-paper .aiview .aicard{
 }
 body.th-paper .tlview [style*="background"],
 body.th-paper .vgview [style*="background"]{box-shadow:none !important}
+body.th-paper .tlview [class*="chip"],
+body.th-paper .vgview [class*="chip"]{
+  background:#FBF6EA !important; color:#221C12 !important;
+  border:1px solid rgba(34,28,18,.28) !important;
+}
