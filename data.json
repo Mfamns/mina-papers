@@ -3,8 +3,8 @@
   "name": "جرايد مينا",
   "tagline": "كل أعدادك اليومية في مكان واحد"
  },
- "updated": "2026-12-25T21:27:04",
- "updatedLabel": "الجمعة ٢٥ ديسمبر ٢٠٢٦ · ٩:٢٧ م",
+ "updated": "2026-12-25T21:36:14",
+ "updatedLabel": "الجمعة ٢٥ ديسمبر ٢٠٢٦ · ٩:٣٦ م",
  "sections": [
   {
    "id": "daily",
@@ -3065,12 +3065,9 @@
    "title": "العدد التاسع عشر",
    "pdf": "daily-2026-12-25.pdf",
    "pages": 10,
-   "audio": "daily-2026-12-25.mp3",
-   "sync": "daily-2026-12-25",
-   "updated": "2026-12-25",
-   "video": "videos/daily-2026-12-25.mp4",
-   "videoExpires": "2026-12-28",
-   "videoMB": 15.4
+   "audio": "",
+   "sync": "",
+   "updated": "2026-12-25"
   },
   {
    "id": "science-2026-12-25",
