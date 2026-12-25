@@ -3,8 +3,8 @@
   "name": "جرايد مينا",
   "tagline": "كل أعدادك اليومية في مكان واحد"
  },
- "updated": "2026-12-25T18:36:00",
- "updatedLabel": "٢٥ ديسمبر ٢٠٢٦ · ٦:٣٦ م",
+ "updated": "2026-12-25T18:45:00",
+ "updatedLabel": "٢٥ ديسمبر ٢٠٢٦ · ٦:٤٥ م",
  "sections": [
   {
    "id": "daily",
@@ -1876,10 +1876,13 @@
    "pdf": "spiritual-2026-12-14-v5.pdf",
    "pages": 20,
    "text": "text/spiritual-2026-12-14.html",
-   "sync": "spiritual-2026-12-14-v3",
+   "sync": "spiritual-2026-12-14-v6",
    "audio": "spiritual-2026-12-14-v5.mp3",
    "tiktok": "https://www.tiktok.com/@mannofarag/video/7717979387747978517",
-   "updated": "2026-12-18"
+   "updated": "2026-12-25",
+   "untimedPages": [
+    20
+   ]
   },
   {
    "id": "science-2026-12-14",
