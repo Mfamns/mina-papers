@@ -41,6 +41,7 @@ def main():
     ap.add_argument('--abr', default='64k')
     ap.add_argument('--intro', type=float, default=7.0, help='طول المقدمة بالثواني (0 = بدون مقدمة)')
     ap.add_argument('--scale', default='')   # مثال 540:960 — بيصغّر الفريم النهائي بس
+    ap.add_argument('--sync', default='', help='اسم ملف التزامن بدل اللي في data.json')
     a = ap.parse_args()
     tmp = tempfile.mkdtemp()
     data = json.loads(urllib.request.urlopen(BASE + 'data.json', timeout=60).read().decode('utf-8'))
@@ -52,6 +53,8 @@ def main():
     art = get(BASE + 'cube-splash.mp4', os.path.join(tmp, 'art.mp4'))
     # توقيت قلبة كل صفحة من ملف التزامن — نفس اللي التطبيق بيعمله (مش تقسيم متساوي)
     page_starts = None
+    if a.sync:
+        it['sync'] = a.sync
     if it.get('sync'):
         try:
             sy = json.loads(get(BASE + it['sync'] + '.json', os.path.join(tmp, 'sync.json')).read().decode('utf-8') if False else urllib.request.urlopen(BASE + 'sync/' + it['sync'] + '.json', timeout=60).read().decode('utf-8'))
@@ -62,7 +65,16 @@ def main():
             if st and all(v is not None for v in st):
                 page_starts = st
         except Exception:
-            page_starts = None
+            try:   # لو الملف لسه مش مرفوع، نقراه من الريبو المحلي
+                sy = json.load(open('sync/%s.json' % it['sync'], encoding='utf-8'))
+                st = []
+                for pg in sy.get('pages', []):
+                    ts = [w['t0'] for b in pg.get('blocks', []) for w in b.get('words', [])]
+                    st.append(min(ts) if ts else None)
+                if st and all(v is not None for v in st):
+                    page_starts = st
+            except Exception:
+                page_starts = None
 
     subprocess.run(['pdftoppm', '-r', '110', '-png', pdf, os.path.join(tmp, 'pg')], check=True)
     pages = sorted(p for p in os.listdir(tmp) if p.startswith('pg-') and p.endswith('.png'))
