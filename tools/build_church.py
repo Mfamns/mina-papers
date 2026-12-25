@@ -187,7 +187,8 @@ def main():
         srows.append('<div class="srow"><span class="n">%s</span><div class="t"><b>%s</b><br>'
                      'الْمَصْدَر: %s · التَّارِيخ: %s · النَّوْع: %s<br>'
                      '<a class="lnk" href="%s">%s</a></div></div>'
-                     % (ar(k + 1), esc(it['title']), esc(it['source']), esc(it['src_date']),
+                     % (ar(k + 1), esc(vocal.vocalise(it['title'])), esc(vocal.vocalise(it['source'])),
+                        esc(vocal.vocalise(it['src_date'])),
                         esc(kind), esc(it['link']),
                         esc(it.get('link_label') or (re.match(r'https?://([^/]+)/', it['link'] or '').group(1) + ' — رابط الخبر'))))
     # diocese rows: entity -> headline (first item for that entity)
@@ -221,8 +222,9 @@ def main():
             d_ar = ar(e['date'])
         dio.append([nm, [e['title']], ['صحافة قبطية'], [d_ar]])
     drow = ''.join('<tr><td>%s</td><td>%s</td><td>%s</td></tr>'
-                   % (esc(e), '<br>'.join(esc(x) for x in t),
-                      '<br>'.join('%s — %s' % (esc(a), esc(b)) for a, b in zip(src, dt)))
+                   % (esc(vocal.vocalise(e)), '<br>'.join(esc(vocal.vocalise(x)) for x in t),
+                      '<br>'.join('%s — %s' % (esc(vocal.vocalise(a)), esc(vocal.vocalise(b)))
+                                  for a, b in zip(src, dt)))
                    for e, t, src, dt in dio)
     # page 3: the diocese table on its own (like issue 14 page 5)
     tabpage = ('<div class="srcpage">'
