@@ -18,6 +18,36 @@ MONTHS = {'01': 'يناير', '02': 'فبراير', '03': 'مارس', '04': 'أ�
           '07': 'يوليو', '08': 'أغسطس', '09': 'سبتمبر', '10': 'أكتوبر', '11': 'نوفمبر', '12': 'ديسمبر'}
 
 
+
+NAME_FIX = {"الأنبا": "الْأَنْبَا", "باخوميوس": "بَاخُومِيُوس", "بلامون": "بِلَامُون",
+            "إسنا": "إِسْنَا", "المطرزي": "الْمُطَرِّزِي", "الفيومي": "الْفَيُّومِي",
+            "ابن منظور": "ابْن مَنْظُور", "المغرب في ترتيب المعرب": "الْمَغْرِب فِي تَرْتِيب الْمُعْرِب",
+            "المصباح المنير": "الْمِصْبَاح الْمُنِير", "لسان العرب": "لِسَان الْعَرَب",
+            "المعجم العربي الجامع": "الْمُعْجَم الْعَرَبِيّ الْجَامِع", "رابط الخبر": "رَابِط الْخَبَر", "الخبر": "الْخَبَر", "خبر": "خَبَر", "العدد": "الْعَدَد", "ديسمبر": "دِيسَمْبِر", "الله": "اللَّه", "الثقافية": "الثَّقَافِيَّة", "مينا": "مِينَا", "اليومية": "الْيَوْمِيَّة", "في": "فِي", "يتحننوا": "يَتَحَنَّنُوا", "ديورة": "دُيُورَة", "الواو": "الْوَاو", "وهاواي": "وَهَاوَاي"}
+
+URL_RE = re.compile(r'https?://[^\s"<]+')
+HAR = re.compile('[\u064B-\u0652\u0670]')
+
+
+def fix_names(html):
+    for bare, voc in sorted(NAME_FIX.items(), key=lambda kv: -len(kv[0])):
+        html = re.sub(r'(?<![\u0621-\u064A])' + re.escape(bare) + r'(?![\u0621-\u064A])', voc, html)
+    return html
+
+
+def clean_urls(html):
+    """Links must stay byte-identical to the source: harakat inside a URL break it."""
+    html = URL_RE.sub(lambda m: HAR.sub('', m.group(0)), html)
+    html = re.sub(r'href="([^"]+)"', lambda m: 'href="%s"' % HAR.sub('', m.group(1)), html)
+    return html
+
+def _short(s, n=95):
+    """Cut a listing line on a word boundary — never mid-word."""
+    if len(s) <= n:
+        return s
+    cut = s[:n].rsplit(' ', 1)[0]
+    return cut + ' …'
+
 def ar_num(s):
     return str(s).translate(AR_DIGITS)
 
@@ -241,7 +271,7 @@ def main():
         for it in its:
             srows.append('<div style="font-size:13.5pt;line-height:2;margin-bottom:4.5mm">'
                          '• %s <span style="color:#1565c0;direction:ltr;display:inline-block">%s</span></div>'
-                         % (esc(ar_num(vocal.vocalise(it['title']))[:95], ), esc(it['url'])))
+                         % (esc(_short(ar_num(vocal.vocalise(it['title'])))), esc(it['url'])))
         srows.append('</div>')
     srcpage = ('<h2 class="sec">صَفْحَة الْمَصَادِر</h2>'
                '<p class="src" style="font-size:15pt;line-height:2.1">'
@@ -258,7 +288,7 @@ def main():
             '<div id="pagemap" style="display:none"></div>'
             '<div id="flow">' + ''.join(blocks) + '</div>'
             '<script>' + JS.replace('__ISSUE_NO__', json.dumps(ar_num(d.get('issue_no', 16)), ensure_ascii=False)) + '</script></body></html>')
-    open(HTML, 'w', encoding='utf-8').write(html)
+    open(HTML, 'w', encoding='utf-8').write(clean_urls(fix_names(html)))
 
     cmd = ['google-chrome', '--headless=new', '--no-sandbox', '--disable-gpu',
            '--no-pdf-header-footer', '--font-render-hinting=none',
