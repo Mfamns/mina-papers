@@ -6,7 +6,7 @@
 
 مش محتاج أي مفتاح: بيحمّل الملفات من الموقع العام.
 """
-import argparse, json, os, subprocess, sys, tempfile, urllib.request
+import argparse, json, os, re, subprocess, sys, tempfile, urllib.request
 from PIL import Image, ImageDraw, ImageFont
 
 BASE = 'https://mfamns.github.io/mina-papers/'
@@ -74,6 +74,44 @@ def main():
     def ar(d, xy, t, f, c):
         d.text(xy, t, font=f, fill=c, anchor='mm', direction='rtl', language='ar')
 
+    AR_DIG = str.maketrans('0123456789', '٠١٢٣٤٥٦٧٨٩')
+
+    def adig(s):
+        return s.translate(AR_DIG)
+
+    def rich(d, xy, text, f, c, gap=14):
+        """نص فيه فاصل · أو — : الفاصل بيتـرسم بشكل حقيقي (الخط العربي مفيهوش الرمز)"""
+        cx, cy = xy
+        text = adig(text)
+        toks = re.split(r'\s*([·—])\s*', text)
+        if len(toks) == 1:
+            ar(d, (cx, cy), text, f, c)
+            return
+        widths = []
+        for t in toks:
+            if t == '·':
+                widths.append(5)
+            elif t == '—':
+                widths.append(26)
+            else:
+                widths.append(f.getlength(t, direction='rtl', language='ar'))
+        total = sum(widths) + gap * (len(toks) - 1)
+        x = cx + total / 2.0
+        for t, w in zip(toks, widths):
+            if t == '·':
+                mx = x - w / 2.0
+                d.ellipse([mx - 3, cy - 3, mx + 3, cy + 3], fill=c)
+            elif t == '—':
+                mx = x - w / 2.0
+                d.rectangle([mx - w / 2, cy - 2, mx + w / 2, cy + 2], fill=c)
+            else:
+                d.text((x, cy), t, font=f, fill=c, anchor='rm', direction='rtl', language='ar')
+            x -= w + gap
+
+    _sec = next((x for x in data.get('sections', []) if x.get('id') == it.get('section')), {})
+    secname = _sec.get('videoName') or _sec.get('name', '')
+    secfull = _sec.get('name', '')
+
     bg = grad()
     n_intro = int(max(0.0, a.intro) * a.fps)
     n_body = int((t1 - t0) * a.fps)
@@ -90,29 +128,36 @@ def main():
             im.paste(c, ((W - c.width) // 2, (H - c.height) // 2 - 40))
             d = ImageDraw.Draw(im)
             ar(d, (W // 2, H - 150), 'جرايد مينا', fb(46), (0xE6, 0xC5, 0x7E))
-            _sec = next((x for x in data.get('sections', []) if x.get('id') == it.get('section')), {})
-            secname = _sec.get('videoName') or _sec.get('name', '')
             ar(d, (W // 2, H - 104), secname, fr(26), (0xD9, 0xBE, 0x9F))
         else:
             j = i - n_intro
             im = bg.copy(); d = ImageDraw.Draw(im)
             d.rectangle([W // 2 - 8, 34, W // 2 + 8, 80], fill=(0xE6, 0xC5, 0x7E))
             d.rectangle([W // 2 - 26, 52, W // 2 + 26, 64], fill=(0xE6, 0xC5, 0x7E))
-            ar(d, (W // 2, 132), it.get('title') or '', fb(34), (0xFB, 0xF1, 0xDF))
-            ar(d, (W // 2, 170), it.get('label') or '', fr(24), (0xD9, 0xBE, 0x9F))
+            rich(d, (W // 2, 132), it.get('title') or '', fb(34), (0xFB, 0xF1, 0xDF))
+            ar(d, (W // 2, 170), secfull, fr(24), (0xD9, 0xBE, 0x9F))
             pi = min(total_pages - 1, int(j / max(1, n_body) * total_pages))
             p = page_imgs[pi]
             top, bottom = 200, H - 130
             k = min((W - 48) / p.width, (bottom - top) / p.height)
             pw, ph = int(p.width * k), int(p.height * k)
-            im.paste(p, ((W - pw) // 2, top))
+            px = (W - pw) // 2
+            ov = Image.new('RGBA', (W, H), (0, 0, 0, 0))
+            ImageDraw.Draw(ov).rectangle([px + 6, top + 6, px + pw + 6, top + ph + 6], fill=(0, 0, 0, 64))
+            im = Image.alpha_composite(im.convert('RGBA'), ov).convert('RGB')
+            d = ImageDraw.Draw(im)
+            im.paste(p.resize((pw, ph), Image.LANCZOS), (px, top))
             prog = j / max(1, n_body)
             d.rectangle([48, H - 96, W - 48, H - 88], fill=(0x3a, 0x1a, 0x24))
             d.rectangle([48, H - 96, 48 + int((W - 96) * prog), H - 88], fill=(0xE6, 0xC5, 0x7E))
             mm = int(t0 + j / float(a.fps)) // 60; ss = int(t0 + j / float(a.fps)) % 60
-            ar(d, (W // 2, H - 44), 'صفحة %d من %d   ·   %d:%02d' % (pi + 1, total_pages, mm, ss), fr(24), (0xF3, 0xE6, 0xD0))
-            im.paste(art_frame(j / float(a.fps)), (W - 126, 18))
-            d.rectangle([W - 126, 18, W - 22, 122], outline=(0xE6, 0xC5, 0x7E), width=3)
+            rich(d, (W // 2, H - 44), 'صفحة %d من %d   ·   %d:%02d' % (pi + 1, total_pages, mm, ss), fr(24), (0xF3, 0xE6, 0xD0))
+            lg = art_frame(j / float(a.fps))
+            if lg is not None:
+                mask = Image.new('L', (104, 104), 0)
+                ImageDraw.Draw(mask).rounded_rectangle([0, 0, 103, 103], radius=20, fill=255)
+                im.paste(lg, (W - 126, 18), mask)
+                d.rounded_rectangle([W - 126, 18, W - 22, 122], radius=20, outline=(0xE6, 0xC5, 0x7E), width=3)
         im.save(os.path.join(tmp, 'fr', 'f%05d.jpg' % i), quality=88)
 
     out = a.out or ('video-%s-%d-%d.mp4' % (a.issue, int(t0), int(t1)))

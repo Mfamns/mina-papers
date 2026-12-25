@@ -144,7 +144,10 @@
    "pdf": "economy-2026-12-25.pdf",
    "pages": 4,
    "audio": "economy-2026-12-25.mp3",
-   "sync": "economy-2026-12-25"
+   "sync": "economy-2026-12-25",
+   "video": "videos/economy-2026-12-25.mp4",
+   "videoExpires": "2026-12-28",
+   "videoMB": 9.0
   },
   {
    "id": "spiritual-2026-12-25",
@@ -716,7 +719,10 @@
    "untimedPages": [
     7
    ],
-   "updated": "2026-12-24"
+   "updated": "2026-12-24",
+   "video": "videos/hymn-2026-12-25.mp4",
+   "videoExpires": "2026-12-28",
+   "videoMB": 8.9
   },
   {
    "id": "hymn-2026-12-24",
@@ -3034,7 +3040,10 @@
    "pages": 4,
    "audio": "church-2026-12-25.mp3",
    "sync": "church-2026-12-25",
-   "updated": "2026-12-25"
+   "updated": "2026-12-25",
+   "video": "videos/church-2026-12-25.mp4",
+   "videoExpires": "2026-12-28",
+   "videoMB": 3.9
   },
   {
    "id": "culture-2026-12-24",
@@ -3070,7 +3079,10 @@
    "pages": 12,
    "audio": "science-2026-12-25.mp3",
    "sync": "science-2026-12-25",
-   "updated": "2026-12-25"
+   "updated": "2026-12-25",
+   "video": "videos/science-2026-12-25.mp4",
+   "videoExpires": "2026-12-28",
+   "videoMB": 9.2
   },
   {
    "id": "jobs-2026-12-25",
@@ -3082,7 +3094,10 @@
    "pages": 1,
    "audio": "jobs-2026-12-25.mp3",
    "sync": "jobs-2026-12-25",
-   "updated": "2026-12-25"
+   "updated": "2026-12-25",
+   "video": "videos/jobs-2026-12-25.mp4",
+   "videoExpires": "2026-12-28",
+   "videoMB": 0.7
   },
   {
    "id": "culture-2026-12-25",
@@ -3094,7 +3109,10 @@
    "pages": 3,
    "audio": "culture-2026-12-25.mp3",
    "sync": "culture-2026-12-25",
-   "updated": "2026-12-25"
+   "updated": "2026-12-25",
+   "video": "videos/culture-2026-12-25.mp4",
+   "videoExpires": "2026-12-28",
+   "videoMB": 3.5
   }
  ],
  "tiktok": [
