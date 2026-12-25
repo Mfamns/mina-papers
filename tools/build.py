@@ -5,6 +5,16 @@ import json, os, re, subprocess, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import vocal
 
+
+
+NAME_FIX = {"أخبار": "أَخْبَار", "مينا": "مِينَا", "اليومية": "الْيَوْمِيَّة", "العدد": "الْعَدَد", "اليوم السابع": "الْيَوْم السَّابِع", "الشروق": "الشُّرُوق", "مصراوي": "مِصْرَاوِي", "بوابة الأهرام": "بَوَّابَة الْأَهْرَام", "الأهرام": "الْأَهْرَام", "إيجي إن": "إِيجِي إِنْ", "إيجي": "إِيجِي", "إن": "إِنْ", "مصدر": "مَصْدَر", "رابط الخبر": "رَابِط الْخَبَر", "الاستيكة": "الْإِسْتِيكَة", "ديسمبر": "دِيسَمْبِر", "نوفمبر": "نُوفَمْبِر", "يناير": "يَنَايِر", "أكتوبر": "أَكْتُوبَر", "سبتمبر": "سِبْتِمْبِر", "أغسطس": "أَغُسْطُس", "يوليو": "يُولْيُو", "يونيو": "يُونْيُو", "مايو": "مَايُو", "مارس": "مَارِس", "أبريل": "أَبْرِيل", "فبراير": "فِبْرَايِر"}
+
+
+def fix_names(html):
+    for bare, voc in sorted(NAME_FIX.items(), key=lambda kv: -len(kv[0])):
+        html = re.sub(r'(?<![\u0621-\u064A])' + re.escape(bare) + r'(?![\u0621-\u064A])', voc, html)
+    return html
+
 BASE = '/workspace/papers-23'
 DATE = os.environ.get('DAILY_DATE','2026-12-23')
 ISSUE = os.path.join(BASE, f'daily-issue-{DATE}.json')
@@ -79,8 +89,8 @@ h2.sec { break-after:avoid; page-break-after:avoid; font-family:'Noto Sans Arabi
 .item h3 { font-family:'Noto Sans Arabic',sans-serif; font-weight:800; font-size:11.8pt; color:#8a1c1c;
            margin:0 0 1mm; line-height:1.55; }
 .item.lead h3 { font-size:20.5pt; line-height:1.55; text-align:center; margin-bottom:2.5mm; }
-.item.lead p { font-size:13.6pt; line-height:2.02; }
-.item p { font-size:10.2pt; line-height:1.6; text-align:justify; margin:0 0 1mm; }
+.item.lead p { font-size:13.6pt; line-height:1.94; }
+.item p { font-size:10.2pt; line-height:1.57; text-align:justify; margin:0 0 1mm; }
 .item .src { font-size:9.5pt; color:#666; }
 .item .lnk { font-size:9.5pt; color:#1565c0; }
 .foot { position:absolute; bottom:7mm; left:15mm; right:15mm; display:flex; justify-content:space-between;
@@ -299,8 +309,8 @@ def main():
             rows.append('<h2 class="sec" style="font-size:13.5pt;margin:3mm 0 1.8mm">%s</h2>'
                         % esc(V(g['name'])))
             for it in g.get('items', []):
-                rows.append('<div style="margin-bottom:4.4mm">'
-                            '<div style="font-size:13.2pt;line-height:1.68">'
+                rows.append('<div style="margin-bottom:6mm">'
+                            '<div style="font-size:14.2pt;line-height:1.85">'
                             '<span style="color:#8a1c1c;font-weight:700">%s</span> · %s</div>'
                             '<div style="font-size:8.4pt;line-height:1.35;direction:ltr;text-align:right;color:#1565c0;margin-top:1mm">%s</div>'
                             '</div>'
@@ -319,7 +329,7 @@ def main():
             '<div id="pagemap" style="display:none"></div>'
             '<div id="flow">' + ''.join(blocks) + '</div>'
             '<script>' + JS.replace('__ISSUE_NO__', str(d.get('issue_no', 17))) + '</script></body></html>')
-    open(HTML, 'w', encoding='utf-8').write(html)
+    open(HTML, 'w', encoding='utf-8').write(fix_names(html))
 
     cmd = ['google-chrome', '--headless=new', '--no-sandbox', '--disable-gpu',
            '--no-pdf-header-footer', '--font-render-hinting=none',
