@@ -23,6 +23,9 @@ def V(s):
     s = str(s).replace('—', '، ').replace('–', '، ')
     out = vocal.vocalise(s)
     out = re.sub(r'[\x00-\x08\x0b\x0c\x0e-\x1f]', '', out)
+    # mishkal inserts a space after ':' — inside a time it splits the digits into two
+    # runs and bidi then prints 11:27 as 27:11, so glue the digits back to the colon
+    out = re.sub(r'([\u0660-\u0669]):\s+([\u0660-\u0669])', r'\1:\2', out)
     return re.sub(r'\s+', ' ', out).strip()
 
 
@@ -66,7 +69,7 @@ body { margin:0; direction: rtl; font-family: 'Amiri', 'Noto Naskh Arabic', seri
 .toc { border:1.2px solid #8a1c1c; padding:2.5mm 3mm; margin:4mm 0 4mm; }
 .toc h4 { font-family:'Noto Sans Arabic',sans-serif; font-weight:800; font-size:12pt; color:#8a1c1c;
           margin:0 0 1.5mm; text-align:left; }
-.toc .row { display:flex; justify-content:space-between; font-size:10.5pt; line-height:1.6; color:#111; }
+.toc .row { display:flex; justify-content:space-between; font-size:10.5pt; line-height:1.45; color:#111; }
 .toc .row .pg { min-width:38pt; text-align:left; }
 .toc .row .nm { font-weight:700; }
 .toc .lead { font-size:10.5pt; line-height:1.7; margin-bottom:1.5mm; }
@@ -296,10 +299,10 @@ def main():
             rows.append('<h2 class="sec" style="font-size:13.5pt;margin:3mm 0 1.8mm">%s</h2>'
                         % esc(V(g['name'])))
             for it in g.get('items', []):
-                rows.append('<div style="margin-bottom:1.4mm">'
-                            '<div style="font-size:11.1pt;line-height:1.5">'
+                rows.append('<div style="margin-bottom:4.4mm">'
+                            '<div style="font-size:13.2pt;line-height:1.68">'
                             '<span style="color:#8a1c1c;font-weight:700">%s</span> · %s</div>'
-                            '<div style="font-size:7.8pt;line-height:1.35;direction:ltr;text-align:right;color:#1565c0;margin-top:0.6mm">%s</div>'
+                            '<div style="font-size:8.4pt;line-height:1.35;direction:ltr;text-align:right;color:#1565c0;margin-top:1mm">%s</div>'
                             '</div>'
                             % (esc(it.get('time', '')), esc(V(it['t'])),
                                esc(it.get('url', ''))))

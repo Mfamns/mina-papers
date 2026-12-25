@@ -9,6 +9,7 @@ BASE = '/workspace/papers-23'
 DATE = os.environ.get('JOBS_DATE', '2026-12-23')
 DATE_LABEL = os.environ.get('JOBS_LABEL', 'الْخَمِيس ٢٤ دِيسَمْبِر ٢٠٢٦')
 ISSUE_NO = os.environ.get('JOBS_NO', '١٤')
+ONEPAGE = os.environ.get('JOBS_ONE_PAGE', '') == '1'
 MAT = os.environ.get('JOBS_MAT', os.path.join(BASE, 'raw', 'jobs_2026-12-22-f3cf69c6.json'))
 HTML = os.path.join(BASE, f'jobs-{DATE}.html')
 PDF = os.path.join(BASE, f'jobs-{DATE}.pdf')
@@ -120,12 +121,13 @@ FIXES = [('سَيَرْفُسُ', 'سِيرْفِس'), ('سَيَرْفُس', '�
          ('آلاَف', 'آلَاف'), ('اِثْنَا عَشَّر', 'اِثْنَا عَشَر'), ('سنوَات', 'سَنَوَات')]
 
 
-BASE_FIX = {'جنيه': 'جِنِيه', 'جنيّه': 'جِنِيه', 'جنية': 'جِنِيه', 'عشّر': 'عَشَر', 'عشر': 'عَشَر'}
+BASE_FIX = {'يناير': 'يَنَايِر', 'ألفين': 'أَلْفَيْن', 'ألفان': 'أَلْفَيْن', 'خمس': 'خَمْس', 'أربعمئة': 'أَرْبَعمِئَة', 'جنيه': 'جِنِيه', 'جنيّه': 'جِنِيه', 'جنية': 'جِنِيه', 'عشّر': 'عَشَر', 'عشر': 'عَشَر'}
 
 
 def _fix_words(t):
     for a, b in FIXES:
         t = t.replace(a, b)
+    t = re.sub(r'([^\s(])\(', r'\1 (', t)
     out = []
     for w in t.split(' '):
         base = re.sub(r'[\u064B-\u0652\u0670]', '', w)
@@ -170,7 +172,7 @@ def build_html(sections, jobs):
     for si, (name, group) in enumerate(sections):
         if not group:
             continue
-        attr = ' data-newpage="1"' if si > 0 else ''
+        attr = ' data-newpage="1"' if (si > 0 and len(group) and not ONEPAGE) else ''
         blocks.append('<div%s><h2 class="sec">%s</h2></div>' % (attr, esc(clean(name))))
         for j in group:
             sal = (j.get('salary') or '').strip()
@@ -219,7 +221,9 @@ def main():
     if not acc or not other:
         acc = [j for j in jobs if 'القاهرة' in j['location']]
         other = [j for j in jobs if 'البحر الأحمر' in j['location']]
-    sections = [('مُحَاسَبَة وَمَالِيَّة وَتَدْقِيق', acc), ('وَظَائِف الْغَرْدَقَة وَالْبَحْر الْأَحْمَر', other)]
+    remote = [j for j in jobs if j not in acc and j not in other]
+    sections = [('مُحَاسَبَة وَمَالِيَّة وَتَدْقِيق', acc), ('وَظَائِف الْغَرْدَقَة وَالْبَحْر الْأَحْمَر', other),
+                ('وَظَائِف عَنْ بُعْد', remote)]
 
     def clean(t):
         return _fix_words(_no_final_haraka(vocal.vocalise(nums.to_words_text(_clean_dash(t)))))
