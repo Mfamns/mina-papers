@@ -19,7 +19,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css?v451">
-<link rel="stylesheet" href="paper-theme.css?v465">
+<link rel="stylesheet" href="paper-theme.css?v466">
 </head>
 <body>
 <style>
@@ -32,8 +32,8 @@
 </style>
 <div id="mfSplash" role="img" aria-label="جرايد مينا">
   <div class="sp-wrap">
-    <img src="mf-splash-poster.jpg" alt="جرايد مينا">
-    <video src="mf-logo-splash.mp4" poster="mf-splash-poster.jpg" muted playsinline autoplay preload="auto" aria-hidden="true"></video>
+    <img src="cube-poster.jpg" alt="جرايد مينا">
+    <video src="cube-splash.mp4" poster="cube-poster.jpg" muted playsinline autoplay preload="auto" aria-hidden="true"></video>
   </div>
 </div>
 <script>
@@ -55,13 +55,20 @@
     if(pr && pr.catch) pr.catch(function(){ setTimeout(hide, 1200); });
   }
   setTimeout(hide, 10500);
+  var hc=document.getElementById('hdrCube');
+  if(hc){
+    document.addEventListener('visibilitychange', function(){
+      if(document.hidden){ try{hc.pause();}catch(e){} } else { var q=hc.play(); if(q&&q.catch) q.catch(function(){}); }
+    });
+    var hp=hc.play(); if(hp&&hp.catch) hp.catch(function(){});
+  }
 })();
 </script>
 
 <script>try{var __t=(localStorage.getItem('mina-theme')||'church');if(__t==='paper'){document.body.classList.add('th-paper');}else if(__t!=='classic'){document.body.classList.add('th-church');}}catch(e){document.body.classList.add('th-church');}</script>
 <header class="top">
   <div class="brand">
-    <span class="markwrap"><span class="mark3d"><img class="mark mk-face" src="mf_head_128.png" srcset="mf_head_64.png 64w, mf_head_128.png 128w, mf_head_256.png 256w" sizes="40px" alt="" width="40" height="40" style="width:40px;height:40px;object-fit:contain"><span class="mark mk-face mk-back" aria-hidden="true"><svg viewBox="0 0 100 100" width="64" height="64" aria-hidden="true"><path d="M35.7 18.9L64.3 18.9L56.7 43.3L81.1 35.7L81.1 64.3L56.7 56.7L64.3 81.1L35.7 81.1L43.3 56.7L18.9 64.3L18.9 35.7L43.3 43.3Z" fill="#E9C27A"/><circle cx="50" cy="50" r="4.2" fill="#14110c"/></svg></span></span></span>
+    <span class="markwrap"><span class="mark3d"><video id="hdrCube" class="mark mk-face" src="cube-head.mp4" poster="cube-poster.jpg" width="56" height="56" style="width:56px;height:56px;object-fit:contain;border-radius:14px" muted loop playsinline autoplay preload="auto" aria-label="جرايد مينا"></video><span class="mark mk-face mk-back" aria-hidden="true"><svg viewBox="0 0 100 100" width="64" height="64" aria-hidden="true"><path d="M35.7 18.9L64.3 18.9L56.7 43.3L81.1 35.7L81.1 64.3L56.7 56.7L64.3 81.1L35.7 81.1L43.3 56.7L18.9 64.3L18.9 35.7L43.3 43.3Z" fill="#E9C27A"/><circle cx="50" cy="50" r="4.2" fill="#14110c"/></svg></span></span></span>
     <div class="brand-txt">
       <h1>جرايد مينا</h1>
       <p>كل أعدادك اليومية في مكان واحد</p>
