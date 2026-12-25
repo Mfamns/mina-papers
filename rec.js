@@ -124,6 +124,7 @@
   var W = 720, H = 1280;
   var INTRO_MS = 3200;                 /* مقدمة المكعب المتحرك */
   var introVid = null, introUntil = 0;
+  var logoVid = null;                      /* المكعب المتحرك — شعار القناة في الركن */
   var logoImg = null;
   try { logoImg = new Image(); logoImg.src = 'cube-poster.jpg'; } catch (e) { logoImg = null; }
   function rr(x, y, w, h, r) {
@@ -148,10 +149,13 @@
     cx.fillText(issueInfo ? (issueInfo.sectionName || '') : '', W / 2, H - 104);
   }
   function drawLogo() {
-    if (!logoImg || !logoImg.complete || !logoImg.naturalWidth) return;
+    var src = null;
+    if (logoVid && logoVid.readyState >= 2) src = logoVid;
+    else if (logoImg && logoImg.complete && logoImg.naturalWidth) src = logoImg;
+    if (!src) return;
     var lw = 104, lh = 104, lx = W - lw - 22, ly = 18;
     cx.save(); rr(lx, ly, lw, lh, 20); cx.clip();
-    cx.drawImage(logoImg, lx, ly, lw, lh); cx.restore();
+    cx.drawImage(src, lx, ly, lw, lh); cx.restore();
     cx.strokeStyle = 'rgba(230,197,126,.75)'; cx.lineWidth = 3;
     rr(lx, ly, lw, lh, 20); cx.stroke();
   }
@@ -259,10 +263,17 @@
       /* مقدمة المكعب المتحرك: التسجيل يبدأ بيها، والصوت يبدأ بعدها */
       if (!introVid) {
         introVid = document.createElement('video');
-        introVid.src = 'cube-splash.mp4';
-        introVid.muted = true; introVid.loop = false; introVid.preload = 'auto';
+        introVid.src = 'cube-loop.mp4';
+        introVid.muted = true; introVid.loop = true; introVid.preload = 'auto';
         introVid.setAttribute('playsinline', ''); introVid.setAttribute('muted', '');
       }
+      if (!logoVid) {
+        logoVid = document.createElement('video');
+        logoVid.src = 'cube-loop.mp4';
+        logoVid.muted = true; logoVid.loop = true; logoVid.preload = 'auto';
+        logoVid.setAttribute('playsinline', ''); logoVid.setAttribute('muted', '');
+      }
+      try { var lp = logoVid.play(); if (lp && lp.catch) lp.catch(function () {}); } catch (e) {}
       try { introVid.currentTime = 0; var ip = introVid.play(); if (ip && ip.catch) ip.catch(function () {}); } catch (e) {}
       introUntil = Date.now() + INTRO_MS;
       setTimeout(function () {
@@ -289,6 +300,8 @@
   function stop() {
     if (!started || !rec) return false;
     started = false;
+    try { if (logoVid) logoVid.pause(); } catch (e) {}
+    try { if (introVid) introVid.pause(); } catch (e) {}
     try { audioEl.pause(); } catch (e) {}
     try { rec.stop(); } catch (e) {}
     if (raf) cancelAnimationFrame(raf);
