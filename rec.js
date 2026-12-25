@@ -125,7 +125,7 @@
 
   /* ---------- الرسم ---------- */
   var W = 720, H = 1280;
-  var INTRO_MS = 3200;                 /* مقدمة المكعب المتحرك */
+  var INTRO_MS = 7000;                 /* مقدمة اللوجو المتحرك — الأصل كامل (٧ ثواني، لفة كاملة) */
   var introVid = null, introUntil = 0;
   var stoppedAt = 0;
   var logoVid = null;                      /* المكعب المتحرك — شعار القناة في الركن */
@@ -268,13 +268,13 @@
       /* مقدمة المكعب المتحرك: التسجيل يبدأ بيها، والصوت يبدأ بعدها */
       if (!introVid) {
         introVid = document.createElement('video');
-        introVid.src = 'cube-loop.mp4';
+        introVid.src = 'cube-splash.mp4';   /* الأصل المعتمد كامل — مفيش قص */
         introVid.muted = true; introVid.loop = true; introVid.preload = 'auto';
         introVid.setAttribute('playsinline', ''); introVid.setAttribute('muted', '');
       }
       if (!logoVid) {
         logoVid = document.createElement('video');
-        logoVid.src = 'cube-loop.mp4';
+        logoVid.src = 'cube-splash.mp4';    /* نفس الأصل المعتمد في الركن، بحجم عرض أصغر */
         logoVid.muted = true; logoVid.loop = true; logoVid.preload = 'auto';
         logoVid.setAttribute('playsinline', ''); logoVid.setAttribute('muted', '');
       }
