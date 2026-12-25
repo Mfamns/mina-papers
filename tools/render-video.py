@@ -50,6 +50,19 @@ def main():
     pdf = get(BASE + it['pdf'], os.path.join(tmp, 'i.pdf'))
     mp3 = get(BASE + it['audio'], os.path.join(tmp, 'a.mp3'))
     art = get(BASE + 'cube-splash.mp4', os.path.join(tmp, 'art.mp4'))
+    # توقيت قلبة كل صفحة من ملف التزامن — نفس اللي التطبيق بيعمله (مش تقسيم متساوي)
+    page_starts = None
+    if it.get('sync'):
+        try:
+            sy = json.loads(get(BASE + it['sync'] + '.json', os.path.join(tmp, 'sync.json')).read().decode('utf-8') if False else urllib.request.urlopen(BASE + 'sync/' + it['sync'] + '.json', timeout=60).read().decode('utf-8'))
+            st = []
+            for pg in sy.get('pages', []):
+                ts = [w['t0'] for b in pg.get('blocks', []) for w in b.get('words', [])]
+                st.append(min(ts) if ts else None)
+            if st and all(v is not None for v in st):
+                page_starts = st
+        except Exception:
+            page_starts = None
 
     subprocess.run(['pdftoppm', '-r', '110', '-png', pdf, os.path.join(tmp, 'pg')], check=True)
     pages = sorted(p for p in os.listdir(tmp) if p.startswith('pg-') and p.endswith('.png'))
@@ -116,6 +129,8 @@ def main():
     n_intro = int(max(0.0, a.intro) * a.fps)
     n_body = int((t1 - t0) * a.fps)
     total_pages = len(page_imgs)
+    if not page_starts or len(page_starts) != total_pages:
+        page_starts = [t0 + (i / float(max(1, total_pages))) * (t1 - t0) for i in range(total_pages)]
     if n_intro == 0:
         logo_cycle = logo
     os.makedirs(os.path.join(tmp, 'fr'), exist_ok=True)
@@ -136,7 +151,12 @@ def main():
             d.rectangle([W // 2 - 26, 52, W // 2 + 26, 64], fill=(0xE6, 0xC5, 0x7E))
             rich(d, (W // 2, 132), it.get('title') or '', fb(34), (0xFB, 0xF1, 0xDF))
             ar(d, (W // 2, 170), secfull, fr(24), (0xD9, 0xBE, 0x9F))
-            pi = min(total_pages - 1, int(j / max(1, n_body) * total_pages))
+            ct = t0 + j / float(a.fps)
+            pi = 0
+            for _k, _st in enumerate(page_starts):
+                if ct >= _st:
+                    pi = _k
+            pi = min(total_pages - 1, pi)
             p = page_imgs[pi]
             top, bottom = 200, H - 130
             k = min((W - 48) / p.width, (bottom - top) / p.height)
