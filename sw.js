@@ -1,4 +1,4 @@
-const CACHE = 'mina-papers-v487';
+const CACHE = 'mina-papers-v488';
 const FEED_CACHE = 'mina-feed-v1';
 const SHELL = ['./', './index.html', './styles.css?v=173', './app-v469.js?v=469', './sync.js?v=173', './manifest.webmanifest?v=173',
   './pdf.min.js?v=173', './pdf.worker.min.js?v=173',
@@ -122,7 +122,8 @@ self.addEventListener('fetch', (e) => {
   }
 
   // القشرة (HTML/JS/CSS): الشبكة الأول، والكاش احتياطي — عشان النسخة الجديدة توصل على طول
-  const shell = req.mode === 'navigate' || /\/(index\.html|app\.js|styles\.css|sw\.js)?$/.test(url.pathname) ||
+  const shell = req.mode === 'navigate' ||
+    /(^|\/)(index\.html|app-[\w.-]*\.js|app\.js|styles\.css|sw\.js|sync\.js)?$/.test(url.pathname) ||
     /\.(js|css)$/.test(url.pathname);
   if (shell) {
     e.respondWith(
