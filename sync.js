@@ -429,56 +429,65 @@
       if (act === 'clear') { clearMarksInSelection(); return; }
     });
 
-    /* ---------- دوّر في العدد (v469) ---------- */
+    /* ---------- دوّر في العدد (v470): بحث على كل صفحات العدد ---------- */
     var findBar = box.querySelector('#rFindBar'), findQ = box.querySelector('#rFindQ'),
         findN = box.querySelector('#rFindN'), findBtn = box.querySelector('#rFind');
-    var hits = [], hitAt = -1, findLast = '';
+    var allHits = [], hitAt = -1, findLast = '';
     function normFind(s) {
       return String(s || '').replace(/[\u064B-\u0652\u0670\u0640]/g, '')
         .replace(/[\u0623\u0625\u0622\u0671]/g, '\u0627').replace(/\u0649/g, '\u064A')
         .replace(/\u0629/g, '\u0647').replace(/\s+/g, ' ').trim();
     }
     function clearFind() {
-      hits = []; hitAt = -1;
-      if (pageEl) {
-        pageEl.querySelectorAll('.w.fhit,.w.fcur').forEach(function (w) { w.classList.remove('fhit'); w.classList.remove('fcur'); });
-      }
+      allHits = []; hitAt = -1;
+      if (pageEl) pageEl.querySelectorAll('.w.fhit,.w.fcur').forEach(function (w) { w.classList.remove('fhit'); w.classList.remove('fcur'); });
       if (findN) findN.textContent = '';
     }
     function runFind(q) {
       clearFind(); findLast = q || '';
       var nq = normFind(q);
-      if (nq.length < 2 || !pageEl) return;
-      var ws = [].slice.call(pageEl.querySelectorAll('.w'));
-      if (!ws.length) { if (findN) findN.textContent = 'افتح وضع النص'; return; }
+      if (nq.length < 2) return;
+      if (!words.length) { if (findN) findN.textContent = 'افتح وضع النص'; return; }
+      var ws = words.map(function (w) { return normFind(w.w); });
       var full = '', map = [];
-      ws.forEach(function (w, i) {
-        var t = normFind(w.textContent);
+      ws.forEach(function (t, i) {
         if (!t) return;
         if (full) { full += ' '; map.push(i); }
         for (var k = 0; k < t.length; k++) { full += t.charAt(k); map.push(i); }
       });
       var at = full.indexOf(nq), guard = 0;
-      while (at >= 0 && guard < 500) {
+      while (at >= 0 && guard < 400) {
         var a = map[at], b = map[Math.min(at + nq.length - 1, map.length - 1)];
-        if (a != null && b != null) hits.push([a, b]);
+        if (a != null && b != null) allHits.push([a, b]);
         at = full.indexOf(nq, at + Math.max(1, nq.length)); guard++;
       }
-      hits.forEach(function (h) { for (var i = h[0]; i <= h[1]; i++) if (ws[i]) ws[i].classList.add('fhit'); });
-      if (hits.length) gotoHit(0);
+      if (allHits.length) gotoHit(0);
       else if (findN) findN.textContent = 'مفيش';
     }
-    function gotoHit(i) {
-      if (!hits.length) return;
-      if (pageEl && !pageEl.querySelector('.w.fhit') && findLast) { runFind(findLast); return; }
-      hitAt = ((i % hits.length) + hits.length) % hits.length;
-      var ws = [].slice.call(pageEl.querySelectorAll('.w'));
+    function paintHits() {
+      if (!pageEl) return;
+      pageEl.querySelectorAll('.w.fhit').forEach(function (w) { w.classList.remove('fhit'); });
       pageEl.querySelectorAll('.w.fcur').forEach(function (w) { w.classList.remove('fcur'); });
-      var h = hits[hitAt];
-      for (var k = h[0]; k <= h[1]; k++) if (ws[k]) ws[k].classList.add('fcur');
-      var first = ws[h[0]];
-      if (first && first.scrollIntoView) first.scrollIntoView({ block: 'center', behavior: 'smooth' });
-      if (findN) findN.textContent = ar(hitAt + 1) + ' من ' + ar(hits.length);
+      allHits.forEach(function (h) {
+        for (var i = h[0]; i <= h[1]; i++) { var el = pageEl.querySelector('.w[data-i="' + i + '"]'); if (el) el.classList.add('fhit'); }
+      });
+      var c = allHits[hitAt];
+      if (c) { for (var j = c[0]; j <= c[1]; j++) { var e2 = pageEl.querySelector('.w[data-i="' + j + '"]'); if (e2) e2.classList.add('fcur'); } }
+      var cur = pageEl.querySelector('.w.fcur');
+      if (cur && cur.scrollIntoView) cur.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    }
+    function gotoHit(i) {
+      if (!allHits.length) return;
+      hitAt = ((i % allHits.length) + allHits.length) % allHits.length;
+      if (findN) findN.textContent = ar(hitAt + 1) + ' من ' + ar(allHits.length);
+      var w = words[allHits[hitAt][0]];
+      var pg = w ? w.page : 0;
+      if (pg && pg !== curPage) {
+        renderPage(pg);
+        setTimeout(paintHits, 240);
+      } else {
+        paintHits();
+      }
     }
     if (findBtn) findBtn.addEventListener('click', function () {
       if (mode === 'pdf') setMode('text');
@@ -489,19 +498,19 @@
     if (findQ) {
       findQ.addEventListener('input', function () {
         clearTimeout(findT);
-        findT = setTimeout(function () { runFind(findQ.value); }, 200);
+        findT = setTimeout(function () { runFind(findQ.value); }, 220);
       });
       findQ.addEventListener('keydown', function (e) {
         if (e.key === 'Enter') {
           e.preventDefault();
-          if (!hits.length) runFind(findQ.value);
+          if (!allHits.length) runFind(findQ.value);
           else gotoHit(hitAt + (e.shiftKey ? -1 : 1));
         }
       });
     }
     var fNext = box.querySelector('#rFindNext'), fPrev = box.querySelector('#rFindPrev'), fX = box.querySelector('#rFindX');
-    if (fNext) fNext.addEventListener('click', function () { if (!hits.length) runFind(findQ.value); else gotoHit(hitAt + 1); });
-    if (fPrev) fPrev.addEventListener('click', function () { if (!hits.length) runFind(findQ.value); else gotoHit(hitAt - 1); });
+    if (fNext) fNext.addEventListener('click', function () { if (!allHits.length) runFind(findQ.value); else gotoHit(hitAt + 1); });
+    if (fPrev) fPrev.addEventListener('click', function () { if (!allHits.length) runFind(findQ.value); else gotoHit(hitAt - 1); });
     if (fX) fX.addEventListener('click', function () { findBar.hidden = true; clearFind(); });
 
     document.addEventListener('selectionchange', onSelection);
