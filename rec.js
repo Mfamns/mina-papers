@@ -519,6 +519,56 @@
     }).catch(function () { return blob; });
   }
 
+  /* ---------- تصحيح مدة الـmp4 (MediaRecorder بيسيب mvhd/mehd بـ0) ---------- */
+  function mp4Boxes(v, start, end, cb) {
+    var off = start;
+    while (off + 8 <= end) {
+      var size = v.getUint32(off), hdr = 8;
+      var type = String.fromCharCode(v.getUint8(off + 4), v.getUint8(off + 5), v.getUint8(off + 6), v.getUint8(off + 7));
+      if (size === 1) {
+        var hi = v.getUint32(off + 8), lo = v.getUint32(off + 12);
+        size = hi * 4294967296 + lo; hdr = 16;
+      } else if (size === 0) { size = end - off; }
+      if (size < hdr || off + size > end) break;
+      cb(type, off + hdr, off + size);
+      off += size;
+    }
+  }
+  function fixMp4Duration(blob, elapsedMs) {
+    if (!blob || !blob.arrayBuffer) return Promise.resolve(blob);
+    return blob.arrayBuffer().then(function (buf) {
+      var v = new DataView(buf), mvhd = null, mehd = null, tkhd = [];
+      mp4Boxes(v, 0, buf.byteLength, function (t, p, e) {
+        if (t !== 'moov') return;
+        mp4Boxes(v, p, e, function (t2, p2, e2) {
+          if (t2 === 'mvhd') mvhd = [p2, e2];
+          else if (t2 === 'trak') mp4Boxes(v, p2, e2, function (t3, p3, e3) { if (t3 === 'tkhd') tkhd.push([p3, e3]); });
+          else if (t2 === 'mvex') mp4Boxes(v, p2, e2, function (t3, p3, e3) { if (t3 === 'mehd') mehd = [p3, e3]; });
+        });
+      });
+      if (!mvhd) return blob;
+      var ver = v.getUint8(mvhd[0]);
+      var ts = ver === 1 ? v.getUint32(mvhd[0] + 20) : v.getUint32(mvhd[0] + 12);
+      if (!ts) return blob;
+      var dur = Math.max(1, Math.round((elapsedMs / 1000) * ts));
+      function put32(p, val) { v.setUint32(p, Math.min(val, 0xFFFFFFFF)); }
+      function put64(p, val) { v.setUint32(p, Math.floor(val / 4294967296)); v.setUint32(p + 4, val >>> 0); }
+      if (ver === 1) put64(mvhd[0] + 24, dur); else put32(mvhd[0] + 16, dur);
+      if (mehd) {
+        var mver = v.getUint8(mehd[0]);
+        if (mver === 1) put64(mehd[0] + 12, dur); else put32(mehd[0] + 12, dur);
+      }
+      tkhd.forEach(function (tk) {
+        var tver = v.getUint8(tk[0]);
+        var tts = tver === 1 ? v.getUint32(tk[0] + 20) : v.getUint32(tk[0] + 12);
+        if (!tts) return;
+        var td = Math.round((elapsedMs / 1000) * tts);
+        if (tver === 1) put64(tk[0] + 24, td); else put32(tk[0] + 16, td);
+      });
+      return new Blob([buf], { type: blob.type || 'video/mp4' });
+    }).catch(function () { return blob; });
+  }
+
   function finish(mime) {
     var base = (mime || 'video/webm').split(';')[0];
     var rid = recId;
@@ -536,7 +586,10 @@
       var whole = parts && parts.length ? new Blob(parts, { type: base }) : blob;
       chunkClear(rid);
       lastStats.bytes = whole.size; lastStats.parts = parts ? parts.length : 0;
-      var done = /webm/i.test(base) ? fixWebmDuration(whole, elapsed) : Promise.resolve(whole);
+      var ms = elapsed;
+      try { if (lastStats && lastStats.lenSec) ms = Math.round(lastStats.lenSec * 1000); } catch (e) {}
+      if (Math.abs(ms - elapsed) > elapsed * 0.15) ms = elapsed;
+      var done = /webm/i.test(base) ? fixWebmDuration(whole, elapsed) : fixMp4Duration(whole, ms);
       done.then(function (fixed) { saveItem(fixed, base); });
     });
   }
