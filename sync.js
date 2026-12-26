@@ -1,4 +1,10 @@
 /* جرايد مينا — «اسمع واقرأ»: تزامن الكلمة مع الصوت + تظليل المستخدم + نوتس + شير */
+  /* مسار ملف الالتزامن: نسبي جوه التطبيق، أو رابط كامل لريبو تاني (لُوجُوس) */
+  function syncUrl(id, v) {
+    if (!id) return '';
+    if (/^https?:/i.test(id)) return id + (id.indexOf('?') >= 0 ? '&' : '?') + 'v=' + v;
+    return 'sync/' + id + '.json?v=' + v;
+  }
 (function () {
   'use strict';
   var AR = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
@@ -1215,7 +1221,7 @@
     if (!d0) return Promise.resolve(d0);
     if (!issuePages || (d0.pages && d0.pages.length === issuePages)) return Promise.resolve(d0);
     if (!opt.sync) return Promise.resolve(repageDoc(d0, issuePages));
-    return fetch('sync/' + opt.sync + '.json?v=460')
+    return fetch(syncUrl(opt.sync, 460))
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (sd) {
         if (sd && sd.pages && sd.pages.length === issuePages) return alignBySync(d0, sd);
@@ -1327,7 +1333,7 @@
   function loadHolds(syncId) {
     syncHolds = {};
     if (!syncId) return;
-    fetch('sync/' + syncId + '.json?v=' + Date.now(), { cache: 'no-store' })
+    fetch(syncUrl(syncId, Date.now()), { cache: 'no-store' })
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (sd) {
         if (!sd || !sd.pages) return;
@@ -2370,7 +2376,7 @@
   }
   function applySyncSecs(opt) {
     var id = opt.id;
-    fetch('sync/' + opt.sync + '.json?v=460')
+    fetch(syncUrl(opt.sync, 460))
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (sd) {
         if (!sd || !sd.sections || !sd.sections.length) return;
@@ -2650,7 +2656,7 @@
 
   function openSyncDoc(opt, startAt, startPage) {
     if (modeBtn) modeBtn.hidden = false;
-    fetch('sync/' + opt.sync + '.json?v=460')
+    fetch(syncUrl(opt.sync, 460))
       .then(function (r) { if (!r.ok) throw new Error('no sync'); return r.json(); })
       .then(function (d) {
         d.pdf = opt.pdf || '';
