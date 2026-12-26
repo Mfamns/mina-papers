@@ -3,8 +3,8 @@
     "name": "جرايد مينا",
     "tagline": "كل أعدادك اليومية في مكان واحد"
   },
-  "updated": "2026-12-26T12:10:00",
-  "updatedLabel": "السبت ٢٦ ديسمبر ٢٠٢٦ · ١٢ م",
+  "updated": "2026-12-26T12:20:54",
+  "updatedLabel": "السبت ٢٦ ديسمبر ٢٠٢٦ · ١٢:٢٠ م",
   "sections": [
     {
       "id": "logos",
@@ -2750,8 +2750,12 @@
       "pdf": "spiritual-2026-12-13-v3.pdf",
       "pages": 22,
       "publishAt": "2026-12-13T05:00:00+02:00",
-      "sync": "spiritual-2026-12-13-v3",
-      "updated": "2026-12-18"
+      "sync": "spiritual-2026-12-13",
+      "updated": "2026-12-26",
+      "audio": "spiritual-2026-12-13.mp3",
+      "untimedPages": [
+        22
+      ]
     },
     {
       "id": "science-2026-12-13",
@@ -2811,8 +2815,12 @@
       "title": "العدد الخامس",
       "pdf": "spiritual-2026-12-12-v3.pdf",
       "pages": 20,
-      "sync": "spiritual-2026-12-12-v3",
-      "updated": "2026-12-18"
+      "sync": "spiritual-2026-12-12",
+      "updated": "2026-12-26",
+      "audio": "spiritual-2026-12-12.mp3",
+      "untimedPages": [
+        20
+      ]
     },
     {
       "id": "science-2026-12-12",
@@ -2887,8 +2895,12 @@
       "title": "العدد الرابع",
       "pdf": "spiritual-2026-12-11-v3.pdf",
       "pages": 18,
-      "sync": "spiritual-2026-12-11-v3",
-      "updated": "2026-12-18"
+      "sync": "spiritual-2026-12-11",
+      "updated": "2026-12-26",
+      "audio": "spiritual-2026-12-11.mp3",
+      "untimedPages": [
+        18
+      ]
     },
     {
       "id": "science-2026-12-11",
