@@ -3,8 +3,8 @@
   "name": "جرايد مينا",
   "tagline": "كل أعدادك اليومية في مكان واحد"
  },
- "updated": "2026-12-26T09:20:22",
- "updatedLabel": "السبت ٢٦ ديسمبر ٢٠٢٦ · ٩:٢٠ ص",
+ "updated": "2026-12-26T09:32:00",
+ "updatedLabel": "السبت ٢٦ ديسمبر ٢٠٢٦ · ٩:٣٢ ص",
  "sections": [
   {
    "id": "logos",
@@ -131,6 +131,18 @@
   }
  ],
  "issues": [
+  {
+   "id": "spiritual-2026-12-27",
+   "section": "spiritual",
+   "date": "2026-12-27",
+   "label": "الأحد ٢٧ ديسمبر ٢٠٢٦",
+   "title": "العدد العشرون",
+   "pdf": "spiritual-2026-12-27.pdf",
+   "pages": 23,
+   "audio": "spiritual-2026-12-27.mp3",
+   "sync": "spiritual-2026-12-27",
+   "updated": "2026-12-26"
+  },
   {
    "id": "logos-01",
    "section": "logos",
