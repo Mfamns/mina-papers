@@ -586,11 +586,20 @@
       var whole = parts && parts.length ? new Blob(parts, { type: base }) : blob;
       chunkClear(rid);
       lastStats.bytes = whole.size; lastStats.parts = parts ? parts.length : 0;
-      var ms = elapsed;
-      try { if (lastStats && lastStats.lenSec) ms = Math.round(lastStats.lenSec * 1000); } catch (e) {}
-      if (Math.abs(ms - elapsed) > elapsed * 0.15) ms = elapsed;
-      var done = /webm/i.test(base) ? fixWebmDuration(whole, elapsed) : fixMp4Duration(whole, ms);
-      done.then(function (fixed) { saveItem(fixed, base); });
+      /* الحاوية الحقيقية من البايتات — المتصفح ممكن يسجل webm رغم إننا طلبنا mp4 */
+      return whole.slice(0, 16).arrayBuffer().then(function (h) {
+        var b = new Uint8Array(h);
+        var isWebm = b[0] === 0x1A && b[1] === 0x45 && b[2] === 0xDF && b[3] === 0xA3;
+        var isMp4 = b[4] === 0x66 && b[5] === 0x74 && b[6] === 0x79 && b[7] === 0x70; /* 'ftyp' */
+        var real = isWebm ? 'video/webm' : isMp4 ? 'video/mp4' : base;
+        var body = real === whole.type ? whole : new Blob([whole], { type: real });
+        lastStats.container = real;
+        var ms = elapsed;
+        try { if (lastStats && lastStats.lenSec) ms = Math.round(lastStats.lenSec * 1000); } catch (e) {}
+        if (Math.abs(ms - elapsed) > elapsed * 0.15) ms = elapsed;
+        var done = /webm/i.test(real) ? fixWebmDuration(body, elapsed) : fixMp4Duration(body, ms);
+        return done.then(function (fixed) { saveItem(fixed, real); });
+      });
     });
   }
 
