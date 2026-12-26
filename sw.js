@@ -1,6 +1,6 @@
-const CACHE = 'mina-papers-v486';
+const CACHE = 'mina-papers-v487';
 const FEED_CACHE = 'mina-feed-v1';
-const SHELL = ['./', './index.html', './styles.css?v=173', './app.js?v=462', './sync.js?v=173', './manifest.webmanifest?v=173',
+const SHELL = ['./', './index.html', './styles.css?v=173', './app-v469.js?v=469', './sync.js?v=173', './manifest.webmanifest?v=173',
   './pdf.min.js?v=173', './pdf.worker.min.js?v=173',
   './icon-192.png', './mark-96.png', './mark-512.png', './icon-512.png', './favicon.svg', './apple-touch-icon.png',
   './logo-daily.png', './logo-church.png', './logo-science.png', './logo-economy.png', './logo-spiritual.png', './logo-hymn.png'];
@@ -16,6 +16,7 @@ self.addEventListener('activate', (e) => {
   e.waitUntil(
     caches.keys()
       .then((keys) => Promise.all(keys.filter((k) => k !== CACHE && k.indexOf('mina-papers-') === 0).map((k) => caches.delete(k))))
+      .then(() => caches.open(CACHE).then((c) => c.delete(new Request('./data.json')).catch(() => null)))
       .then(() => self.clients.claim())
   );
 });
