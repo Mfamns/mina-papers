@@ -1426,3 +1426,12 @@ body.th-church .dlhead{background:#3A0C19;border-color:rgba(230,197,126,.20);col
 .vidtoast.on{opacity:1;transform:translateX(-50%) translateY(0)}
 
 .vidsec{color:#E6C57E;font-size:12.5px;font-weight:700;padding:10px 4px 2px;opacity:.9}
+
+/* دوّر في العدد (v469) */
+.rfind{display:flex;align-items:center;gap:6px;padding:7px 10px;background:#0B0A09;border-bottom:1px solid var(--line)}
+.rfind[hidden]{display:none}
+.rfind input{flex:1;min-width:0;background:#14110C;color:#EFE3CE;border:1px solid #3A3226;border-radius:9px;padding:8px 10px;font-size:14px;font-family:inherit}
+.rfind .rfN{font-size:11.5px;color:#C9BC93;min-width:54px;text-align:center;white-space:nowrap}
+.rfind .rfB{width:32px;height:32px;border-radius:8px;border:1px solid #3A3226;background:#171310;color:#EFE3CE;font-size:15px;line-height:1;cursor:pointer;flex:0 0 auto}
+.w.fhit{background:rgba(216,166,58,.30);border-radius:4px}
+.w.fcur{background:#D8A63A;color:#14110C;border-radius:4px}

@@ -165,6 +165,7 @@
       '<button class="vbtn rspd" id="rSpeed" aria-label="السرعة">١×</button>' +
       '<button class="vbtn riss" id="rIssues" aria-label="الأعداد"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M5 4h11l3 3v13H5z"/><path d="M8.5 9h7M8.5 13h7M8.5 17h4"/></svg><span>الأعداد</span></button>' +
       '<button class="vbtn rtoc" id="rToc" aria-label="العناوين"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span>العناوين</span></button>' +
+      '<button class="vbtn rfindb" id="rFind" aria-label="دوّر في العدد"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="11" cy="11" r="6.4"/><path d="M16 16l4 4"/></svg><span>دوّر</span></button>' +
       '<button class="vbtn rmode" id="rMode" aria-label="تبديل العرض">PDF</button>' +
       '<button class="vbtn" id="rFull" aria-label="ملء الشاشة"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 9V4h5M20 15v5h-5M20 9V4h-5M4 15v5h5"/></svg></button>' +
       '<button class="vbtn" id="rSet" aria-label="إعدادات">' +
@@ -172,6 +173,7 @@
       '</div>' +
       '<div class="rprog" id="rProg" role="slider" aria-label="موضع الصوت"><div class="rfill" id="rFill"></div></div>' +
       '<div class="rjumpbar" id="rJumpBar" hidden><select id="rJump" aria-label="اختار العنوان"></select></div>' +
+      '<div class="rfind" id="rFindBar" hidden><input id="rFindQ" type="search" placeholder="دوّر في العدد" aria-label="بحث في العدد"><span class="rfN" id="rFindN"></span><button type="button" class="rfB" id="rFindPrev" aria-label="اللي فات">&#8250;</button><button type="button" class="rfB" id="rFindNext" aria-label="اللي بعده">&#8249;</button><button type="button" class="rfB" id="rFindX" aria-label="قفل">&#10005;</button></div>' +
       '<div class="rsecs" id="rSecs"></div>' +
       '<div class="rbody" id="rBody">' +
       '<div class="rpdf" id="rPdf" hidden><canvas id="rCanvas"></canvas><div class="rpdl" id="rPdfMsg"></div></div>' +
@@ -426,6 +428,81 @@
       if (act === 'share') { shareSelection(); return; }
       if (act === 'clear') { clearMarksInSelection(); return; }
     });
+
+    /* ---------- دوّر في العدد (v469) ---------- */
+    var findBar = box.querySelector('#rFindBar'), findQ = box.querySelector('#rFindQ'),
+        findN = box.querySelector('#rFindN'), findBtn = box.querySelector('#rFind');
+    var hits = [], hitAt = -1, findLast = '';
+    function normFind(s) {
+      return String(s || '').replace(/[\u064B-\u0652\u0670\u0640]/g, '')
+        .replace(/[\u0623\u0625\u0622\u0671]/g, '\u0627').replace(/\u0649/g, '\u064A')
+        .replace(/\u0629/g, '\u0647').replace(/\s+/g, ' ').trim();
+    }
+    function clearFind() {
+      hits = []; hitAt = -1;
+      if (pageEl) {
+        pageEl.querySelectorAll('.w.fhit,.w.fcur').forEach(function (w) { w.classList.remove('fhit'); w.classList.remove('fcur'); });
+      }
+      if (findN) findN.textContent = '';
+    }
+    function runFind(q) {
+      clearFind(); findLast = q || '';
+      var nq = normFind(q);
+      if (nq.length < 2 || !pageEl) return;
+      var ws = [].slice.call(pageEl.querySelectorAll('.w'));
+      if (!ws.length) { if (findN) findN.textContent = 'افتح وضع النص'; return; }
+      var full = '', map = [];
+      ws.forEach(function (w, i) {
+        var t = normFind(w.textContent);
+        if (!t) return;
+        if (full) { full += ' '; map.push(i); }
+        for (var k = 0; k < t.length; k++) { full += t.charAt(k); map.push(i); }
+      });
+      var at = full.indexOf(nq), guard = 0;
+      while (at >= 0 && guard < 500) {
+        var a = map[at], b = map[Math.min(at + nq.length - 1, map.length - 1)];
+        if (a != null && b != null) hits.push([a, b]);
+        at = full.indexOf(nq, at + Math.max(1, nq.length)); guard++;
+      }
+      hits.forEach(function (h) { for (var i = h[0]; i <= h[1]; i++) if (ws[i]) ws[i].classList.add('fhit'); });
+      if (hits.length) gotoHit(0);
+      else if (findN) findN.textContent = 'مفيش';
+    }
+    function gotoHit(i) {
+      if (!hits.length) return;
+      if (pageEl && !pageEl.querySelector('.w.fhit') && findLast) { runFind(findLast); return; }
+      hitAt = ((i % hits.length) + hits.length) % hits.length;
+      var ws = [].slice.call(pageEl.querySelectorAll('.w'));
+      pageEl.querySelectorAll('.w.fcur').forEach(function (w) { w.classList.remove('fcur'); });
+      var h = hits[hitAt];
+      for (var k = h[0]; k <= h[1]; k++) if (ws[k]) ws[k].classList.add('fcur');
+      var first = ws[h[0]];
+      if (first && first.scrollIntoView) first.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      if (findN) findN.textContent = ar(hitAt + 1) + ' من ' + ar(hits.length);
+    }
+    if (findBtn) findBtn.addEventListener('click', function () {
+      if (mode === 'pdf') setMode('text');
+      findBar.hidden = !findBar.hidden;
+      if (!findBar.hidden) setTimeout(function () { try { findQ.focus(); } catch (e) {} }, 60);
+    });
+    var findT = null;
+    if (findQ) {
+      findQ.addEventListener('input', function () {
+        clearTimeout(findT);
+        findT = setTimeout(function () { runFind(findQ.value); }, 200);
+      });
+      findQ.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          if (!hits.length) runFind(findQ.value);
+          else gotoHit(hitAt + (e.shiftKey ? -1 : 1));
+        }
+      });
+    }
+    var fNext = box.querySelector('#rFindNext'), fPrev = box.querySelector('#rFindPrev'), fX = box.querySelector('#rFindX');
+    if (fNext) fNext.addEventListener('click', function () { if (!hits.length) runFind(findQ.value); else gotoHit(hitAt + 1); });
+    if (fPrev) fPrev.addEventListener('click', function () { if (!hits.length) runFind(findQ.value); else gotoHit(hitAt - 1); });
+    if (fX) fX.addEventListener('click', function () { findBar.hidden = true; clearFind(); });
 
     document.addEventListener('selectionchange', onSelection);
   }
@@ -1303,8 +1380,31 @@
     return 'صفحة ' + ar(n) + ' من ' + ar(total);
   }
 
+  /* لُوجُوس: ملف السينك بيجي بشكل تاني (segments + words{s,e}) — بنحوّله لشكل التطبيق */
+  function logosDoc(d) {
+    if (!d || !d.segments || !d.segments.length || (d.pages && d.pages.length)) return d;
+    var pages = [], byPage = {};
+    d.segments.forEach(function (s2) {
+      var pg = +s2.page || 1;
+      if (!byPage[pg]) { byPage[pg] = { n: pg, blocks: [] }; pages.push(byPage[pg]); }
+      var t0 = +s2.start || 0;
+      var head = String(s2.heading || '').split(/\s+/).filter(Boolean);
+      if (head.length) {
+        byPage[pg].blocks.push({ type: 'h2', words: head.map(function (w) { return { w: w, t0: t0, t1: t0 }; }) });
+      }
+      var ws = (s2.words || []).map(function (x) { return { w: x.w, t0: +x.s || 0, t1: +x.e || 0 }; });
+      if (ws.length) byPage[pg].blocks.push({ type: 'p', words: ws });
+    });
+    pages.sort(function (a, b) { return a.n - b.n; });
+    return {
+      id: d.issue || d.id || '', section: 'logos', audio: '', duration: d.duration || 0,
+      pages: pages, aligned: true,
+      sections: d.segments.map(function (s2) { return { title: s2.heading || '', page: +s2.page || 1, t: +s2.start || 0 }; })
+    };
+  }
+
   function build(d) {
-    doc = d;
+    doc = logosDoc(d);
     timed = !!(d && !d.textOnly);
     words = [];
     if (doc.htmlPages) { buildSections(); paintSecs(); return; }
