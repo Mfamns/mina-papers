@@ -6,10 +6,11 @@
   /* ---------- IndexedDB ---------- */
   function idb() {
     return new Promise(function (res, rej) {
-      var r = indexedDB.open(DB, 1);
+      var r = indexedDB.open(DB, 2);
       r.onupgradeneeded = function () {
         var d = r.result;
         if (!d.objectStoreNames.contains(STORE)) d.createObjectStore(STORE, { keyPath: 'id' });
+        if (!d.objectStoreNames.contains('chunks')) d.createObjectStore('chunks', { keyPath: 'k' });
       };
       r.onsuccess = function () { res(r.result); };
       r.onerror = function () { rej(r.error); };
@@ -46,6 +47,48 @@
         t.oncomplete = function () { res(true); };
       });
     });
+  }
+
+  /* ---------- أجزاء التسجيل بتتكتب على القرص أول بأول (ذاكرة ثابتة) ---------- */
+  var CH = 'chunks';
+  function chunkPut(rid, seq, blob) {
+    return idb().then(function (d) {
+      return new Promise(function (res) {
+        var t = d.transaction(CH, 'readwrite');
+        t.objectStore(CH).put({ k: rid + '|' + String(seq).padStart(6, '0'), rid: rid, seq: seq, blob: blob });
+        t.oncomplete = function () { res(true); };
+        t.onerror = function () { res(false); };
+      });
+    }).catch(function () { return false; });
+  }
+  function chunkAll(rid) {
+    return idb().then(function (d) {
+      return new Promise(function (res) {
+        var t = d.transaction(CH, 'readonly'), rows = [];
+        var c = t.objectStore(CH).openCursor(IDBKeyRange.bound(rid + '|000000', rid + '|999999'));
+        c.onsuccess = function (e) {
+          var cur = e.target.result;
+          if (cur) { rows.push(cur.value); cur.continue(); } else {
+            rows.sort(function (a, b) { return a.seq - b.seq; });
+            res(rows.map(function (x) { return x.blob; }));
+          }
+        };
+        c.onerror = function () { res([]); };
+      });
+    }).catch(function () { return []; });
+  }
+  function chunkClear(rid) {
+    return idb().then(function (d) {
+      return new Promise(function (res) {
+        var t = d.transaction(CH, 'readwrite'), st = t.objectStore(CH);
+        var c = st.openCursor(IDBKeyRange.bound(rid + '|000000', rid + '|999999'));
+        c.onsuccess = function (e) {
+          var cur = e.target.result;
+          if (cur) { cur.delete(); cur.continue(); } else res(true);
+        };
+        c.onerror = function () { res(false); };
+      });
+    }).catch(function () { return false; });
   }
 
   /* ---------- أدوات ---------- */
@@ -120,6 +163,7 @@
 
   /* ---------- الحالة ---------- */
   var rec = null, chunks = [], stream = null, raf = 0, ctxA = null, startedAt = 0;
+  var recId = '', chunkSeq = 0, chunkBytes = 0, capWarned = false;
   var canvas = null, cx = null, pdf = null, pdfUrl = '', pagesN = 0, curP = 0, pageImg = null;
   var issueInfo = null, audioEl = null, srcNode = null, destNode = null, t0 = 0, t1 = 0, started = false;
 
@@ -130,6 +174,8 @@
     var _im = localStorage.getItem('mina-video-intro');
     if (_im !== null && _im !== '') INTRO_MS = Math.max(0, Math.min(7000, parseInt(_im, 10) || 0));  /* 0/2/7 */
   } catch (e) {}
+  var MAX_SEC = 3600;                  /* سقف أمان: ساعة كاملة — بعدها بنوقف لوحدنا */
+  try { var _mx = localStorage.getItem('mina-video-max'); if (_mx) MAX_SEC = Math.max(600, parseInt(_mx, 10) || 3600); } catch (e) {}
   var introVid = null, introUntil = 0;
   var contentBegin = null, recStartAt = 0, audioStartAt = 0, skewMs = 0;   /* ساعة واحدة للصورة والصوت */
   var stoppedAt = 0;
@@ -317,7 +363,13 @@
         rec = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 2500000, audioBitsPerSecond: 128000 });
       } catch (e) { rec = new MediaRecorder(stream); }
       chunks = [];
-      rec.ondataavailable = function (e) { if (e.data && e.data.size) chunks.push(e.data); };
+      recId = 'rec-' + Date.now();
+      chunkSeq = 0; chunkBytes = 0;
+      rec.ondataavailable = function (e) {
+        if (!e.data || !e.data.size) return;
+        chunkBytes += e.data.size;
+        chunkPut(recId, chunkSeq++, e.data);
+      };
       rec.onstop = function () { finish(mime); };
       /* مقدمة المكعب المتحرك: التسجيل يبدأ بيها، والصوت يبدأ بعدها */
       if (!introVid) {
@@ -362,7 +414,7 @@
         skewMs = audioStartAt - (recStartAt + INTRO_MS);
       };
       started = true; startedAt = Date.now();
-      rec.start(1000);
+      rec.start(5000);   /* كل ٥ ثواني جزء بيتكتب على القرص — الرام ما بتكبرش */
       recStartAt = Date.now();
       if (INTRO_MS <= 0) { var cb0 = contentBegin; contentBegin = null; cb0(); }
       showStop();
@@ -370,6 +422,17 @@
       /* قلب الصفحات مع الصوت */
       var tick = setInterval(function () {
         if (!started) { clearInterval(tick); return; }
+        /* سقف المدة: تحذير قبل الآخر بـ٥ دقايق، وإيقاف تلقائي عند السقف */
+        var ranSec = (Date.now() - startedAt) / 1000;
+        if (ranSec > MAX_SEC - 300 && !capWarned) {
+          capWarned = true;
+          toast('فاضل ٥ دقايق على سقف التسجيل (' + tstr(MAX_SEC) + ') — هيتوقف لوحده');
+        }
+        if (ranSec >= MAX_SEC) {
+          toast('وصلنا سقف التسجيل — بيتجمّع دلوقتي');
+          stop();
+          return;
+        }
         var ct = audioEl.currentTime;
         var pg = null;
         try { pg = (window.MinaSync.probe(ct) || {}).pdfPage; } catch (e) {}
@@ -458,6 +521,7 @@
 
   function finish(mime) {
     var base = (mime || 'video/webm').split(';')[0];
+    var rid = recId;
     var blob = new Blob(chunks, { type: base });
     var elapsed = Math.max(0, Date.now() - startedAt);
     lastStats = {
@@ -467,8 +531,14 @@
       chunks: chunks.length,
       bytes: blob.size
     };
-    var done = /webm/i.test(base) ? fixWebmDuration(blob, elapsed) : Promise.resolve(blob);
-    done.then(function (fixed) { saveItem(fixed, base); });
+    /* تجميع الأجزاء من القرص (بدل الرام) — لو فشل نرجع لأي أجزاء في الذاكرة */
+    chunkAll(rid).then(function (parts) {
+      var whole = parts && parts.length ? new Blob(parts, { type: base }) : blob;
+      chunkClear(rid);
+      lastStats.bytes = whole.size; lastStats.parts = parts ? parts.length : 0;
+      var done = /webm/i.test(base) ? fixWebmDuration(whole, elapsed) : Promise.resolve(whole);
+      done.then(function (fixed) { saveItem(fixed, base); });
+    });
   }
 
   function saveItem(blob, base) {
