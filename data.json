@@ -3,8 +3,8 @@
   "name": "جرايد مينا",
   "tagline": "كل أعدادك اليومية في مكان واحد"
  },
- "updated": "2026-12-27T08:15:15",
- "updatedLabel": "الأحد ٢٧ ديسمبر ٢٠٢٦ · ٨:١٥ ص",
+ "updated": "2026-12-27T09:32:23",
+ "updatedLabel": "الأحد ٢٧ ديسمبر ٢٠٢٦ · ٩:٣٢ ص",
  "sections": [
   {
    "id": "logos",
@@ -153,6 +153,18 @@
    "pages": 4,
    "audio": "economy-2026-12-26.mp3",
    "sync": "economy-2026-12-26"
+  },
+  {
+   "id": "spiritual-2026-12-28",
+   "section": "spiritual",
+   "date": "2026-12-28",
+   "label": "الاثنين ٢٨ ديسمبر ٢٠٢٦",
+   "title": "العدد الحادي والعشرون",
+   "pdf": "spiritual-2026-12-28.pdf",
+   "pages": 19,
+   "audio": "spiritual-2026-12-28.mp3",
+   "sync": "spiritual-2026-12-28",
+   "updated": "2026-12-27"
   },
   {
    "id": "spiritual-2026-12-27",
