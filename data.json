@@ -778,6 +778,22 @@
       "updated": "2026-12-21"
     },
     {
+      "id": "hymn-2026-12-28",
+      "section": "hymn",
+      "date": "2026-12-28",
+      "label": "الاثنين ٢٨ ديسمبر ٢٠٢٦",
+      "title": "العدد العشرون",
+      "pdf": "hymn-2026-12-28.pdf",
+      "pages": 6,
+      "audio": "hymn-2026-12-28.mp3",
+      "sync": "hymn-2026-12-28",
+      "text": "text/hymn-2026-12-28.html",
+      "untimedPages": [
+        6
+      ],
+      "updated": "2026-12-27"
+    },
+    {
       "id": "hymn-2026-12-27",
       "section": "hymn",
       "date": "2026-12-27",
