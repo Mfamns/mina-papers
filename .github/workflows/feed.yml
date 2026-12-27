@@ -39,6 +39,11 @@ jobs:
             echo "مفيش جديد"
           else
             git commit -m "feed: تحديث تلقائي $(date -u +%Y-%m-%dT%H:%MZ)"
-            git pull --rebase
-            git push
+            ok=0
+            for i in 1 2 3; do
+              if git pull --rebase && git push; then ok=1; break; fi
+              echo "محاولة الرفع $i فشلت — إعادة المحاولة بعد ٥ ثواني"
+              sleep 5
+            done
+            if [ "$ok" != "1" ]; then echo "فشل الرفع بعد ٣ محاولات"; exit 1; fi
           fi
