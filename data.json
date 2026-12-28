@@ -803,6 +803,22 @@
       "updated": "2026-12-21"
     },
     {
+      "id": "hymn-2026-12-29",
+      "section": "hymn",
+      "date": "2026-12-29",
+      "label": "الثلاثاء ٢٩ ديسمبر ٢٠٢٦",
+      "title": "العدد الحادي والعشرون",
+      "pdf": "hymn-2026-12-29.pdf",
+      "pages": 6,
+      "audio": "hymn-2026-12-29.mp3",
+      "sync": "hymn-2026-12-29",
+      "text": "text/hymn-2026-12-29.html",
+      "untimedPages": [
+        6
+      ],
+      "updated": "2026-12-28"
+    },
+    {
       "id": "hymn-2026-12-28",
       "section": "hymn",
       "date": "2026-12-28",
