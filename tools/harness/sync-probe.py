@@ -92,7 +92,8 @@ def cmd_plan(args):
     if not ws:
         sys.exit('المزامنة مفيهاش كلمات')
     a0, a1 = ws[0][0], max(w[1] for w in ws)
-    fr = FRACTIONS[:max(2, args.probes)]
+    fr = ([float(x) for x in args.fractions.split(',')] if args.fractions
+          else FRACTIONS[:max(2, args.probes)])
     outdir = os.path.join('/tmp/syncprobe', args.issue)
     os.makedirs(outdir, exist_ok=True)
     plan = []
@@ -145,6 +146,7 @@ def main():
     p1 = sub.add_parser('plan')
     p1.add_argument('issue')
     p1.add_argument('--probes', type=int, default=6)
+    p1.add_argument('--fractions', default='')
     p1.set_defaults(func=cmd_plan)
     p2 = sub.add_parser('score')
     p2.add_argument('issue')
