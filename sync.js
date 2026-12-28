@@ -1307,7 +1307,7 @@
     if (!d0) return Promise.resolve(d0);
     if (!issuePages || (d0.pages && d0.pages.length === issuePages)) return Promise.resolve(d0);
     if (!opt.sync) return Promise.resolve(repageDoc(d0, issuePages));
-    return fetch(syncUrl(opt.sync, 460))
+    return fetch(syncUrl(opt.sync, 460), { cache: 'no-store' })
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (sd) {
         if (sd && sd.pages && sd.pages.length === issuePages) return alignBySync(d0, sd);
@@ -1774,6 +1774,38 @@
   }
 
   var lastTabSave = 0;
+
+  /* ---------- التزامن: كل حاجة بتتحسب من موضع الصوت نفسه ---------- */
+  var lastSyncT = -1, frozen = false, syncRaf = 0;
+  function syncNow(force) {
+    if (!audio) return;
+    if (mode === 'pdf' || secMode || !timed) return;
+    var t = Math.max(audio.currentTime - (prefs().offset || 0), 0);
+    if (!force && frozen && Math.abs(t - lastSyncT) < 0.005) return;   /* واقف؟ مفيش تقدّم */
+    if (!force && Math.abs(t - lastSyncT) < 0.005 && curIdx >= 0) return;
+    lastSyncT = t;
+    var i = findIdx(t);
+    if (i === curIdx) return;
+    var prevEl = pageEl.querySelector('.w.cur'); if (prevEl) prevEl.classList.remove('cur');
+    var w = words[i];
+    if (!w) return;
+    var want = pageForTime(t) || w.page;
+    if (want && want !== curPage) renderPage(want);
+    var el = pageEl.querySelector('[data-i="' + i + '"]');
+    if (!el && !flipAt.length) { renderPage(w.page); el = pageEl.querySelector('[data-i="' + i + '"]'); }
+    if (el) {
+      el.classList.add('cur');
+      var r = el.getBoundingClientRect(), br = bodyEl.getBoundingClientRect();
+      if (r.top < br.top + 70 || r.bottom > br.bottom - 90) bodyEl.scrollTop += (r.top - br.top) - br.height * 0.38;
+    }
+    curIdx = i;
+    paintProg(t, audio.duration);
+  }
+  function syncSoon(force) {
+    if (syncRaf) return;
+    syncRaf = requestAnimationFrame(function () { syncRaf = 0; syncNow(force); });
+  }
+
   function tick() {
     if (!opened) return;
     if (Date.now() - lastTabSave > 2500) { lastTabSave = Date.now(); tabsCapture(); }
@@ -1810,31 +1842,8 @@
           curIdx = gi;
         }
       }
-      var t = audio.currentTime - (prefs().offset || 0), i = (timed && !secMode) ? findIdx(t) : -1;
-      if (timed && !secMode && i !== curIdx) {
-        var prev = words[curIdx] && pageEl.querySelector('[data-i="' + curIdx + '"]');
-        if (prev) prev.classList.remove('cur');
-        var w = words[i];
-        if (w) {
-          var want = pageForTime(t);
-          if (want && want !== curPage) renderPage(want);
-          var el = pageEl.querySelector('[data-i="' + i + '"]');
-          /* مفيش رجوع لصفحة الكلمة: لو قاعدة القلب لسه مخلّية الصفحة الحالية،
-             الكلمة دي مش ظاهرة وخلاص — الرجوع كان بيعمل ترنّح صفحة ١/٢ */
-          /* مفيش قلب لصفحة الكلمة: لو الكلمة مش في الصفحة المعروضة،
-             معناها قاعدة القلب لسه مخلّية الصفحة الحالية (hold) — منقلبش */
-          if (!el && !flipAt.length) { renderPage(w.page); el = pageEl.querySelector('[data-i="' + i + '"]'); }
-          if (el) {
-            el.classList.add('cur');
-            var r = el.getBoundingClientRect(), br = bodyEl.getBoundingClientRect();
-            if (r.top < br.top + 70 || r.bottom > br.bottom - 90) {
-              bodyEl.scrollTop += (r.top - br.top) - br.height * 0.38;
-            }
-          }
-          curIdx = i;
-        }
-      }
-      paintProg(t, audio.duration);
+      syncNow();
+
     } else if (audio) {
       paintProg(Math.max(audio.currentTime - (prefs().offset || 0), 0), audio.duration);
     }
@@ -2485,7 +2494,7 @@
   }
   function applySyncSecs(opt) {
     var id = opt.id;
-    fetch(syncUrl(opt.sync, 460))
+    fetch(syncUrl(opt.sync, 460), { cache: 'no-store' })
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (sd) {
         if (!sd || !sd.sections || !sd.sections.length) return;
@@ -2741,6 +2750,17 @@
         if (mode === 'pdf' && audio.currentTime < 1) { pdfHold = 0; if (pdfDoc) showPdfPage(1); }
       });
       audio.addEventListener('pause', function () { btn.textContent = '▶'; });
+      /* كل تغيير في موضع الصوت يعيد حساب الكلمة والصفحة فورًا */
+      audio.addEventListener('timeupdate', function () { frozen = false; syncSoon(false); });
+      audio.addEventListener('seeked', function () { frozen = false; lastSyncT = -1; curIdx = -1; syncSoon(true); });
+      audio.addEventListener('seeking', function () { frozen = false; lastSyncT = -1; });
+      audio.addEventListener('play', function () { frozen = false; syncSoon(true); });
+      audio.addEventListener('ratechange', function () { frozen = false; lastSyncT = -1; syncSoon(true); });
+      audio.addEventListener('loadedmetadata', function () { lastSyncT = -1; syncSoon(true); });
+      audio.addEventListener('pause', function () { frozen = true; syncSoon(true); });
+      audio.addEventListener('waiting', function () { frozen = true; });
+      audio.addEventListener('stalled', function () { frozen = true; });
+      audio.addEventListener('playing', function () { frozen = false; syncSoon(true); });
       audio.addEventListener('ended', function () {
         btn.textContent = '▶';
         if (secMode && playAll && secMan && curSec >= 0 && curSec + 1 < secMan.sections.length) playSection(curSec + 1);
@@ -2765,7 +2785,7 @@
 
   function openSyncDoc(opt, startAt, startPage) {
     if (modeBtn) modeBtn.hidden = false;
-    fetch(syncUrl(opt.sync, 460))
+    fetch(syncUrl(opt.sync, 460), { cache: 'no-store' })
       .then(function (r) { if (!r.ok) throw new Error('no sync'); return r.json(); })
       .then(function (d) {
         d.pdf = opt.pdf || '';
