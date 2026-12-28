@@ -1588,6 +1588,34 @@
   function loadPdf() {
     if (pdfDoc || pdfLoading || !doc || !doc.pdf) return pdfLoading;
     if (!window.pdfjsLib) { if (pdfMsgEl) pdfMsgEl.textContent = 'مشغل الـPDF مش محمّل'; return null; }
+    /* ملفات مستضافة بره الموقع (زي أصول GitHub Releases) مش بتبعت CORS، وpdf.js
+       بيعتمد على fetch فبيرفضها المتصفح. في الحالة دي منقفش على رسالة خطأ:
+       بنفتح الـPDF نفسه في المتصفح/ننزّله، والصوت والمزامنة بيفضلوا شغالين. */
+    function pdfIsForeign(u) {
+      try { var x = new URL(u, location.href); return x.origin !== location.origin; } catch (e) { return false; }
+    }
+    function pdfFallback(reason) {
+      pdfDoc = null; pdfLoading = null;
+      if (pdfMsgEl) pdfMsgEl.textContent = reason || 'الـPDF مستضاف بره الموقع — افتحه من هنا';
+      var box = pdfEl || bodyEl;
+      if (!box) return null;
+      box.innerHTML = '';
+      var wrap = document.createElement('div');
+      wrap.className = 'rp pdfout';
+      wrap.style.cssText = 'padding:18px;text-align:center;line-height:2';
+      var p1 = document.createElement('p');
+      p1.textContent = reason || 'نسخة الـPDF محفوظة على استضافة تانية، والمتصفح مش بيسمح بقراءتها جوه الصفحة.';
+      var open = document.createElement('button');
+      open.className = 'btn'; open.textContent = 'افتح الـPDF';
+      open.onclick = function () { window.open(doc.pdf, '_blank', 'noopener'); };
+      var dl = document.createElement('a');
+      dl.className = 'btn'; dl.textContent = 'نزّل الـPDF';
+      dl.href = doc.pdf; dl.target = '_blank'; dl.rel = 'noopener'; dl.setAttribute('download', '');
+      wrap.appendChild(p1); wrap.appendChild(open); wrap.appendChild(document.createTextNode(' ')); wrap.appendChild(dl);
+      box.appendChild(wrap);
+      return null;
+    }
+    if (pdfIsForeign(doc.pdf)) return pdfFallback();
     var key = pdfKey(doc.pdf), ix0 = pdfIndex(), known = !!ix0[doc.pdf];
     var newer = '';
     if (issue && issue.id) {
@@ -1622,7 +1650,7 @@
         /* لو الكاش فشل، جرّب الرابط مباشرة */
         return pdfjsLib.getDocument({ url: doc.pdf, disableFontFace: true }).promise
           .then(function (d) { pdfDoc = d; return d; })
-          .catch(function () { if (pdfMsgEl) pdfMsgEl.textContent = 'مش قادر أحمّل نسخة الـPDF'; return null; });
+          .catch(function () { return pdfFallback('مش قادر أقرا الـPDF جوه الصفحة — افتحه من هنا'); });
       });
     return pdfLoading;
   }
