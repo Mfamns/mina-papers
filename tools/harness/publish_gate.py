@@ -59,6 +59,10 @@ def images_of(pdf):
 # أقسام من غير صوت/مزامنة بطبيعتها (ملاحق مينا ساعة) — الـPDF بس هو المطلوب
 PDF_ONLY_SECTIONS = {'hourly'}
 
+# لما يبقى True، أي عدد من غير قياس تزامن يترفض (fail-closed).
+# افتراضيًا False لحد ما كل البنّائين يبقوا بيشغلوا sync-probe.py، عشان مانوقفش نشر الأعداد.
+STRICT_PROBE = os.environ.get('SYNC_PROBE_STRICT', '') in ('1', 'true', 'yes') or '--strict-probe' in sys.argv
+
 def gate(pdf=None, audio=None, sync=None, label='', section=None):
     problems = []
     info = {'label': label, 'pdf': pdf, 'audio': audio, 'sync': sync, 'section': section}
@@ -127,6 +131,32 @@ def gate(pdf=None, audio=None, sync=None, label='', section=None):
     if pages and npages and len(pages) != npages:
         info['note'] = 'صفحات المزامنة %d ≠ صفحات الـPDF %d' % (len(pages), npages)
 
+    # ٦) قياس التزامن (sync probe): لازم دليل قياس حديث يقول إن الكلام المسموع
+    #    في اللحظات المختلفة مطابق لتوقيتات المزامنة. الملف: sync/<id>.probe.json
+    #    (بيتولد من tools/harness/sync-probe.py). من غير الدليل = مش متقاس.
+    probe_path = os.path.join(ROOT, 'sync', (label or '') + '.probe.json')
+    probe = None
+    if label and os.path.exists(probe_path):
+        try:
+            probe = json.load(open(probe_path, encoding='utf-8'))
+        except Exception:
+            probe = None
+    if probe is None:
+        msg = 'المزامنة مش متقاسة بالسمع (مفيش %s.probe.json) — شغّل tools/harness/sync-probe.py' % (label or '<id>')
+        info['probe'] = 'missing'
+        if STRICT_PROBE:
+            problems.append(msg)
+        else:
+            info.setdefault('warnings', []).append(msg)
+    else:
+        worst = probe.get('worst')
+        info['probe'] = {'worst': worst, 'measured': probe.get('measured'), 'pass': probe.get('pass')}
+        if probe.get('pass') is not True:
+            problems.append('قياس التزامن راسب: أسوأ إزاحة %s ث على %s نقطة (الحد %s)' %
+                            (worst, probe.get('measured'), probe.get('max')))
+        elif worst is not None and float(worst) > 2.0:
+            problems.append('قياس التزامن: أسوأ إزاحة %.2f ث أكبر من ٢ ث' % float(worst))
+
     return (len(problems) == 0), info, problems
 
 def by_id(iid, data):
@@ -187,6 +217,12 @@ def main():
             float(info.get('sync_dur') or 0), info.get('words', 0), info.get('last_t1', 0)))
         if info.get('note'):
             print('  ملاحظة: %s' % info['note'])
+        for w in (info.get('warnings') or []):
+            print('  تحذير: %s' % w)
+        if isinstance(info.get('probe'), dict):
+            print('  قياس التزامن: أسوأ إزاحة %s ث على %s نقطة (%s)' % (
+                info['probe'].get('worst'), info['probe'].get('measured'),
+                'ناجح' if info['probe'].get('pass') else 'راسب'))
         for p in probs:
             print('  - %s' % p)
     return 0 if ok else 1
