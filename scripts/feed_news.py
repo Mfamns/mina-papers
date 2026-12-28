@@ -17,6 +17,25 @@ KEEP_POSTS = 5000  # سقف أمان عالي
 KEEP_DAYS = 5  # الأخبار الأقدم من ٥ أيام بتتشال من الفيد (قاعدة مينا)
 SNIP = 90
 
+# --- فلتر المحتوى الإسلامي (قاعدة مينا الثابتة: مفيش أي مادة إسلامية في الموجز) ---
+# بيطبق على البنود الجديدة الجاية من RSS. أسماء البنوك مستثناة.
+BLOCK_RE = re.compile('|'.join([
+    r'مفتي', r'مفتى', r'شيخ الأزهر', r'الأزهر الشريف', r'الجامع الأزهر', r'جامعة الأزهر',
+    r'(?<!حي )(?<!بحي )الأزهر',
+    r'دار الإفتاء', r'الإفتاء المصرية', r'أوقاف', r'الأوقاف',
+    r'مسجد', r'مساجد', r'قرآن', r'القرآن', r'تلاوة', r'التلاوة', r'التجويد',
+    r'خطبة الجمعة', r'خطيب الجمعة', r'فتوى', r'فتاوى', r'الصوفية', r'التصوف',
+    r'الإسراء والمعراج', r'المولد النبوي', r'دولة التلاوة', r'إسلامي', r'إسلامية',
+]))
+BANK_OK = re.compile(r'بنك[^\n]{0,30}الإسلامي|مصرف[^\n]{0,30}الإسلامي|البنك الإسلامي للتنمية|بنك فيصل الإسلامي')
+
+
+def is_islamic(text):
+    t = text or ''
+    if not BLOCK_RE.search(t):
+        return False
+    return bool(BLOCK_RE.search(BANK_OK.sub(' ', t)))
+
 # القناة -> (id في feed.json، الاسم، الرابط، مصادر RSS)
 SOURCES = [
     ('ch713e7d', 'اليوم السابع', 'https://www.youm7.com',
@@ -114,6 +133,7 @@ def main():
     chans = {c['id']: c for c in feed.setdefault('channels', [])}
     have_url = {p.get('url') for p in posts if p.get('url')}
     added = 0
+    skipped_islamic = 0
     for cid, name, handle, feeds in SOURCES:
         ch = chans.get(cid)
         if not ch:
@@ -129,6 +149,9 @@ def main():
             print(name, len(items), 'خبر')
             for it in items:
                 if it['link'] in have_url or not it['at']:
+                    continue
+                if is_islamic(it['title'] + ' ' + it['desc']):
+                    skipped_islamic += 1
                     continue
                 stamp = it['at'].strftime('%Y-%m-%d %H:%M')
                 text = it['title']
@@ -175,6 +198,8 @@ def main():
     feed['generatedAt'] = now.isoformat()
     feed['fullUpdatedAt'] = now.astimezone(datetime.timezone.utc).isoformat()
     print('اتضاف', added, 'بوست — الاجمالي', len(feed['posts']))
+    if skipped_islamic:
+        print('اتخطى', skipped_islamic, 'بند إسلامي (قاعدة مينا)')
     # حارس: ممنوع يقلّ عدد أي بوست جوّه نافذة الـ٥ أيام (المسموح بس خروج الأقدم من كده)
     before_window = sum(1 for p in posts if (at_dt(p.get('at')) is None or at_dt(p.get('at')) >= cut))
     after_window = sum(1 for p in feed['posts'] if (at_dt(p.get('at')) is None or at_dt(p.get('at')) >= cut))
