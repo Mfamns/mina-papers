@@ -152,7 +152,9 @@
     list.forEach(function (g) {
       var it = by[g.id];
       if (it) {
-        if (g.pdf && it.pdf !== g.pdf && /-v\d+|-full/.test(g.pdf)) it.pdf = g.pdf;
+        /* رابط مطلق في data.json (زي أصول GitHub Releases) بيكسب دايمًا على
+           فهرس الريبو — الفهرس ممكن يكون نسخة قديمة بتشاور على ملفات اتنقلت */
+        if (g.pdf && it.pdf !== g.pdf && /-v\d+|-full/.test(g.pdf) && !/^https?:/i.test(String(it.pdf || ''))) it.pdf = g.pdf;
         if (g.audio && it.audio === undefined) it.audio = g.audio;   /* v454: audio:'' معناه مستبعد بقصد — مانرجّعوش من الريبو */
         if (g.text && it.text === undefined) it.text = g.text;   /* v457: text:'' معناه مفيش نص بقصد */
         if (g.sync && it.sync === undefined) it.sync = g.sync;   /* v454 */
