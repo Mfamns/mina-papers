@@ -2816,7 +2816,9 @@
     fetch(syncUrl(opt.sync, 460), { cache: 'no-store' })
       .then(function (r) { if (!r.ok) throw new Error('no sync'); return r.json(); })
       .then(function (d) {
-        d.pdf = opt.pdf || '';
+        /* سجل التاب ممكن يكون فيه اسم PDF قديم (محلي) بعد ما الملف اتنقل؛
+           نفضّل رابط العدد الحالي من data.json لو موجود */
+        d.pdf = (issue && issue.pdf) || opt.pdf || '';
         build(d);
         if (opt.audio) setAudio(opt.audio); else audio.removeAttribute('src');
         applyPrefs();
