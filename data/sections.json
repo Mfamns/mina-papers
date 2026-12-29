@@ -1,0 +1,125 @@
+[
+ {
+  "id": "logos",
+  "name": "لُوجُوس — لاهوت وعقيدة",
+  "short": "لوجوس",
+  "color": "#6C5CE7",
+  "colors": {
+   "primary": "#6C5CE7",
+   "accent": "#3F3D9E"
+  },
+  "logo": "https://mfamns.github.io/lahoot/assets/logo.png"
+ },
+ {
+  "id": "daily",
+  "name": "أخبار مينا اليومية",
+  "short": "اليومية",
+  "color": "#DCE0E6",
+  "colors": {
+   "primary": "#DCE0E6",
+   "accent": "#888A8E"
+  },
+  "logo": "logo-daily.png"
+ },
+ {
+  "id": "church",
+  "name": "أخبار الكنيسة اليومية",
+  "short": "الكنيسة",
+  "color": "#8A5CC8",
+  "colors": {
+   "primary": "#8A5CC8",
+   "accent": "#55397C"
+  },
+  "logo": "logo-church.png"
+ },
+ {
+  "id": "science",
+  "name": "نشرة مينا العلمية",
+  "short": "العلوم",
+  "color": "#4EA8FF",
+  "colors": {
+   "primary": "#4EA8FF",
+   "accent": "#30689E"
+  },
+  "logo": "logo-science.png"
+ },
+ {
+  "id": "tech",
+  "name": "أخبار العلوم والتكنولوجيا",
+  "short": "تكنولوجيا",
+  "color": "#38B2C8",
+  "colors": {
+   "primary": "#38B2C8",
+   "accent": "#226E7C"
+  },
+  "logo": "logo-tech.png",
+  "hidden": true
+ },
+ {
+  "id": "economy",
+  "name": "ملخص الاقتصاد",
+  "short": "الاقتصاد",
+  "color": "#4FA96B",
+  "colors": {
+   "primary": "#4FA96B",
+   "accent": "#306842"
+  },
+  "logo": "logo-economy.png"
+ },
+ {
+  "id": "spiritual",
+  "name": "النشرة الروحية من القراءات",
+  "videoName": "النشرة الروحية",
+  "short": "الروحية",
+  "color": "#D9A94E",
+  "colors": {
+   "primary": "#D9A94E",
+   "accent": "#866830"
+  },
+  "logo": "logo-spiritual-v2.png"
+ },
+ {
+  "id": "hymn",
+  "name": "نشرة لحن اليوم",
+  "short": "اللحن",
+  "color": "#A9762A",
+  "colors": {
+   "primary": "#A9762A",
+   "accent": "#68491A"
+  },
+  "logo": "logo-hymn.png"
+ },
+ {
+  "id": "culture",
+  "short": "الثقافية",
+  "name": "الثقافية",
+  "color": "#C46A8A",
+  "color2": "#7A4E33",
+  "colors": {
+   "primary": "#C46A8A",
+   "accent": "#794155"
+  }
+ },
+ {
+  "id": "hourly",
+  "name": "أخبار صفحات الفيسبوك - مينا ساعة",
+  "short": "مينا ساعة",
+  "color": "#6F86A6",
+  "colors": {
+   "primary": "#6F86A6",
+   "accent": "#445366"
+  },
+  "alwaysShow": true
+ },
+ {
+  "id": "jobs",
+  "name": "أخبار وظائف مينا اليومية",
+  "short": "الوظائف",
+  "color": "#6E8B9B",
+  "colors": {
+   "primary": "#6E8B9B",
+   "accent": "#445660"
+  },
+  "logo": "logo-daily.png"
+ }
+]

@@ -1,0 +1,19 @@
+{
+ "audio": "hymn-2026-12-25.mp3",
+ "date": "2026-12-25",
+ "id": "hymn-2026-12-25",
+ "label": "الجمعة ٢٥ ديسمبر ٢٠٢٦",
+ "pages": 7,
+ "pdf": "hymn-2026-12-25.pdf",
+ "section": "hymn",
+ "sync": "hymn-2026-12-25-v2",
+ "text": "text/hymn-2026-12-25.html",
+ "title": "العدد السابع عشر",
+ "untimedPages": [
+  7
+ ],
+ "updated": "2026-12-24",
+ "video": "https://github.com/Mfamns/mina-papers/releases/download/archive-2026-12-08_14/hymn-2026-12-25.mp4",
+ "videoExpires": "2026-12-28",
+ "videoMB": 8.5
+}
