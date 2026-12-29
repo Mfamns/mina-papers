@@ -1793,6 +1793,8 @@
   }
 
   function findIdx(t) {
+    /* قبل أول كلمة مفيش حاجة متظللة: -1 مش 0 */
+    if (!words.length || t < words[0].t0) return -1;
     var lo = 0, hi = words.length - 1, best = 0;
     while (lo <= hi) {
       var mid = (lo + hi) >> 1;
@@ -1816,7 +1818,7 @@
     if (i === curIdx) return;
     var prevEl = pageEl.querySelector('.w.cur'); if (prevEl) prevEl.classList.remove('cur');
     var w = words[i];
-    if (!w) return;
+    if (!w) { curIdx = -1; paintProg(t, audio.duration); return; }
     var want = pageForTime(t) || w.page;
     if (want && want !== curPage) renderPage(want);
     var el = pageEl.querySelector('[data-i="' + i + '"]');
