@@ -3,8 +3,8 @@
   "name": "جرايد مينا",
   "tagline": "كل أعدادك اليومية في مكان واحد"
  },
- "updated": "2026-12-30T06:07:10Z",
- "updatedLabel": "الأربعاء ٣٠ ديسمبر ٢٠٢٦ · ٨:٠٧ ص",
+ "updated": "2026-12-30T06:56:47Z",
+ "updatedLabel": "الأربعاء ٣٠ ديسمبر ٢٠٢٦ · ٨:٥٦ ص",
  "sections": [
   {
    "id": "logos",
@@ -1211,6 +1211,19 @@
    "section": "economy",
    "sync": "economy-2026-12-29",
    "title": "العدد التاسع عشر"
+  },
+  {
+   "audio": "economy-2026-12-30.mp3",
+   "date": "2026-12-30",
+   "duration": 634.36,
+   "id": "economy-2026-12-30",
+   "label": "الأربعاء ٣٠ ديسمبر ٢٠٢٦",
+   "pages": 4,
+   "pdf": "economy-2026-12-30.pdf",
+   "section": "economy",
+   "sync": "economy-2026-12-30",
+   "title": "العدد العشرون",
+   "updated": "2026-12-30"
   },
   {
    "audio": "https://github.com/Mfamns/mina-papers/releases/download/archive-2026-12-08_14/spiritual-2026-12-11-balanced.mp3",
