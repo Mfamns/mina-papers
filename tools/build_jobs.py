@@ -128,7 +128,21 @@ FIXES = [('سَيَرْفُسُ', 'سِيرْفِس'), ('سَيَرْفُس', '�
 BASE_FIX = {'يناير': 'يَنَايِر', 'ألفين': 'أَلْفَيْن', 'ألفان': 'أَلْفَيْن', 'خمس': 'خَمْس', 'أربعمئة': 'أَرْبَعمِئَة', 'جنيه': 'جِنِيه', 'جنيّه': 'جِنِيه', 'جنية': 'جِنِيه', 'عشّر': 'عَشَر', 'عشر': 'عَشَر'}
 
 
+def _split_salary(exp):
+    """حقل الخبرة من المصدر بييجي أحيانًا جوّاه «الراتب : غير مذكور» أو «الراتب: 5000».
+    القالب بيضيف سطر الراتب بنفسه، فبنفصل الجزء ده عن الخبرة ونرجّعه لوحده
+    (لو حقل الراتب فاضي نستخدمه، ولو مليان نسيب المليان ونرمي المكرر)."""
+    exp = (exp or '').strip()
+    if 'الراتب' not in exp:
+        return exp, ''
+    m = re.search(r'\s*[·•\-–—]?\s*الراتب\s*[:\-–—]?\s*(.*)$', exp)
+    tail = (m.group(1).strip(' ·•-–—،') if m else '')
+    head = re.split(r'\s*[·•\-–—]?\s*الراتب\s*[:\-–—]?', exp)[0]
+    return head.strip(' ·•-–—،'), tail
+
+
 def _fix_words(t):
+
     for a, b in FIXES:
         t = t.replace(a, b)
     t = re.sub(r'([^\s(])\(', r'\1 (', t)
@@ -182,7 +196,9 @@ def build_html(sections, jobs):
             sal = (j.get('salary') or '').strip()
             if not sal or sal.lower().startswith('confidential'):
                 sal = 'غير مذكور'
-            exp = (j.get('experience') or '').strip()
+            exp, sal_x = _split_salary(j.get('experience'))
+            if sal_x and (not sal or sal == 'غير مذكور'):
+                sal = sal_x
             body = '<div class="job"><h3>%s</h3>' % esc(clean(j['title']))
             comp = (j.get('company') or '').strip()
             if comp.lower() == 'confidential':
@@ -247,7 +263,9 @@ def main():
             sal = (j.get('salary') or '').strip()
             if not sal or sal.lower().startswith('confidential'):
                 sal = 'غير مذكور'
-            exp = (j.get('experience') or '').strip()
+            exp, sal_x = _split_salary(j.get('experience'))
+            if sal_x and (not sal or sal == 'غير مذكور'):
+                sal = sal_x
             if exp:
                 lines.append(clean(exp))
             lines.append(clean('الراتب %s' % sal))
