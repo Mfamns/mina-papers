@@ -3,8 +3,8 @@
   "name": "جرايد مينا",
   "tagline": "كل أعدادك اليومية في مكان واحد"
  },
- "updated": "2026-12-30T07:17:57Z",
- "updatedLabel": "الأربعاء ٣٠ ديسمبر ٢٠٢٦ · ٩:١٧ ص",
+ "updated": "2026-12-30T07:32:07Z",
+ "updatedLabel": "الأربعاء ٣٠ ديسمبر ٢٠٢٦ · ٩:٣٢ ص",
  "sections": [
   {
    "id": "logos",
@@ -296,7 +296,7 @@
    "title": "العدد الخامس عشر"
   },
   {
-   "audio": "daily-2026-12-22.mp3",
+   "audio": "https://github.com/Mfamns/mina-papers/releases/download/archive-audio-2026-12-30/daily-2026-12-22.mp3",
    "date": "2026-12-22",
    "id": "daily-2026-12-22",
    "label": "الثلاثاء ٢٢ ديسمبر ٢٠٢٦",
@@ -560,7 +560,7 @@
    "updated": "2026-12-21"
   },
   {
-   "audio": "church-2026-12-22.mp3",
+   "audio": "https://github.com/Mfamns/mina-papers/releases/download/archive-audio-2026-12-30/church-2026-12-22.mp3",
    "date": "2026-12-22",
    "id": "church-2026-12-22",
    "label": "الثلاثاء ٢٢ ديسمبر ٢٠٢٦",
@@ -849,7 +849,7 @@
    "updated": "2026-12-21"
   },
   {
-   "audio": "science-2026-12-22.mp3",
+   "audio": "https://github.com/Mfamns/mina-papers/releases/download/archive-audio-2026-12-30/science-2026-12-22.mp3",
    "date": "2026-12-22",
    "id": "science-2026-12-22",
    "label": "الثلاثاء ٢٢ ديسمبر ٢٠٢٦",
@@ -997,7 +997,7 @@
    "section": "economy",
    "text": "",
    "tiktok": "https://www.tiktok.com/@mannofarag/video/7717979567180238101",
-   "title": "العدد الأول",
+   "title": "العدد الثالث",
    "updated": "2026-12-18"
   },
   {
@@ -1007,7 +1007,7 @@
    "pages": 4,
    "pdf": "https://github.com/Mfamns/mina-papers/releases/download/archive-2026-12-08_14/economy-2026-12-11-v4.pdf",
    "section": "economy",
-   "title": "العدد الثاني",
+   "title": "",
    "updated": "2026-12-18"
   },
   {
@@ -1017,7 +1017,7 @@
    "pages": 4,
    "pdf": "https://github.com/Mfamns/mina-papers/releases/download/archive-2026-12-08_14/economy-2026-12-12-v3.pdf",
    "section": "economy",
-   "title": "العدد الثالث",
+   "title": "العدد الخامس",
    "updated": "2026-12-18"
   },
   {
@@ -1029,7 +1029,7 @@
    "pdf": "https://github.com/Mfamns/mina-papers/releases/download/archive-2026-12-08_14/economy-2026-12-14.pdf",
    "section": "economy",
    "sync": "economy-2026-12-14",
-   "title": "العدد الرابع",
+   "title": "العدد الرابع عشر",
    "updated": "2026-12-19"
   },
   {
@@ -1041,7 +1041,7 @@
    "pdf": "economy-2026-12-15-v3.pdf",
    "section": "economy",
    "sync": "economy-2026-12-15-v2",
-   "title": "العدد الخامس",
+   "title": "العدد الخامس عشر",
    "updated": "2026-12-18"
   },
   {
@@ -1053,7 +1053,7 @@
    "pdf": "economy-2026-12-16-v3.pdf",
    "section": "economy",
    "sync": "economy-2026-12-16",
-   "title": "العدد السادس",
+   "title": "العدد السادس عشر",
    "updated": "2026-12-18"
   },
   {
@@ -1065,7 +1065,7 @@
    "pdf": "economy-2026-12-17-v3.pdf",
    "section": "economy",
    "sync": "economy-2026-12-17",
-   "title": "العدد السابع",
+   "title": "العدد السابع عشر",
    "updated": "2026-12-18"
   },
   {
@@ -1077,7 +1077,7 @@
    "pdf": "economy-2026-12-18-v16.pdf",
    "section": "economy",
    "sync": "economy-2026-12-18-v8",
-   "title": "العدد الثامن",
+   "title": "العدد الثامن عشر",
    "updated": "2026-12-18"
   },
   {
@@ -1117,7 +1117,7 @@
    "updated": "2026-12-21"
   },
   {
-   "audio": "economy-2026-12-22.mp3",
+   "audio": "https://github.com/Mfamns/mina-papers/releases/download/archive-audio-2026-12-30/economy-2026-12-22.mp3",
    "date": "2026-12-22",
    "id": "economy-2026-12-22",
    "label": "الثلاثاء ٢٢ ديسمبر ٢٠٢٦",
@@ -1371,7 +1371,7 @@
    "updated": "2026-12-21"
   },
   {
-   "audio": "spiritual-2026-12-22.mp3",
+   "audio": "https://github.com/Mfamns/mina-papers/releases/download/archive-audio-2026-12-30/spiritual-2026-12-22.mp3",
    "date": "2026-12-22",
    "id": "spiritual-2026-12-22",
    "label": "الثلاثاء ٢٢ ديسمبر ٢٠٢٦",
@@ -1671,7 +1671,7 @@
    "updated": "2026-12-21"
   },
   {
-   "audio": "hymn-2026-12-22.mp3",
+   "audio": "https://github.com/Mfamns/mina-papers/releases/download/archive-audio-2026-12-30/hymn-2026-12-22.mp3",
    "date": "2026-12-22",
    "id": "hymn-2026-12-22",
    "label": "الثلاثاء ٢٢ ديسمبر ٢٠٢٦",
@@ -1920,7 +1920,7 @@
    "updated": "2026-12-21"
   },
   {
-   "audio": "culture-2026-12-22.mp3",
+   "audio": "https://github.com/Mfamns/mina-papers/releases/download/archive-audio-2026-12-30/culture-2026-12-22.mp3",
    "date": "2026-12-22",
    "id": "culture-2026-12-22",
    "label": "الثلاثاء ٢٢ ديسمبر ٢٠٢٦",
@@ -4115,7 +4115,7 @@
    "updated": "2026-12-21"
   },
   {
-   "audio": "jobs-2026-12-22.mp3",
+   "audio": "https://github.com/Mfamns/mina-papers/releases/download/archive-audio-2026-12-30/jobs-2026-12-22.mp3",
    "date": "2026-12-22",
    "id": "jobs-2026-12-22",
    "label": "الثلاثاء ٢٢ ديسمبر ٢٠٢٦",
