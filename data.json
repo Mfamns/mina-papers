@@ -3,8 +3,8 @@
   "name": "جرايد مينا",
   "tagline": "كل أعدادك اليومية في مكان واحد"
  },
- "updated": "2026-12-30T16:07:26Z",
- "updatedLabel": "الأربعاء ٣٠ ديسمبر ٢٠٢٦ · ٦:٠٧ م",
+ "updated": "2026-12-30T17:10:48Z",
+ "updatedLabel": "الأربعاء ٣٠ ديسمبر ٢٠٢٦ · ٧:١٠ م",
  "sections": [
   {
    "id": "logos",
@@ -1625,7 +1625,7 @@
    "updated": "2026-12-18"
   },
   {
-   "audio": "https://github.com/Mfamns/mina-papers/releases/download/archive-2026-12-08_14/hymn-2026-12-18.mp3",
+   "audio": "hymn-2026-12-18-v2.mp3",
    "date": "2026-12-18",
    "id": "hymn-2026-12-18",
    "label": "الجمعة ١٨ ديسمبر ٢٠٢٦",
@@ -4111,6 +4111,15 @@
    "pdf": "hourly-2026-12-30-1800.pdf",
    "section": "hourly",
    "title": "ملحق ٦ م · بند واحد (١٠٢٦)"
+  },
+  {
+   "date": "2026-12-30",
+   "id": "hourly-2026-12-30-1900",
+   "label": "الأربعاء ٣٠ ديسمبر ٢٠٢٦ · ٧ م",
+   "pages": 1,
+   "pdf": "hourly-2026-12-30-1900.pdf",
+   "section": "hourly",
+   "title": "ملحق ٧ م · ٣ بنود (١٠٢٧–١٠٢٩)"
   },
   {
    "audio": "",
