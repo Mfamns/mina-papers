@@ -3,8 +3,8 @@
   "name": "جرايد مينا",
   "tagline": "كل أعدادك اليومية في مكان واحد"
  },
- "updated": "2026-12-30T12:07:52Z",
- "updatedLabel": "الأربعاء ٣٠ ديسمبر ٢٠٢٦ · ٢:٠٧ م",
+ "updated": "2026-12-30T13:07:05Z",
+ "updatedLabel": "الأربعاء ٣٠ ديسمبر ٢٠٢٦ · ٣:٠٧ م",
  "sections": [
   {
    "id": "logos",
@@ -1138,8 +1138,7 @@
    "section": "economy",
    "sync": "economy-2026-12-23",
    "title": "العدد الثالث عشر",
-   "updated": "2026-12-23",
-   "duration": 560.35
+   "updated": "2026-12-23"
   },
   {
    "audio": "https://github.com/Mfamns/mina-papers/releases/download/archive-audio-2026-12-30/economy-2026-12-24.mp3",
@@ -1626,7 +1625,7 @@
    "updated": "2026-12-18"
   },
   {
-    "audio": "hymn-2026-12-18-v2.mp3",
+   "audio": "https://github.com/Mfamns/mina-papers/releases/download/archive-2026-12-08_14/hymn-2026-12-18.mp3",
    "date": "2026-12-18",
    "id": "hymn-2026-12-18",
    "label": "الجمعة ١٨ ديسمبر ٢٠٢٦",
@@ -4076,6 +4075,15 @@
    "pdf": "hourly-2026-12-30-1400.pdf",
    "section": "hourly",
    "title": "ملحق ٢ م · ٣ بنود (١٠١٤–١٠١٦)"
+  },
+  {
+   "date": "2026-12-30",
+   "id": "hourly-2026-12-30-1500",
+   "label": "الأربعاء ٣٠ ديسمبر ٢٠٢٦ · ٣ م",
+   "pages": 1,
+   "pdf": "hourly-2026-12-30-1500.pdf",
+   "section": "hourly",
+   "title": "ملحق ٣ م · ٣ بنود (١٠١٧–١٠١٩)"
   },
   {
    "audio": "",
