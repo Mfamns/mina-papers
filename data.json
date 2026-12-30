@@ -1138,7 +1138,8 @@
    "section": "economy",
    "sync": "economy-2026-12-23",
    "title": "العدد الثالث عشر",
-   "updated": "2026-12-23"
+   "updated": "2026-12-23",
+   "duration": 560.35
   },
   {
    "audio": "https://github.com/Mfamns/mina-papers/releases/download/archive-audio-2026-12-30/economy-2026-12-24.mp3",
