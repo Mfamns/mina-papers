@@ -3,8 +3,8 @@
   "name": "جرايد مينا",
   "tagline": "كل أعدادك اليومية في مكان واحد"
  },
- "updated": "2026-12-30T07:46:00Z",
- "updatedLabel": "الأربعاء ٣٠ ديسمبر ٢٠٢٦ · ٩:٤٦ ص",
+ "updated": "2026-12-30T08:10:25Z",
+ "updatedLabel": "الأربعاء ٣٠ ديسمبر ٢٠٢٦ · ١٠:١٠ ص",
  "sections": [
   {
    "id": "logos",
@@ -1138,8 +1138,7 @@
    "section": "economy",
    "sync": "economy-2026-12-23",
    "title": "العدد الثالث عشر",
-   "updated": "2026-12-23",
-   "duration": 560.35
+   "updated": "2026-12-23"
   },
   {
    "audio": "https://github.com/Mfamns/mina-papers/releases/download/archive-audio-2026-12-30/economy-2026-12-24.mp3",
@@ -4031,6 +4030,15 @@
    "pdf": "hourly-2026-12-30-0900.pdf",
    "section": "hourly",
    "title": "ملحق ٩ ص · بند واحد (١٠٠١)"
+  },
+  {
+   "date": "2026-12-30",
+   "id": "hourly-2026-12-30-1000",
+   "label": "الأربعاء ٣٠ ديسمبر ٢٠٢٦ · ١٠ ص",
+   "pages": 1,
+   "pdf": "hourly-2026-12-30-1000.pdf",
+   "section": "hourly",
+   "title": "ملحق ١٠ ص · بند واحد (١٠٠٢)"
   },
   {
    "audio": "",
