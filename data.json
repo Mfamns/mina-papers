@@ -132,6 +132,19 @@
  ],
  "issues": [
   {
+   "audio": "",
+   "date": "2026-12-31",
+   "id": "economy-2026-12-31",
+   "label": "الخميس ٣١ ديسمبر ٢٠٢٦",
+   "pages": 4,
+   "pdf": "economy-2026-12-31.pdf",
+   "section": "economy",
+   "sync": "",
+   "text": "",
+   "title": "العدد الحادي والعشرون",
+   "updated": "2026-12-31"
+  },
+  {
    "audio": "https://mfamns.github.io/lahoot/assets/issues/logos-01.mp3",
    "date": "2026-12-26",
    "id": "logos-01",
