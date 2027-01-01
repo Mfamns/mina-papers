@@ -3,8 +3,8 @@
   "name": "جرايد مينا",
   "tagline": "كل أعدادك اليومية في مكان واحد"
  },
- "updated": "2027-01-01T06:37:20Z",
- "updatedLabel": "الجمعة ١ يناير ٢٠٢٧ · ٨:٣٧ ص",
+ "updated": "2027-01-01T06:41:09Z",
+ "updatedLabel": "الجمعة ١ يناير ٢٠٢٧ · ٨:٤١ ص",
  "sections": [
   {
    "id": "logos",
@@ -694,7 +694,8 @@
    "section": "church",
    "sync": "church-2026-12-30",
    "title": "العدد الثالث والعشرون",
-   "updated": "2027-01-01"
+   "updated": "2027-01-01",
+   "video": "videos/church-2026-12-30.mp4"
   },
   {
    "audio": "",
