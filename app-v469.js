@@ -3889,6 +3889,18 @@
   setInterval(function () { if (!document.hidden) pollVersion(false); }, 60000);
   setTimeout(function () { pollVersion(false); }, 4000);
 
+  /* v475: إعادة رسم عند حدود ٥ العصر — العدد اللي تاريخه بكرة يظهر لوحده من غير refresh */
+  var VIS_BOUNDARY_KEY = (function () { var n = cairoNow(); return n.date + '|' + (n.hour >= 17 ? 'pm' : 'am'); })();
+  function visBoundaryCheck() {
+    var n = cairoNow(), key = n.date + '|' + (n.hour >= 17 ? 'pm' : 'am');
+    if (key === VIS_BOUNDARY_KEY) return false;
+    VIS_BOUNDARY_KEY = key;
+    render();
+    return true;
+  }
+  try { window.__visBoundaryCheck = visBoundaryCheck; } catch (e) {}
+  setInterval(function () { if (!document.hidden) visBoundaryCheck(); }, 30000);
+
   /* الموجز: نجيب feed.json كل ٥ دقايق من غير reload، والعدّاد يتحدّث لوحده */
   try { if (!localStorage.getItem(VG_LAST)) vgTouch(); } catch (e) {}
   feedSync();
