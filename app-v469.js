@@ -1512,7 +1512,9 @@
     $('#vSection').textContent = sec(issue.section).short;
     $('#vTitle').textContent = issueLabel(issue);
     $('#vMeta').textContent = (issue.label || issue.date) + (issue.pages ? '، ' + ar(issue.pages) + ' صفحة' : '');
-    $('#vAudio').hidden = !issue.audio;
+    var _ab = $('#vAudio');
+    _ab.hidden = !issue.audio;
+    _ab.style.display = issue.audio ? '' : 'none';   /* v476: .vbtn display:grid بيتغلّب على [hidden]، فالزرار الميت كان بيظهر */
     paintVBtn();
     var dl = $('#vDownload');
     dl.href = issue.pdf;
