@@ -3,8 +3,8 @@
   "name": "جرايد مينا",
   "tagline": "كل أعدادك اليومية في مكان واحد"
  },
- "updated": "2027-01-01T04:21:58Z",
- "updatedLabel": "الجمعة ١ يناير ٢٠٢٧ · ٦:٢١ ص",
+ "updated": "2027-01-01T05:05:29Z",
+ "updatedLabel": "الجمعة ١ يناير ٢٠٢٧ · ٧:٠٥ ص",
  "sections": [
   {
    "id": "logos",
@@ -1297,6 +1297,18 @@
    "sync": "",
    "title": "العدد الحادي والعشرون",
    "updated": "2026-12-31"
+  },
+  {
+   "audio": "",
+   "date": "2027-01-01",
+   "id": "economy-2027-01-01",
+   "label": "الجمعة ١ يناير ٢٠٢٧",
+   "pages": 4,
+   "pdf": "economy-2027-01-01.pdf",
+   "section": "economy",
+   "sync": "",
+   "title": "العدد الثاني والعشرون",
+   "updated": "2027-01-01"
   },
   {
    "audio": "https://github.com/Mfamns/mina-papers/releases/download/archive-2026-12-08_14/spiritual-2026-12-11-balanced.mp3",
