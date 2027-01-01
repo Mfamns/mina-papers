@@ -3,8 +3,8 @@
   "name": "جرايد مينا",
   "tagline": "كل أعدادك اليومية في مكان واحد"
  },
- "updated": "2027-01-01T06:09:34Z",
- "updatedLabel": "الجمعة ١ يناير ٢٠٢٧ · ٨:٠٩ ص",
+ "updated": "2027-01-01T06:37:20Z",
+ "updatedLabel": "الجمعة ١ يناير ٢٠٢٧ · ٨:٣٧ ص",
  "sections": [
   {
    "id": "logos",
@@ -685,17 +685,16 @@
    "updated": "2026-12-29"
   },
   {
-   "audio": "",
+   "audio": "church-2026-12-30.mp3",
    "date": "2026-12-30",
    "id": "church-2026-12-30",
    "label": "الأربعاء ٣٠ ديسمبر ٢٠٢٦",
    "pages": 5,
    "pdf": "church-2026-12-30.pdf",
    "section": "church",
-   "sync": "",
-   "title": "العدد ٢٣",
-   "updated": "2026-12-30",
-   "video": "videos/church-2026-12-30.mp4"
+   "sync": "church-2026-12-30",
+   "title": "العدد الثالث والعشرون",
+   "updated": "2027-01-01"
   },
   {
    "audio": "",
@@ -1300,16 +1299,16 @@
    "updated": "2026-12-30"
   },
   {
-   "audio": "",
+   "audio": "economy-2026-12-31.mp3",
    "date": "2026-12-31",
    "id": "economy-2026-12-31",
    "label": "الخميس ٣١ ديسمبر ٢٠٢٦",
    "pages": 4,
    "pdf": "economy-2026-12-31.pdf",
    "section": "economy",
-   "sync": "",
-   "title": "العدد الحادي والعشرون",
-   "updated": "2026-12-31"
+   "sync": "economy-2026-12-31",
+   "title": "العدد الثاني والعشرون",
+   "updated": "2027-01-01"
   },
   {
    "audio": "",
