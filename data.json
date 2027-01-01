@@ -3,8 +3,8 @@
   "name": "جرايد مينا",
   "tagline": "كل أعدادك اليومية في مكان واحد"
  },
- "updated": "2027-01-01T04:06:44Z",
- "updatedLabel": "الجمعة ١ يناير ٢٠٢٧ · ٦:٠٦ ص",
+ "updated": "2027-01-01T04:21:58Z",
+ "updatedLabel": "الجمعة ١ يناير ٢٠٢٧ · ٦:٢١ ص",
  "sections": [
   {
    "id": "logos",
@@ -418,8 +418,7 @@
    "section": "daily",
    "sync": "daily-2026-12-31",
    "title": "العدد الخامس والعشرون",
-   "updated": "2026-12-31",
-   "video": "videos/daily-2026-12-31.mp4"
+   "updated": "2026-12-31"
   },
   {
    "audio": "",
