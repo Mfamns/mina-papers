@@ -58,62 +58,72 @@ def main():
     dry = '--dry' in sys.argv
     data = json.load(open(DATA, encoding='utf-8'))
     old = {i['id']: i for i in data.get('issues', [])}
-    files = [f for f in os.listdir(ROOT) if f.lower().endswith('.pdf')]
+    # عناوين الأعداد من data/issues أولاً (وdata.json fallback)
+    idir = os.path.join(ROOT, 'data', 'issues')
+    entry = {}
+    if os.path.isdir(idir):
+        for fn in os.listdir(idir):
+            if not fn.endswith('.json'):
+                continue
+            try:
+                e = json.load(open(os.path.join(idir, fn), encoding='utf-8'))
+            except Exception:
+                continue
+            entry[e.get('id') or fn[:-5]] = e
+    # الموجود على الريبو: PDFات الجذر (زي الأصل)
     found = {}
-    for f in files:
+    for f in [x for x in os.listdir(ROOT) if x.lower().endswith('.pdf')]:
         m = re.match(r'^(%s)-(\d{4}-\d{2}-\d{2})' % '|'.join(SECTIONS), f)
-        if not m:
-            continue
-        found.setdefault('%s-%s' % (m.group(1), m.group(2)), []).append(f)
+        if m:
+            found.setdefault('%s-%s' % (m.group(1), m.group(2)), []).append(f)
 
-    issues, added, changed = [], [], []
-    for iid in sorted(found, key=lambda x: (x.rsplit('-', 3)[0], x[-10:]), reverse=True):
-        sec, d = iid.rsplit('-', 3)[0], iid[-10:]
-        pdf = pick_pdf(found[iid], iid)
-        it = dict(old.get(iid) or {})
-        it.update({'id': iid, 'section': sec, 'date': d, 'pdf': pdf})
-        it['label'] = label_for(d)   # الاسم دايمًا محسوب من التاريخ (التوقيت المحلي) — مفيش ليبل قديم متخزن
-        it.setdefault('title', '')
-        mp3 = iid + '.mp3'
-        it['audio'] = mp3 if os.path.exists(os.path.join(ROOT, mp3)) else ''
-        txt = 'text/%s.html' % iid
-        it['text'] = txt if os.path.exists(os.path.join(ROOT, txt)) else ''
-        if os.path.isdir(os.path.join(ROOT, 'sync', iid)):
-            it['sections'] = 'sync/%s' % iid
+    issues, added, changed, gone = [], [], [], []
+    for iid in set(found) | set(old):
+        d = (entry.get(iid) or {}).get('date') or (old.get(iid) or {}).get('date') or (iid[-10:] if iid in found else None)
+        if not d:
+            continue
+        if iid in old:
+            # merge: الإدخال الموجود يفضل زي ما هو حقل بحقل، والعنوان بس من data/issues
+            it = dict(old[iid])
+            t = (entry.get(iid) or {}).get('title')
+            if t and it.get('title') != t:
+                it['title'] = t
+            if old[iid] != it:
+                changed.append(iid)
         else:
-            it.pop('sections', None)
-        if os.path.exists(os.path.join(ROOT, 'sync', iid + '.json')):
-            it['sync'] = iid
-        else:
-            it.pop('sync', None)
-        # عدد الصفحات دايمًا من ملف الـPDF اللي هيتنشر (مش قيمة قديمة متخزنة)
-        n_pages = pdf_pages(os.path.join(ROOT, pdf))
-        if n_pages:
-            it['pages'] = n_pages
-        if iid not in old:
+            # إدخال جديد: يتبني من ملفات الريبو
+            e = entry.get(iid) or {}
+            sec = e.get('section') or iid.rsplit('-', 3)[0]
+            it = {'id': iid, 'section': sec, 'date': d, 'pdf': pick_pdf(found[iid], iid)}
+            it['title'] = e.get('title') or ''
+            it['label'] = label_for(d)
+            mp3 = iid + '.mp3'
+            it['audio'] = mp3 if os.path.exists(os.path.join(ROOT, mp3)) else ''
+            txt = 'text/%s.html' % iid
+            it['text'] = txt if os.path.exists(os.path.join(ROOT, txt)) else ''
+            if os.path.isdir(os.path.join(ROOT, 'sync', iid)):
+                it['sections'] = 'sync/%s' % iid
+            if os.path.exists(os.path.join(ROOT, 'sync', iid + '.json')):
+                it['sync'] = iid
+            n_pages = pdf_pages(os.path.join(ROOT, it['pdf']))
+            if n_pages:
+                it['pages'] = n_pages
             added.append(iid)
-        elif old[iid] != it:
-            changed.append(iid)
         issues.append(it)
 
-    gone = [k for k in old if k not in found]
     issues.sort(key=lambda i: (i['date'], i.get('at') or ''), reverse=True)
     data['issues'] = issues
-    # «آخر تحديث» بيتحسب من أحدث عدد، مش من قيمة ثابتة
     if issues:
         from datetime import datetime, timezone, timedelta
         now = datetime.now(timezone(timedelta(hours=2)))
         newest = issues[0]['date']
         y, m, dd = [int(x) for x in newest.split('-')]
-        stamp = '%s %s %s · %s:%s %s' % (
-            ar(dd), MONTHS[m - 1], ar(y),
-            ar(now.hour % 12 or 12), ar('%02d' % now.minute), 'ص' if now.hour < 12 else 'م')
-        data['updatedLabel'] = stamp
+        data['updatedLabel'] = '%s %s %s · %s:%s %s' % (
+            ar(dd), MONTHS[m - 1], ar(y), ar(now.hour % 12 or 12), ar('%02d' % now.minute), 'ص' if now.hour < 12 else 'م')
         data['updated'] = now.isoformat(timespec='seconds')
-        print('updatedLabel:', stamp)
-    print('أعداد على الريبو: %d | جديد: %s | اتغيّر: %s | اختفى: %s' % (len(issues), added or '-', changed or '-', gone or '-'))
-    for i in issues[:4]:
-        print('  %-24s pdf=%-30s صوت=%-26s نص=%s' % (i['id'], i['pdf'], i['audio'] or '—', 'نعم' if i['text'] else '—'))
+    print('أعداد: %d | جديد: %s | اتغيّر: %s | اختفى: %s' % (len(issues), added or '-', changed or '-', gone or '-'))
+    for i in issues[:3]:
+        print('  %-24s %s' % (i['id'], i.get('title') or '—'))
     if dry:
         return 0
     json.dump(data, open(DATA, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
