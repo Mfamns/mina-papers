@@ -111,7 +111,18 @@ def main():
             added.append(iid)
         issues.append(it)
 
-    issues.sort(key=lambda i: (i['date'], i.get('at') or ''), reverse=True)
+    # الترتيب: نحافظ على ترتيب data.json الحالي حرف بحرف، والجديد بس هو اللي بيتضاف
+    old_list = data.get('issues') or []
+    old_ids = [x['id'] for x in old_list if x.get('id') in {i['id'] for i in issues}]
+    by_id = {i['id']: i for i in issues}
+    new_ids = [i['id'] for i in issues if i['id'] not in set(old_ids)]
+    new_ids.sort(key=lambda k: (by_id[k]['date'], by_id[k].get('at') or ''))
+    if old_list:
+        asc = (old_list[0].get('date') or '') <= (old_list[-1].get('date') or '')
+        final_ids = (old_ids + new_ids) if asc else (list(reversed(new_ids)) + old_ids)
+    else:
+        final_ids = sorted(new_ids, key=lambda k: by_id[k]['date'], reverse=True)
+    issues = [by_id[k] for k in final_ids]
     data['issues'] = issues
     if issues:
         from datetime import datetime, timezone, timedelta
