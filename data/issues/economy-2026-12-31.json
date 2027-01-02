@@ -1,12 +1,12 @@
 {
- "audio": "https://github.com/Mfamns/mina-papers/releases/download/archive-audio-2027-01-01/economy-2026-12-31.mp3",
- "date": "2026-12-31",
  "id": "economy-2026-12-31",
- "label": "الخميس ٣١ ديسمبر ٢٠٢٦",
- "pages": 4,
- "pdf": "economy-2026-12-31.pdf",
  "section": "economy",
+ "date": "2026-12-31",
+ "label": "الخميس ٣١ ديسمبر ٢٠٢٦",
+ "title": "العدد الحادي والعشرون",
+ "pdf": "economy-2026-12-31.pdf",
+ "pages": 4,
+ "audio": "https://github.com/Mfamns/mina-papers/releases/download/archive-audio-2027-01-01/economy-2026-12-31.mp3",
  "sync": "economy-2026-12-31",
- "title": "العدد الثاني والعشرون",
- "updated": "2027-01-01"
+ "updated": "2027-01-02"
 }
