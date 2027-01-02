@@ -116,8 +116,8 @@ def main():
     if issues:
         from datetime import datetime, timezone, timedelta
         now = datetime.now(timezone(timedelta(hours=2)))
-        newest = issues[0]['date']
-        y, m, dd = [int(x) for x in newest.split('-')]
+        # الليبل بيتحسب من تاريخ التشغيل نفسه، مش من تاريخ أحدث عدد (ممكن يكون بكرة)
+        y, m, dd = now.year, now.month, now.day
         data['updatedLabel'] = '%s %s %s · %s:%s %s' % (
             ar(dd), MONTHS[m - 1], ar(y), ar(now.hour % 12 or 12), ar('%02d' % now.minute), 'ص' if now.hour < 12 else 'م')
         data['updated'] = now.isoformat(timespec='seconds')
