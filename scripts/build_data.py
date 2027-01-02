@@ -85,9 +85,12 @@ def main():
         if iid in old:
             # merge: الإدخال الموجود يفضل زي ما هو حقل بحقل، والعنوان بس من data/issues
             it = dict(old[iid])
-            t = (entry.get(iid) or {}).get('title')
-            if t and it.get('title') != t:
-                it['title'] = t
+            e = entry.get(iid) or {}
+            # data/issues هو المصدر: العنوان والصوت والسينك والمدة لما تكون موجودة
+            for k in ('title', 'audio', 'sync', 'duration'):
+                v = e.get(k)
+                if v not in (None, '') and it.get(k) != v:
+                    it[k] = v
             if old[iid] != it:
                 changed.append(iid)
         else:
